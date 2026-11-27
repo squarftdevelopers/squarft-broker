@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "owner": "squarft-team",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.squarft.broker",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Allow squarFT Broker to use your location for selecting property and owner addresses."
