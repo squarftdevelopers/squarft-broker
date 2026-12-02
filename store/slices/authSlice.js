@@ -74,6 +74,9 @@ export const startLogin = createAsyncThunk(
                 body: JSON.stringify({ phone, purpose: 'login', role: 'broker' }),
             });
             const data = await response.json();
+            if (response.status === 400 && data.message === 'No account found with this phone number') {
+                return { needsRegistration: true };
+            }
             if (!response.ok) {
                 return rejectWithValue(data.message);
             }
@@ -415,8 +418,11 @@ const authSlice = createSlice({
             .addCase(startLogin.pending, (state) => { state.loading = true; state.error = null; })
             .addCase(startLogin.fulfilled, (state, action) => {
                 state.loading = false;
-                state.otpFlow = 'login';
+                state.otpFlow = action.payload.needsRegistration ? 'register' : 'login';
                 state.otpToken = action.payload.otp_token || null;
+                if (action.payload.needsRegistration) {
+                    state.name = '';
+                }
             })
             .addCase(startLogin.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
             .addCase(loginUser.fulfilled, (state, action) => {
