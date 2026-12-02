@@ -94,7 +94,10 @@ export default function Notifications() {
         className="flex-row items-center justify-between px-5 pb-3 mt-2"
         style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 8 : 45 }}
       >
-        <Pressable onPress={() => router.back()} className="p-1">
+        <Pressable onPress={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace('/');
+        }} className="p-1">
           <Ionicons name="arrow-back" size={22} color="black" />
         </Pressable>
         <Text className="text-[17px] text-[#1F2937] font-lato-bold">Notifications</Text>

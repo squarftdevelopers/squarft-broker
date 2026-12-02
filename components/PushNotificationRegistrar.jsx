@@ -17,7 +17,7 @@ export default function PushNotificationRegistrar() {
     }), shallowEqual);
     const lastAttemptedTokenRef = useRef(null);
     useNotificationResponse((response) => {
-        router.push(resolveNotificationRoute(response.notification.request.content.data || {}));
+        router.navigate(resolveNotificationRoute(response.notification.request.content.data || {}));
     });
 
     useEffect(() => {

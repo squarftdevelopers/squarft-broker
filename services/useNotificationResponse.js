@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRootNavigationState } from 'expo-router';
 import { useSelector } from 'react-redux';
 import * as Notifications from 'expo-notifications';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const LAST_OPENED_NOTIFICATION = 'broker:last-opened-notification';
+const responseKey = (response) =>
+    `${response.notification.request.identifier}:${response.actionIdentifier}`;
 
 // Keep taps pending until auth restoration and the index redirect finish.
 // Both the listener and the initial response can report the same tap.
@@ -16,11 +21,24 @@ export function useNotificationResponse(onOpen) {
 
     useEffect(() => {
         let active = true;
-        const receive = (response) => {
-            if (active && response) setPending(response);
+        const lastOpened = AsyncStorage.getItem(LAST_OPENED_NOTIFICATION).catch(() => null);
+        const receive = async (response) => {
+            if (!response?.notification?.request?.identifier ||
+                response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+
+            const opened = await lastOpened;
+            if (!active || responseKey(response) === opened) return;
+            setPending(response);
         };
-        const subscription = Notifications.addNotificationResponseReceivedListener(receive);
-        Notifications.getLastNotificationResponseAsync().then(receive)
+        let receivedLiveResponse = false;
+        const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+            receivedLiveResponse = true;
+            receive(response);
+        });
+        Notifications.getLastNotificationResponseAsync()
+            .then((response) => {
+                if (!receivedLiveResponse) return receive(response);
+            })
             .catch((error) => console.warn('Initial notification unavailable:', error.message));
         return () => { active = false; subscription.remove(); };
     }, []);
@@ -40,12 +58,16 @@ export function useNotificationResponse(onOpen) {
         const onPrivateScreen = !activeNames.includes('(auth)') && activeNames.some((name) =>
             ['(tabs)', '(screens)', 'projects/[id]', 'projects/navigate', 'new-acquisition'].includes(name));
         if (!onPrivateScreen) return;
-        const id = `${pending.notification.request.identifier}:${pending.actionIdentifier}`;
-        if (lastHandled.current === id) return;
+        const id = responseKey(pending);
+        if (lastHandled.current === id) {
+            setPending(null);
+            return;
+        }
         try {
             open.current(pending);
             lastHandled.current = id;
             setPending(null);
+            AsyncStorage.setItem(LAST_OPENED_NOTIFICATION, id).catch(() => {});
             Notifications.clearLastNotificationResponseAsync().catch(() => {});
         } catch (error) {
             console.warn('Unable to open notification:', error.message);

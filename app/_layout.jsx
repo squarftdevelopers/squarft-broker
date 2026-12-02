@@ -57,6 +57,11 @@ function AndroidExitGuard() {
                 return false;
             }
 
+            if (pathname === "/notifications") {
+                router.replace("/");
+                return true;
+            }
+
             Alert.alert("Exit app", "Are you sure you want to exit the app?", [
                 { text: "Cancel", style: "cancel" },
                 { text: "Exit", style: "destructive", onPress: () => BackHandler.exitApp() },
