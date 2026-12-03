@@ -1,10 +1,9 @@
 import { View, Text, FlatList, TextInput, TouchableOpacity, Modal, StatusBar, ActivityIndicator, Alert } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons, Feather } from "@expo/vector-icons";
 import { useState, useEffect, useCallback, useRef, memo } from "react";
-import { useFocusEffect } from "@react-navigation/native";
 import { fetchMyAddedProperties, deleteProperty, fetchPropertyDetails } from "../../store/slices/myAddedSlice";
 import PropertyDetailSheet from "../../components/property/PropertyDetailSheet";
 import DynamicPropertyImage from "../../components/property/DynamicPropertyImage";
@@ -398,7 +397,7 @@ export default function Favourite() {
 
     return (
         <View className="flex-1 bg-white">
-            <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+            <StatusBar barStyle="dark-content" />
             {/* Header */}
             <View className="flex-row items-center justify-between px-5 pb-3" style={{ paddingTop: insets.top + 8 }}>
                 <View />

@@ -111,7 +111,7 @@ export default function CustomerDetails() {
 
   return (
     <View className="flex-1 bg-[#F9FAFF]">
-      <StatusBar barStyle="dark-content" backgroundColor="white" />
+      <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false }} />
 
       {/* Header */}

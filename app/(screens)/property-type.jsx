@@ -196,7 +196,7 @@ export default function PropertyType() {
         return (
             <View className="flex-1 bg-white">
                 <Stack.Screen options={{ headerShown: false }} />
-                <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+                <StatusBar barStyle="dark-content" />
 
                 <View className="flex-row items-center justify-between px-5 pb-3 mt-2" style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 8 : 45 }}>
                     <Pressable onPress={handleBack} className="p-1">
@@ -343,7 +343,7 @@ export default function PropertyType() {
 
     return (
         <View className="flex-1 bg-white">
-            <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+            <StatusBar barStyle="dark-content" />
 
             <View
                 className="flex-row items-center justify-between px-5 pb-3 mt-2"

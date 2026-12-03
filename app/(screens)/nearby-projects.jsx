@@ -201,7 +201,7 @@ export default function NearbyProjects() {
 
     return (
         <View className="flex-1 bg-[#F8F9FE]" style={{ paddingTop: insets.top }}>
-            <StatusBar barStyle="dark-content" backgroundColor="#F8F9FE" />
+            <StatusBar barStyle="dark-content" />
 
             <View className="flex-row items-center justify-between px-5 py-4">
                 <Pressable onPress={handleBack} className="p-1">

@@ -3,8 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import { Alert, AppState, BackHandler, Platform, useColorScheme } from "react-native";
-import * as NavigationBar from "expo-navigation-bar";
+import { Alert, AppState, BackHandler, Platform } from "react-native";
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../global.css";
@@ -118,7 +117,6 @@ function SessionExpiryGuard() {
 }
 
 export default function AuthLayout() {
-    const colorScheme = useColorScheme();
     const [showAnimatedSplash, setShowAnimatedSplash] = useState(true);
     const [fontsLoaded, fontError] = useFonts({
         'Lato-Regular': Lato_400Regular,
@@ -140,12 +138,6 @@ export default function AuthLayout() {
     });
 
     useEffect(() => {
-        if (Platform.OS !== "android") return;
-        NavigationBar.setBackgroundColorAsync("#ffffff").catch(() => { });
-        NavigationBar.setButtonStyleAsync("dark").catch(() => { });
-    }, [colorScheme]);
-
-    useEffect(() => {
         if (fontsLoaded || fontError) {
             const timer = setTimeout(() => {
                 SplashScreen.hideAsync().catch((err) => {
@@ -162,7 +154,7 @@ export default function AuthLayout() {
         <Provider store={store}>
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <SafeAreaProvider>
-                    <StatusBar style="dark" backgroundColor="transparent" translucent={true} />
+                    <StatusBar style="dark" />
                     <BottomSheetModalProvider>
                         <AppInit>
                             <AndroidExitGuard />

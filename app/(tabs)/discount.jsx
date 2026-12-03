@@ -162,7 +162,7 @@ export default function Discount() {
 
     return (
         <View className="flex-1 bg-white">
-            <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+            <StatusBar barStyle="dark-content" />
 
             <View className="flex-row items-center justify-between px-5 pb-3" style={{ paddingTop: insets.top + 8 }}>
                 <View />

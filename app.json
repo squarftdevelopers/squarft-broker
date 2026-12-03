@@ -7,11 +7,11 @@
     "icon": "./assets/icons/app-icon.png",
     "scheme": "squarftbroker",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "owner": "squarft-team",
     "ios": {
       "icon": "./assets/icons/app-icon.png",
       "supportsTablet": false,
+      "appleTeamId": "6BX8L77QBJ",
       "bundleIdentifier": "com.squarft.broker",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Allow squarFT Broker to use your location for selecting property and owner addresses."
@@ -21,7 +21,6 @@
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.squarft.broker",
       "googleServicesFile": "./google-services.json",
@@ -30,10 +29,6 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ]
-    },
-    "androidNavigationBar": {
-      "backgroundColor": "#ffffff",
-      "barStyle": "dark-content"
     },
     "web": {
       "output": "static",
@@ -62,6 +57,13 @@
       ],
       "expo-asset",
       [
+        "expo-navigation-bar",
+        {
+          "style": "light",
+          "enforceContrast": false
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/icons/notification-icon.png",
@@ -81,21 +83,12 @@
         "projectId": "11360005-bb4e-452d-9196-4731e5578fc4"
       }
     },
-    "splash": {
-      "image": "./assets/icons/icon.png",
-      "resizeMode": "contain",
-      "imageWidth": 200,
-      "backgroundColor": "#4848ff",
-      "dark": {
-        "backgroundColor": "#4848ff"
-      }
-    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://u.expo.dev/11360005-bb4e-452d-9196-4731e5578fc4"

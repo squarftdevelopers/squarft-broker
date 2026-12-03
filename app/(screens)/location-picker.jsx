@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
+import Constants from "expo-constants";
 import * as Location from "expo-location";
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -387,7 +388,7 @@ export default function LocationPicker() {
 
     return (
         <View className="flex-1 bg-[#F8F9FE]" style={{ paddingTop: insets.top }}>
-            <StatusBar barStyle="dark-content" backgroundColor="#F8F9FE" />
+            <StatusBar barStyle="dark-content" />
 
             <View className="flex-row items-center justify-between px-5 py-4">
                 <Pressable onPress={handleBack} className="p-1">
@@ -401,7 +402,9 @@ export default function LocationPicker() {
                 <View className="h-96 rounded-2xl overflow-hidden border border-gray-200 bg-gray-100 mb-4">
                     <MapWithLayers component={MapView} layersTop={12}
                         ref={mapRef}
-                        provider={PROVIDER_GOOGLE}
+                        provider={Platform.OS === "android" || Constants.expoConfig?.extra?.iosGoogleMapsEnabled
+                            ? PROVIDER_GOOGLE
+                            : undefined}
                         style={{ flex: 1 }}
                         initialRegion={mapRegion}
                         showsUserLocation={true}

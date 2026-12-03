@@ -261,8 +261,6 @@ export default function Home() {
   return (
     <View className="flex-1 bg-white">
       <StatusBar
-        translucent
-        backgroundColor="transparent"
         barStyle="light-content"
       />
       <ScrollView 

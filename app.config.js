@@ -9,6 +9,7 @@ module.exports = ({ config }) => {
   const androidGoogleMapsApiKey =
     process.env.GOOGLE_MAPS_ANDROID_API_KEY ||
     process.env.GOOGLE_MAPS_API_KEY ||
+    process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ||
     "";
 
   const iosGoogleMapsApiKey =
@@ -30,43 +31,22 @@ module.exports = ({ config }) => {
     extra: {
       ...config.extra,
       ...baseConfig.extra,
+      iosGoogleMapsEnabled: Boolean(iosGoogleMapsApiKey),
 
       ...(placesApiKey
         ? { googleMapsApiKey: placesApiKey }
         : {}),
     },
 
-    ios: {
-      ...config.ios,
-      ...baseConfig.ios,
-
-      config: {
-        ...config.ios?.config,
-        ...baseConfig.ios?.config,
-
-        ...(iosGoogleMapsApiKey
-          ? { googleMapsApiKey: iosGoogleMapsApiKey }
-          : {}),
-      },
-    },
-
-    android: {
-      ...config.android,
-      ...baseConfig.android,
-
-      config: {
-        ...config.android?.config,
-        ...baseConfig.android?.config,
-
-        ...(androidGoogleMapsApiKey
-          ? {
-              googleMaps: {
-                ...baseConfig.android?.config?.googleMaps,
-                apiKey: androidGoogleMapsApiKey,
-              },
-            }
-          : {}),
-      },
-    },
+    plugins: [
+      ...baseConfig.plugins,
+      [
+        "react-native-maps",
+        {
+          ...(iosGoogleMapsApiKey ? { iosGoogleMapsApiKey } : {}),
+          ...(androidGoogleMapsApiKey ? { androidGoogleMapsApiKey } : {}),
+        },
+      ],
+    ],
   };
 };
