@@ -227,7 +227,8 @@ export default function KycScreen() {
       router.replace('/(tabs)/home');
     } catch (error) {
       await loadKycStatus();
-      Alert.alert('Submission Failed', error.message || 'Unable to submit documents. Please try again.');
+      const message = typeof error === 'string' ? error : error?.message;
+      Alert.alert('Submission Failed', message || 'Unable to submit documents. Please try again.');
     } finally {
       submittingRef.current = false;
       setSubmitting(false);

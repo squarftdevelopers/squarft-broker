@@ -170,16 +170,6 @@ export const uploadKyc = createAsyncThunk(
             const token = getState().auth.token;
             const existingKyc = getState().auth.kyc;
             const method = existingKyc ? 'PATCH' : 'POST';
-            console.log('[uploadKyc] token:', token ? token.substring(0, 20) + '...' : 'NULL');
-            console.log('[uploadKyc] method:', method, '| existingKyc:', !!existingKyc);
-            console.log('[uploadKyc] payload:', JSON.stringify({
-                hasAadharFront: !!aadharFront,
-                hasAadharBack: !!aadharBack,
-                hasPanCard: !!panCard,
-                hasProfilePhoto: !!profilePhoto,
-                aadharNumber,
-                panNumber
-            }));
 
             const formData = new FormData();
             const toFile = (asset, name) => ({
@@ -190,19 +180,15 @@ export const uploadKyc = createAsyncThunk(
             
             // Only append files if they exist and are not null
             if (profilePhoto && profilePhoto.uri) {
-                console.log('[uploadKyc] appending profile_photo');
                 formData.append('profile_photo', toFile(profilePhoto, 'profile_photo'));
             }
             if (aadharFront && aadharFront.uri) {
-                console.log('[uploadKyc] appending aadhar_front');
                 formData.append('aadhar_front', toFile(aadharFront, 'aadhar_front'));
             }
             if (aadharBack && aadharBack.uri) {
-                console.log('[uploadKyc] appending aadhar_back');
                 formData.append('aadhar_back', toFile(aadharBack, 'aadhar_back'));
             }
             if (panCard && panCard.uri) {
-                console.log('[uploadKyc] appending pan_card');
                 formData.append('pan_card', toFile(panCard, 'pan_card'));
             }
             
@@ -210,12 +196,9 @@ export const uploadKyc = createAsyncThunk(
             const aadharNum = (aadharNumber && typeof aadharNumber === 'string') ? aadharNumber.trim() : '';
             const panNum = (panNumber && typeof panNumber === 'string') ? panNumber.trim() : '';
             
-            console.log('[uploadKyc] appending aadhar_number:', aadharNum || '(empty)');
-            console.log('[uploadKyc] appending pan_number:', panNum || '(empty)');
             formData.append('aadhar_number', aadharNum);
             formData.append('pan_number', panNum);
             
-            console.log('[uploadKyc] making request to:', `${API_BASE_URL}/api/v1/broker/kyc`);
             const response = await fetch(`${API_BASE_URL}/api/v1/broker/kyc`, {
                 method,
                 headers: { Authorization: `Bearer ${token}` },
@@ -223,15 +206,12 @@ export const uploadKyc = createAsyncThunk(
             });
             const contentType = response.headers.get('content-type') || '';
             const rawBody = contentType.includes('application/json') ? await response.json() : await response.text();
-            console.log('[uploadKyc] response status:', response.status);
-            console.log('[uploadKyc] response data:', rawBody);
             if (!response.ok) {
                 const serverMessage = typeof rawBody === 'string' ? rawBody : (rawBody?.message || rawBody?.error || 'KYC upload failed');
                 return rejectWithValue(serverMessage);
             }
             return typeof rawBody === 'string' ? { message: rawBody } : rawBody;
         } catch (err) {
-            console.log('[uploadKyc] caught error:', err.message);
             return rejectWithValue(err.message);
         }
     }
