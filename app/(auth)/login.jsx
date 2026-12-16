@@ -53,7 +53,6 @@ export default function Login() {
                                 keyboardType="phone-pad"
                                 maxLength={10}
                                 className="flex-1 text-[15px] text-black"
-                                autoFocus
                             />
                         </View>
                         {error && <Text className="text-red-500 text-[13px] mb-4 text-center">{error}</Text>}
