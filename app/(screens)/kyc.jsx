@@ -24,7 +24,7 @@ import { sanitizeS3Url } from '../../utils/s3ImageUrl';
 import ImageLightbox from '../../components/ImageLightbox';
 
 
-const isApprovedStatus = (status) => status === 'verified';
+const isApprovedStatus = (status) => ['approved', 'verified'].includes(String(status || '').toLowerCase());
 const isReviewStatus = (status) => ['under_review'].includes(String(status || '').toLowerCase());
 
 const statusMeta = {
@@ -96,6 +96,7 @@ export default function KycScreen() {
   const [remoteKyc, setRemoteKyc] = useState(kyc || null);
   const [status, setStatus] = useState(remoteKyc?.verification_status || 'missing');
   const [rejectionReason, setRejectionReason] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [fetchingKyc, setFetchingKyc] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [profilePhoto, setProfilePhoto] = useState(null);
@@ -109,30 +110,23 @@ export default function KycScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const loadKycStatus = useCallback(async (preserveDraft = false) => {
     if (!preserveDraft) setFetchingKyc(true);
+    setLoadError('');
     try {
-      // unwrap: fulfilled=data|null, rejected=throws
-      const rawData = token
-        ? await dispatch(fetchKyc()).unwrap().catch((err) =>
-            // 'KYC not found' or 'No auth token found' → treat as no-KYC-yet
-            null
-          )
-        : null;
+      const rawData = token ? await dispatch(fetchKyc()).unwrap() : null;
       const normalized = rawData || { verification_status: 'missing' };
       setRemoteKyc(normalized);
       if (!preserveDraft) {
         setAadharNumber(normalized.aadhar_number || '');
         setPanNumber(normalized.pan_number || '');
       }
+      const rawStatus = String(normalized.verification_status || 'missing').toLowerCase();
       setStatus(
-        normalized.verification_status === 'pending'
-          ? 'under_review'
-          : normalized.verification_status || 'missing'
+        rawStatus === 'pending' ? 'under_review' : rawStatus
       );
       setRejectionReason(normalized.rejection_reason || '');
-      dispatch(setKycCompleted(normalized.verification_status === 'verified'));
-    } catch (_error) {
-      // Non-fatal: fall back to upload form
-      setStatus('missing');
+      dispatch(setKycCompleted(isApprovedStatus(rawStatus)));
+    } catch (error) {
+      setLoadError(typeof error === 'string' ? error : error?.message || 'Unable to load KYC documents. Please try again.');
     } finally {
       setFetchingKyc(false);
     }
@@ -276,31 +270,61 @@ export default function KycScreen() {
     );
   }
 
-  if (false && showStatusOnly) {
+  if (loadError) {
     return (
-      <SafeAreaView style={{flex: 1}}><ScrollView contentContainerStyle={[styles.statusContainer, {flexGrow: 1}]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={["#4A43EC"]} tintColor="#4A43EC" />} alwaysBounceVertical>
+      <SafeAreaView style={styles.loadErrorContainer} edges={['top']}>
         <StatusBar barStyle="dark-content" />
-        <View style={[styles.statusIcon, { backgroundColor: meta.bg }]}>
-          <MaterialCommunityIcons name={meta.icon} size={54} color={meta.color} />
-        </View>
-        <Text style={styles.statusTitle}>{meta.title}</Text>
-        <Text style={styles.statusMessage}>{meta.message}</Text>
-        <Pressable
-          style={[styles.primaryButton, { backgroundColor: meta.color }]}
-          onPress={() => {
-            if (isApprovedStatus(currentStatus)) {
-              router.replace('/(tabs)/home');
-            } else {
-              loadKycStatus();
-            }
-          }}
-        >
-          {fetchingKyc ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{meta.action}</Text>}
+        <MaterialCommunityIcons name="cloud-alert-outline" size={48} color="#DC2626" />
+        <Text style={styles.loadErrorTitle}>Unable to load KYC documents</Text>
+        <Text style={styles.loadErrorMessage}>{loadError}</Text>
+        <Pressable onPress={() => loadKycStatus()} style={styles.retryButton}>
+          <Text style={styles.primaryButtonText}>Retry</Text>
         </Pressable>
-        <Pressable style={styles.secondaryButton} onPress={handleLogout}>
-          <Text style={styles.secondaryButtonText}>Log Out</Text>
-        </Pressable>
-      </ScrollView></SafeAreaView>
+      </SafeAreaView>
+    );
+  }
+
+  if (showStatusOnly) {
+    return (
+      <SafeAreaView style={styles.screen} edges={['top']}>
+        <StatusBar barStyle="dark-content" />
+        <ScrollView contentContainerStyle={styles.statusContainer} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={["#4A43EC"]} tintColor="#4A43EC" />} alwaysBounceVertical>
+          <View style={styles.statusHeader}>
+            <View style={[styles.statusIcon, { backgroundColor: meta.bg }]}>
+              <MaterialCommunityIcons name={meta.icon} size={54} color={meta.color} />
+            </View>
+            <Text style={styles.statusTitle}>{meta.title}</Text>
+            <Text style={styles.statusMessage}>{meta.message}</Text>
+          </View>
+          <View style={styles.statusDocuments}>
+            <Text style={styles.label}>Submitted Documents</Text>
+            <UploadBox disabled label="Profile Photo / Selfie" existingUrl={remoteKyc?.profile_photo_url} onPreview={setPreviewImage} useCamera />
+            <UploadBox disabled label="Aadhaar Front" existingUrl={remoteKyc?.aadhar_front_url} onPreview={setPreviewImage} />
+            <UploadBox disabled label="Aadhaar Back" existingUrl={remoteKyc?.aadhar_back_url} onPreview={setPreviewImage} />
+            <UploadBox disabled label="PAN Card" existingUrl={remoteKyc?.pan_card_url} onPreview={setPreviewImage} />
+          </View>
+          <Pressable
+            style={[styles.primaryButton, { backgroundColor: meta.color }]}
+            onPress={() => {
+              if (isApprovedStatus(currentStatus)) {
+                router.replace('/(tabs)/home');
+              } else {
+                loadKycStatus();
+              }
+            }}
+          >
+            {fetchingKyc ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{meta.action}</Text>}
+          </Pressable>
+          <Pressable style={styles.secondaryButton} onPress={handleLogout}>
+            <Text style={styles.secondaryButtonText}>Log Out</Text>
+          </Pressable>
+        </ScrollView>
+        <ImageLightbox
+          visible={Boolean(previewImage)}
+          images={previewImage ? [previewImage] : []}
+          onClose={() => setPreviewImage(null)}
+        />
+      </SafeAreaView>
     );
   }
 
@@ -514,7 +538,13 @@ const styles = StyleSheet.create({
   submitButton: { backgroundColor: '#4A43EC', borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginTop: 4 },
   disabledButton: { opacity: 0.7 },
   submitText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  statusContainer: { flex: 1, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
+  loadErrorContainer: { flex: 1, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
+  loadErrorTitle: { color: '#111827', fontSize: 18, fontWeight: '700', marginTop: 16, textAlign: 'center' },
+  loadErrorMessage: { color: '#6B7280', fontSize: 14, lineHeight: 21, marginTop: 8, textAlign: 'center' },
+  retryButton: { backgroundColor: '#4A43EC', borderRadius: 14, alignItems: 'center', paddingVertical: 15, paddingHorizontal: 34, marginTop: 24 },
+  statusContainer: { flexGrow: 1, backgroundColor: '#FFFFFF', paddingHorizontal: 22, paddingVertical: 24 },
+  statusHeader: { alignItems: 'center', paddingHorizontal: 8 },
+  statusDocuments: { width: '100%', marginTop: 28 },
   statusIcon: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
   statusTitle: { color: '#111827', fontSize: 22, fontWeight: '700', marginBottom: 10, textAlign: 'center' },
   statusMessage: { color: '#6B7280', fontSize: 14, lineHeight: 22, textAlign: 'center' },

@@ -14,7 +14,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchBrokerStats, fetchMyProjects } from "../../store/slices/brokerSlice";
-import { fetchUserProfile, fetchKyc } from "../../store/slices/authSlice";
+import { fetchUserProfile } from "../../store/slices/authSlice";
 import { fetchShortlistedProperties } from "../../store/slices/propertySlice";
 import { fetchNotifications } from "../../store/slices/notificationSlice";
 import { sanitizeS3Url } from "../../utils/s3ImageUrl";
@@ -103,7 +103,6 @@ export default function Home() {
       dispatch(fetchBrokerStats()),
       dispatch(fetchMyProjects()),
       dispatch(fetchUserProfile()),
-      dispatch(fetchKyc()),
       dispatch(fetchNotifications()),
     ]);
   }, [dispatch]);

@@ -44,7 +44,7 @@ export const loadToken = createAsyncThunk('auth/loadToken', async (_, { dispatch
         try {
             user = JSON.parse(userJson);
             // Signed S3 URLs stored from a previous session are expired — strip them.
-            // A fresh URL will be fetched via fetchUserProfile/fetchKyc below.
+            // Fresh URLs are fetched after the token is restored.
             if (user) delete user.profilePictureUrl;
         } catch (e) {}
     }
@@ -58,7 +58,6 @@ export const loadToken = createAsyncThunk('auth/loadToken', async (_, { dispatch
     }
     if (token) {
         dispatch(fetchUserProfile());
-        dispatch(fetchKyc());
         dispatch(fetchNotifications());
     }
     return { token, user };
@@ -504,6 +503,7 @@ const authSlice = createSlice({
             // Fetch KYC
             .addCase(fetchKyc.pending, (state) => {
                 state.kycLoading = true;
+                state.kycChecked = false;
                 state.kycCheckFailed = false;
                 state.error = null;
             })

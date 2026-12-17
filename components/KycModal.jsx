@@ -1,60 +1,42 @@
-import React, { useRef, useEffect, useMemo, useCallback, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Image, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { AppState, View, Text, Pressable, StyleSheet, Image, ActivityIndicator, Modal } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import { router, usePathname } from 'expo-router';
-import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { fetchKyc, logout } from '../store/slices/authSlice';
 
 const KycModal = ({ insets = { bottom: 0 } }) => {
     const dispatch = useDispatch();
     const pathname = usePathname();
-    const bottomSheetModalRef = useRef(null);
-    const { isLoggedIn, isKycCompleted, kycChecked, kycLoading, token, kyc } = useSelector((state) => state.auth);
+    const { isLoggedIn, isKycCompleted, kycChecked, kycCheckFailed, kycLoading, token, kyc } = useSelector((state) => state.auth);
     const kycStatus = String(
         kyc?.verification_status || kyc?.kyc_status || kyc?.approval_status || 'missing'
     ).toLowerCase();
     const isSubmitted = ['pending', 'submitted', 'under_review', 'in_review'].includes(kycStatus);
     const isRejected = kycStatus === 'rejected';
 
-    const snapPoints = useMemo(() => ['92%'], []);
     const shouldHideForRoute = pathname.includes('kyc');
     const isApproved = ['approved', 'verified'].includes(kycStatus) || isKycCompleted;
-    const shouldPromptKyc = isLoggedIn && Boolean(token) && kycChecked && !isApproved && !shouldHideForRoute;
-
-    const renderBackdrop = useCallback(
-        (props) => (
-            <BottomSheetBackdrop
-                {...props}
-                appearsOnIndex={0}
-                disappearsOnIndex={-1}
-                opacity={0.5}
-                pressBehavior="none"
-            />
-        ),
-        []
-    );
+    const shouldPromptKyc = isLoggedIn && Boolean(token) && kycChecked && !kycCheckFailed && !isApproved && !shouldHideForRoute;
 
     useEffect(() => {
-        if (token && !kycChecked && !kycLoading) {
+        if (isLoggedIn && token && !shouldHideForRoute && !kycChecked && !kycLoading) {
             dispatch(fetchKyc());
         }
-    }, [dispatch, kycChecked, kycLoading, token]);
+    }, [dispatch, isLoggedIn, kycChecked, kycLoading, shouldHideForRoute, token]);
 
     useEffect(() => {
-        if (shouldPromptKyc) {
-            const timer = setTimeout(() => {
-                bottomSheetModalRef.current?.present();
-            }, 250);
-            return () => clearTimeout(timer);
-        } else {
-            bottomSheetModalRef.current?.dismiss();
-        }
-    }, [shouldPromptKyc, pathname, isApproved, kycStatus]);
+        const subscription = AppState.addEventListener('change', (nextState) => {
+            if (nextState === 'active' && isLoggedIn && token && !kycLoading && !shouldHideForRoute) {
+                dispatch(fetchKyc());
+            }
+        });
+
+        return () => subscription.remove();
+    }, [dispatch, isLoggedIn, kycLoading, shouldHideForRoute, token]);
 
     const [refreshing, setRefreshing] = useState(false);
     const isRefreshing = isSubmitted && (refreshing || kycLoading);
-    // BottomSheetModal already applies the safe-area bottom inset.
-    const bottomBarPaddingBottom = 4;
+    const bottomBarPaddingBottom = Math.max(insets.bottom, 4);
 
     const handleKycAction = async () => {
         if (isSubmitted) {
@@ -69,29 +51,25 @@ const KycModal = ({ insets = { bottom: 0 } }) => {
             }
             return;
         }
-        bottomSheetModalRef.current?.dismiss();
         router.push('/(screens)/kyc');
     };
 
     const handleLogout = () => {
-        bottomSheetModalRef.current?.dismiss();
         dispatch(logout());
         router.replace('/(auth)/login');
     };
 
     return (
-        <BottomSheetModal
-            ref={bottomSheetModalRef}
-            index={0}
-            snapPoints={snapPoints}
-            backdropComponent={renderBackdrop}
-            enablePanDownToClose={false}
-            enableDismissOnClose={false}
-            handleComponent={null}
-            backgroundStyle={styles.bottomSheetBackground}
-            bottomInset={insets.bottom}
+        <Modal
+            visible={shouldPromptKyc}
+            transparent
+            animationType="slide"
+            statusBarTranslucent
+            hardwareAccelerated
+            onRequestClose={() => {}}
         >
-            <BottomSheetView style={styles.contentContainer}>
+            <View style={styles.overlay}>
+                <View style={[styles.contentContainer, styles.modalContainer]}>
                 {/* Top Visual Section with Blue Header and Illustration */}
                 <View style={styles.visualContainer}>
                     {/* Blue header background covering top part */}
@@ -144,17 +122,23 @@ const KycModal = ({ insets = { bottom: 0 } }) => {
                         <Text style={styles.logoutText}>Log out</Text>
                     </Pressable>
                 </View>
-            </BottomSheetView>
-        </BottomSheetModal>
+                </View>
+            </View>
+        </Modal>
     );
 };
 
 const styles = StyleSheet.create({
-    bottomSheetBackground: {
-        borderTopLeftRadius: 28,
-        borderTopRightRadius: 28,
-        backgroundColor: '#FFFFFF',
-        overflow: 'hidden',
+    overlay: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        backgroundColor: 'rgba(15,23,42,0.58)',
+    },
+    modalContainer: {
+        flex: 0,
+        width: '100%',
+        height: '92%',
+        maxHeight: '92%',
     },
     contentContainer: {
         flex: 1,
