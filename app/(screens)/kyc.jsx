@@ -21,6 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchKyc, uploadKyc, logout, setKycCompleted, fetchUserProfile } from '../../store/slices/authSlice';
 import { sanitizeS3Url } from '../../utils/s3ImageUrl';
+import ImageLightbox from '../../components/ImageLightbox';
 
 
 const isApprovedStatus = (status) => status === 'verified';
@@ -45,7 +46,7 @@ const statusMeta = {
   },
 };
 
-const UploadBox = ({ label, value, existingUrl, icon, onPress, onRemove, useCamera, disabled }) => (
+const UploadBox = ({ label, value, existingUrl, icon, onPress, onRemove, onPreview, useCamera, disabled }) => (
   <View style={styles.fieldBlock}>
     <Text style={styles.label}>{label}</Text>
     {value || existingUrl ? (
@@ -63,7 +64,18 @@ const UploadBox = ({ label, value, existingUrl, icon, onPress, onRemove, useCame
             </Pressable>
           ) : null}
         </View>
-        <Image source={{ uri: value?.uri || sanitizeS3Url(existingUrl) }} style={styles.preview} resizeMode="cover" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`View ${label} full size`}
+          onPress={() => onPreview?.(value?.uri || sanitizeS3Url(existingUrl))}
+          style={styles.previewButton}
+        >
+          <Image source={{ uri: value?.uri || sanitizeS3Url(existingUrl) }} style={styles.preview} resizeMode="contain" />
+          <View style={styles.previewHint}>
+            <MaterialCommunityIcons name="magnify-plus-outline" size={15} color="#FFFFFF" />
+            <Text style={styles.previewHintText}>View full size</Text>
+          </View>
+        </Pressable>
       </View>
     ) : (
       <Pressable disabled={disabled} onPress={onPress} style={styles.uploadBox}>
@@ -92,6 +104,7 @@ export default function KycScreen() {
   const [aadharBack, setAadharBack] = useState(null);
   const [aadharNumber, setAadharNumber] = useState('');
   const [panNumber, setPanNumber] = useState('');
+  const [previewImage, setPreviewImage] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
   const loadKycStatus = useCallback(async (preserveDraft = false) => {
@@ -332,6 +345,7 @@ export default function KycScreen() {
             useCamera
             onPress={pickSelfie}
             onRemove={() => setProfilePhoto(null)}
+            onPreview={setPreviewImage}
           />
           <UploadBox
             disabled={submitting}
@@ -341,6 +355,7 @@ export default function KycScreen() {
             icon="cloud-upload-outline"
             onPress={() => pickIdentityImage(setAadharFront)}
             onRemove={() => setAadharFront(null)}
+            onPreview={setPreviewImage}
           />
           <UploadBox
             disabled={submitting}
@@ -350,6 +365,7 @@ export default function KycScreen() {
             icon="cloud-upload-outline"
             onPress={() => pickIdentityImage(setAadharBack)}
             onRemove={() => setAadharBack(null)}
+            onPreview={setPreviewImage}
           />
           <UploadBox
             disabled={submitting}
@@ -359,6 +375,7 @@ export default function KycScreen() {
             icon="card-account-details-outline"
             onPress={() => pickIdentityImage(setPanCard)}
             onRemove={() => setPanCard(null)}
+            onPreview={setPreviewImage}
           />
 
           <View style={styles.inputGroup}>
@@ -389,6 +406,11 @@ export default function KycScreen() {
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
+      <ImageLightbox
+        visible={Boolean(previewImage)}
+        images={previewImage ? [previewImage] : []}
+        onClose={() => setPreviewImage(null)}
+      />
     </SafeAreaView>
   );
 }
@@ -460,7 +482,29 @@ const styles = StyleSheet.create({
   removeButton: { backgroundColor: '#FEF2F2', borderRadius: 20, padding: 8 },
   replaceButton: { backgroundColor: '#EEF2FF', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7 },
   replaceText: { color: '#4A43EC', fontSize: 12, fontWeight: '700' },
-  preview: { width: '100%', height: 178, borderRadius: 12 },
+  previewButton: {
+    width: '100%',
+    height: 210,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  preview: { width: '100%', height: '100%' },
+  previewHint: {
+    position: 'absolute',
+    right: 8,
+    bottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 12,
+    backgroundColor: 'rgba(17, 24, 39, 0.72)',
+  },
+  previewHintText: { color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
   inputGroup: { marginBottom: 20 },
   input: {
     borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14,
