@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import axios from 'axios';
 import { fetchNotifications } from './notificationSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isJwtExpired } from '../../utils/tokenExpiry';
@@ -165,17 +166,20 @@ export const uploadKyc = createAsyncThunk(
     'auth/uploadKyc',
     async (payload = {}, { getState, rejectWithValue }) => {
         try {
-            const { aadharFront, aadharBack, panCard, profilePhoto, aadharNumber, panNumber } = payload;
+            const { aadharFront, aadharBack, panCard, profilePhoto, aadharNumber, panNumber, existing } = payload;
             const token = getState().auth.token;
             const existingKyc = getState().auth.kyc;
-            const method = existingKyc ? 'PATCH' : 'POST';
+            const method = (existing ?? Boolean(existingKyc)) ? 'PATCH' : 'POST';
 
             const formData = new FormData();
-            const toFile = (asset, name) => ({
-                uri: asset.uri,
-                name: asset.fileName || `${name}.jpg`,
-                type: asset.mimeType || 'image/jpeg',
-            });
+            const toFile = (asset, fallbackName) => {
+                const extension = asset.uri.split('.').pop()?.split('?')[0] || 'jpg';
+                return {
+                    uri: asset.uri,
+                    name: asset.fileName || asset.name || `${fallbackName}.${extension}`,
+                    type: asset.mimeType || asset.type || 'image/jpeg',
+                };
+            };
             
             // Only append files if they exist and are not null
             if (profilePhoto && profilePhoto.uri) {
@@ -198,20 +202,23 @@ export const uploadKyc = createAsyncThunk(
             formData.append('aadhar_number', aadharNum);
             formData.append('pan_number', panNum);
             
-            const response = await fetch(`${API_BASE_URL}/api/v1/broker/kyc`, {
+            const response = await axios.request({
+                url: `${API_BASE_URL}/api/v1/broker/kyc`,
                 method,
-                headers: { Authorization: `Bearer ${token}` },
-                body: formData,
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'multipart/form-data',
+                },
+                data: formData,
+                timeout: 60000,
             });
-            const contentType = response.headers.get('content-type') || '';
-            const rawBody = contentType.includes('application/json') ? await response.json() : await response.text();
-            if (!response.ok) {
-                const serverMessage = typeof rawBody === 'string' ? rawBody : (rawBody?.message || rawBody?.error || 'KYC upload failed');
-                return rejectWithValue(serverMessage);
-            }
-            return typeof rawBody === 'string' ? { message: rawBody } : rawBody;
+            return response.data;
         } catch (err) {
-            return rejectWithValue(err.message);
+            const responseData = err.response?.data;
+            const serverMessage = typeof responseData === 'string'
+                ? responseData
+                : responseData?.message || responseData?.error;
+            return rejectWithValue(serverMessage || err.message || 'KYC upload failed');
         }
     }
 );
