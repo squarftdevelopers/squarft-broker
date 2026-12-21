@@ -1,5 +1,6 @@
+import { campaignDestination } from './campaignDestination';
 import { useEffect, useRef, useState } from 'react';
-import { usePathname, useRootNavigationState } from 'expo-router';
+import { router, usePathname, useRootNavigationState } from 'expo-router';
 import { useSelector } from 'react-redux';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -64,7 +65,9 @@ export function useNotificationResponse(onOpen) {
             return;
         }
         try {
-            open.current(pending);
+            const destination = campaignDestination(pending.notification.request.content.data);
+            if (destination) router.push(destination);
+            else open.current(pending);
             lastHandled.current = id;
             setPending(null);
             AsyncStorage.setItem(LAST_OPENED_NOTIFICATION, id).catch(() => {});
