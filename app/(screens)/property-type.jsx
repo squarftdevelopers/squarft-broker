@@ -190,7 +190,7 @@ export default function PropertyType() {
     if (view === "list") {
         return (
             <View className="flex-1 bg-white">
-                <Stack.Screen options={{ headerShown: false }} />
+                <Stack.Screen options={{ headerShown: false, gestureEnabled: !budgetDragging }} />
                 <StatusBar barStyle="dark-content" />
 
                 <View className="flex-row items-center justify-between px-5 pb-3 mt-2" style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 8 : 45 }}>
