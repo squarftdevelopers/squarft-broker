@@ -27,6 +27,7 @@ import {
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import PushNotificationRegistrar from "../components/PushNotificationRegistrar";
 import AnimatedSplashScreen from "../components/AnimatedSplashScreen";
+import AppUpdateChecker from "../components/AppUpdateChecker";
 import {
     Roboto_400Regular,
     Roboto_500Medium,
@@ -166,6 +167,7 @@ export default function AuthLayout() {
                                 <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "none" }} />
                                 <Stack.Screen name="(screens)" options={{ headerShown: false }} />
                             </Stack>
+                            <AppUpdateChecker enabled={!showAnimatedSplash} />
                             {showAnimatedSplash && (
                                 <AnimatedSplashScreen onFinish={() => setShowAnimatedSplash(false)} />
                             )}
