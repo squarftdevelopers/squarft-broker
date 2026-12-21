@@ -9,7 +9,6 @@ import {
   Modal,
   FlatList,
   Dimensions,
-  PanResponder,
   Platform,
   Keyboard,
   Image,
@@ -28,6 +27,11 @@ import {
 } from "../../store/slices/requirementsSlice";
 import { brokerPropertyApi } from "../../services/projectApi";
 import PreferredLocationsPicker from "../../components/PreferredLocationsPicker";
+import BudgetRangePicker, {
+  BUDGET_MIN,
+  BUDGET_MAX,
+  normalizeBudgetRange,
+} from "../../components/BudgetRangePicker";
 import { notifyClientSubmitted } from "../../utils/notificationHelpers";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -83,11 +87,6 @@ const Units = [
   "Marla"
 ];
 
-// Configuration for Slider
-const MIN_VALUE = 100000;
-const MAX_VALUE = 500000000;
-const SLIDER_WIDTH = SCREEN_WIDTH - 40; // 20 padding on each side
-
 export default function AddCustomerRequirement() {
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch();
@@ -95,6 +94,7 @@ export default function AddCustomerRequirement() {
   const { id } = useLocalSearchParams();
   const isEdit = !!id;
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [budgetDragging, setBudgetDragging] = useState(false);
   
   const requirementsList = useSelector((state) => state.requirements.list);
   const existingReq = useMemo(
@@ -115,8 +115,8 @@ export default function AddCustomerRequirement() {
     customerAddress: "",
     contact: "",
     locations: [],
-    budgetMin: MIN_VALUE,
-    budgetMax: 10000000,
+    budgetMin: BUDGET_MIN,
+    budgetMax: BUDGET_MAX,
     details: "",
     rooms: "N/A",
   });
@@ -125,10 +125,6 @@ export default function AddCustomerRequirement() {
   const [showSubTypeDropdown, setShowSubTypeDropdown] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [fieldOffsets, setFieldOffsets] = useState({});
-
-  // Slider Logic
-  const [sliderMin, setSliderMin] = useState(0); // 0 to 1 percentage
-  const [sliderMax, setSliderMax] = useState(0.2); // 0 to 1 percentage
 
   useEffect(() => {
     if (isEdit && existingReq) {
@@ -140,6 +136,10 @@ export default function AddCustomerRequirement() {
       setPropertyCategory(category);
 
       const rawContact = existingReq.contact_number ? String(existingReq.contact_number).replace(/\D/g, "").slice(-10) : "";
+      const [budgetMin, budgetMax] = normalizeBudgetRange([
+        existingReq.budget_min ?? BUDGET_MIN,
+        existingReq.budget_max ?? BUDGET_MAX,
+      ]);
       setForm({
 
         category: existingReq.property_type || "Plot",
@@ -150,16 +150,11 @@ export default function AddCustomerRequirement() {
         customerAddress: existingReq.customer_address || "",
         contact: rawContact,
         locations: existingReq.preferred_locations || [],
-        budgetMin: existingReq.budget_min || MIN_VALUE,
-        budgetMax: existingReq.budget_max || 10000000,
+        budgetMin,
+        budgetMax,
         details: existingReq.notes || "",
         rooms: "N/A",
       });
-
-      const minPerc = ((existingReq.budget_min || MIN_VALUE) - MIN_VALUE) / (MAX_VALUE - MIN_VALUE);
-      const maxPerc = ((existingReq.budget_max || 10000000) - MIN_VALUE) / (MAX_VALUE - MIN_VALUE);
-      setSliderMin(Math.max(0, minPerc));
-      setSliderMax(Math.min(1, maxPerc));
 
       setCustomerOtp({ token: "", verifiedToken: "existing", sending: false, verifying: false });
       dispatch(setContactVerified(true));
@@ -202,34 +197,6 @@ export default function AddCustomerRequirement() {
     }
   };
 
-  const panResponderMin = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: (evt, gestureState) => {
-        let newPos = (gestureState.moveX - 20) / SLIDER_WIDTH;
-        if (newPos < 0) newPos = 0;
-        if (newPos > sliderMax - 0.05) newPos = sliderMax - 0.05;
-        setSliderMin(newPos);
-        const actualVal = Math.round(MIN_VALUE + newPos * (MAX_VALUE - MIN_VALUE));
-        setForm(prev => ({ ...prev, budgetMin: actualVal }));
-      },
-    })
-  ).current;
-
-  const panResponderMax = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: (evt, gestureState) => {
-        let newPos = (gestureState.moveX - 20) / SLIDER_WIDTH;
-        if (newPos > 1) newPos = 1;
-        if (newPos < sliderMin + 0.05) newPos = sliderMin + 0.05;
-        setSliderMax(newPos);
-        const actualVal = Math.round(MIN_VALUE + newPos * (MAX_VALUE - MIN_VALUE));
-        setForm(prev => ({ ...prev, budgetMax: actualVal }));
-      },
-    })
-  ).current;
-
   const sendCustomerOtp = async () => {
     const phone = form.contact.replace(/\D/g, "");
     if (phone.length !== 10) return Alert.alert("Invalid number", "Enter a valid 10-digit customer contact number.");
@@ -265,17 +232,6 @@ export default function AddCustomerRequirement() {
     setCustomerOtp({ token: "", verifiedToken: "", sending: false, verifying: false });
     setOtp("");
     dispatch(setContactVerified(false));
-  };
-
-  const formatCurrency = (val) => {
-    if (val >= 10000000) {
-       return `₹ ${Math.floor(val/10000000)} Cr+`;
-    }
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 0,
-    }).format(val).replace('₹', '₹ ');
   };
 
   const handleSubmit = async () => {
@@ -361,6 +317,7 @@ export default function AddCustomerRequirement() {
       <ScrollView 
         ref={scrollRef}
         className="flex-1" 
+        scrollEnabled={!budgetDragging}
         contentContainerStyle={{ paddingBottom: keyboardHeight > 0 ? keyboardHeight + 20 : 40 }} 
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -574,69 +531,13 @@ export default function AddCustomerRequirement() {
             <PreferredLocationsPicker value={form.locations} onChange={locations => setForm(prev => ({ ...prev, locations }))} />
           </View>
 
-          {/* Budget Range Slider */}
           <View className="mb-8">
-            <View className="flex-row justify-between items-center mb-4">
-              <Text className="text-sm font-lato-bold">Budget Range</Text>
-              <Text className="text-xs font-lato-bold text-[#4A43EC]">{formatCurrency(form.budgetMin)} - {formatCurrency(form.budgetMax)}</Text>
-            </View>
-            
-            <View className="h-10 justify-center">
-              <View className="h-1 bg-gray-200 w-full rounded-full">
-                <View 
-                   style={{ 
-                     position: 'absolute', 
-                     left: `${sliderMin * 100}%`, 
-                     right: `${(1 - sliderMax) * 100}%`, 
-                     height: '100%', 
-                     backgroundColor: '#4A43EC' 
-                   }} 
-                />
-                
-                {/* Min Handle */}
-                <View 
-                  {...panResponderMin.panHandlers}
-                  style={{ 
-                    position: 'absolute', 
-                    left: `${sliderMin * 100}%`, 
-                    marginLeft: -10,
-                    top: -8, 
-                    width: 20, 
-                    height: 20, 
-                    borderRadius: 10, 
-                    backgroundColor: '#4A43EC',
-                    borderWidth: 2,
-                    borderColor: 'white',
-                    elevation: 5,
-                    zIndex: 2,
-                  }} 
-                />
-                
-                {/* Max Handle */}
-                <View 
-                  {...panResponderMax.panHandlers}
-                  style={{ 
-                    position: 'absolute', 
-                    left: `${sliderMax * 100}%`, 
-                    marginLeft: -10,
-                    top: -8, 
-                    width: 20, 
-                    height: 20, 
-                    borderRadius: 10, 
-                    backgroundColor: '#4A43EC',
-                    borderWidth: 2,
-                    borderColor: 'white',
-                    elevation: 5,
-                    zIndex: 2,
-                  }} 
-                />
-              </View>
-            </View>
-
-            <View className="flex-row justify-between mt-1">
-               <Text className="text-[10px] text-gray-500 font-lato-bold">₹ 1,00,000</Text>
-               <Text className="text-[10px] text-gray-500 font-lato-bold">₹ 50,00,00,000+</Text>
-            </View>
+            <BudgetRangePicker
+              values={[form.budgetMin, form.budgetMax]}
+              onChange={([budgetMin, budgetMax]) => setForm((prev) => ({ ...prev, budgetMin, budgetMax }))}
+              onDragStart={() => setBudgetDragging(true)}
+              onDragEnd={() => setBudgetDragging(false)}
+            />
           </View>
 
           {/* Details */}

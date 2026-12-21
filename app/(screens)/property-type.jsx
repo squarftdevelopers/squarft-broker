@@ -15,15 +15,16 @@ import { useSelector, useDispatch } from "react-redux";
 import { useRouter, useLocalSearchParams, Stack } from "expo-router";
 import { propertyTypes } from "../../data/listingData";
 import { upcomingProjectsData } from "../../data/properties";
-import BottomSheet, { BottomSheetView, BottomSheetBackdrop } from "@gorhom/bottom-sheet";
-import PremiumRangeSlider from "../../components/PremiumRangeSlider";
+import BottomSheet, { BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop } from "@gorhom/bottom-sheet";
+import BudgetRangePicker, {
+    BUDGET_MIN,
+    BUDGET_MAX,
+} from "../../components/BudgetRangePicker";
 import PropertyCard from "../../components/property/PropertyCard";
 import CategoryTile from "../../components/property/CategoryTile";
 import PropertyDetailSheet from "../../components/property/PropertyDetailSheet";
 import { fetchShortlistedProperties } from "../../store/slices/propertySlice";
 import { fetchPropertyDetails, fetchProjectDetails } from "../../store/slices/myAddedSlice";
-
-const PRICE_RANGE_MAX = 50000000; // ₹5 Cr
 
 export default function PropertyType() {
     const { typeId, category } = useLocalSearchParams();
@@ -47,8 +48,9 @@ export default function PropertyType() {
     const router = useRouter();
 
     // Local frontend filter states wrapped inside an unified layout boundaries track object
-    const [priceRange, setPriceRange] = useState({ min: 0, max: PRICE_RANGE_MAX });
-    const [tempPriceRange, setTempPriceRange] = useState({ min: 0, max: PRICE_RANGE_MAX });
+    const [priceRange, setPriceRange] = useState({ min: BUDGET_MIN, max: BUDGET_MAX });
+    const [tempPriceRange, setTempPriceRange] = useState({ min: BUDGET_MIN, max: BUDGET_MAX });
+    const [budgetDragging, setBudgetDragging] = useState(false);
 
     // Fetch initial list data payload
     useEffect(() => {
@@ -82,7 +84,7 @@ export default function PropertyType() {
     }, [tempPriceRange]);
 
     const handleResetFilters = useCallback(() => {
-        setTempPriceRange({ min: 0, max: PRICE_RANGE_MAX });
+        setTempPriceRange({ min: BUDGET_MIN, max: BUDGET_MAX });
     }, []);
 
     const handleTypePress = useCallback((id) => {
@@ -100,7 +102,7 @@ export default function PropertyType() {
         } else {
             setView("types");
             setSearchQuery("");
-            setPriceRange({ min: 0, max: PRICE_RANGE_MAX });
+            setPriceRange({ min: BUDGET_MIN, max: BUDGET_MAX });
         }
     }, [typeId, router]);
 
@@ -185,13 +187,6 @@ export default function PropertyType() {
         []
     );
 
-    const formatSliderLabel = useCallback((val) => {
-        if (val >= 10000000) return `₹${(val / 10000000).toFixed(1)}Cr`;
-        if (val >= 100000) return `₹${(val / 100000).toFixed(0)}L`;
-        if (val >= 1000) return `₹${(val / 1000).toFixed(0)}K`;
-        return `₹${val}`;
-    }, []);
-
     if (view === "list") {
         return (
             <View className="flex-1 bg-white">
@@ -266,54 +261,30 @@ export default function PropertyType() {
                     backdropComponent={renderBackdrop}
                     backgroundStyle={{ borderRadius: 40 }}
                 >
-                    <BottomSheetView className="flex-1 p-6">
-                        <Text className="text-[18px] font-lato-bold text-center mb-6">Filter</Text>
+                    <BottomSheetView style={{ flex: 1 }}>
+                        <BottomSheetScrollView
+                            style={{ flex: 1 }}
+                            contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 16 }}
+                            scrollEnabled={!budgetDragging}
+                        >
+                            <Text className="text-[18px] font-lato-bold text-center mb-6">Filter</Text>
 
-                        <View className="flex-row justify-between items-center mb-6">
-                            <Text className="text-[16px] font-lato-bold">Apply Filter</Text>
-                            <Pressable onPress={handleResetFilters}>
-                                <Text className="text-[13px] font-lato-bold text-[#4A43EC]">Clear All</Text>
-                            </Pressable>
-                        </View>
+                            <View className="flex-row justify-between items-center mb-6">
+                                <Text className="text-[16px] font-lato-bold">Price Range</Text>
+                                <Pressable onPress={handleResetFilters}>
+                                    <Text className="text-[13px] font-lato-bold text-[#4A43EC]">Clear All</Text>
+                                </Pressable>
+                            </View>
 
-                        <View className="mb-6">
-                            <View className="flex-row justify-between items-center mb-10">
-                                <Text className="text-[13px] font-lato-bold">Price Range Max</Text>
-                                <Text className="text-[13px] font-lato-bold text-[#4A43EC]">
-                                    {tempPriceRange.max !== null ? formatSliderLabel(tempPriceRange.max) : 'Not Applied'}
-                                </Text>
-                            </View>
-                            <View className="h-12 justify-center mb-4">
-                                {/* ✅ FIXED: Slider maps array indices safely to retain full multi-thumb continuous ideal dragging physics smoothly */}
-                                <PremiumRangeSlider
-                                    min={0}
-                                    max={PRICE_RANGE_MAX}
-                                    initialMin={tempPriceRange.min}
-                                    initialMax={tempPriceRange.max}
-                                    step={100000}
-                                    onValuesChangeFinish={(values) => {
-                                        if (Array.isArray(values)) {
-                                            setTempPriceRange({
-                                                min: values[0],
-                                                max: values[1] !== undefined ? values[1] : values[0]
-                                            });
-                                        } else {
-                                            setTempPriceRange({ min: 0, max: values });
-                                        }
-                                    }}
-                                    formatLabel={formatSliderLabel}
-                                />
-                            </View>
-                            <View className="flex-row justify-between px-1">
-                                {[0, 12500000, 25000000, 37500000, PRICE_RANGE_MAX].map((val, idx) => (
-                                    <Text key={idx} className="text-[10px] text-gray-400 font-lato-medium">
-                                        {formatSliderLabel(val)}
-                                    </Text>
-                                ))}
-                            </View>
-                        </View>
+                            <BudgetRangePicker
+                                values={[tempPriceRange.min, tempPriceRange.max]}
+                                onChange={([min, max]) => setTempPriceRange({ min, max })}
+                                onDragStart={() => setBudgetDragging(true)}
+                                onDragEnd={() => setBudgetDragging(false)}
+                            />
+                        </BottomSheetScrollView>
 
-                        <View className="flex-row gap-4 mt-auto">
+                        <View className="flex-row gap-4 px-6 pt-3 pb-6">
                             <Pressable
                                 onPress={handleCloseFilter}
                                 className="flex-1 h-12 rounded-xl border border-dashed border-gray-400 items-center justify-center"

@@ -2,15 +2,14 @@ import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { View, Text, TouchableOpacity, Image, Dimensions } from 'react-native';
 import { BottomSheetModal, BottomSheetScrollView, BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import PremiumRangeSlider from './PremiumRangeSlider';
+import BudgetRangePicker, {
+    BUDGET_MIN,
+    BUDGET_MAX,
+    DEFAULT_BUDGET_RANGE,
+    normalizeBudgetRange,
+} from './BudgetRangePicker';
 
 const { width } = Dimensions.get('window');
-
-function formatBudget(val) {
-    if (val >= 10000000) return `₹${(val / 10000000).toFixed(0)}Cr`;
-    if (val >= 100000) return `₹${(val / 100000).toFixed(0)}L`;
-    return `₹${val}`;
-}
 
 const mainTypes = [
     {
@@ -60,10 +59,8 @@ const FilterModal = ({ visible, onClose, onApplyFilters, initialFilters = null }
     const [selectedSubTypes, setSelectedSubTypes] = useState(initialFilters?.propertyTypes || []);
     const [selectedBhks, setSelectedBhks] = useState(initialFilters?.bhks || []);
     const [selectedStatus, setSelectedStatus] = useState(initialFilters?.status || null);
-    const [liveBudget, setLiveBudget] = useState(initialFilters?.budgetRange || [2000000, 50000000]);
-    
-    const BUDGET_MIN = 2000000; // 20L
-    const BUDGET_MAX = 50000000; // 5Cr
+    const [liveBudget, setLiveBudget] = useState(() => normalizeBudgetRange(initialFilters?.budgetRange));
+    const [budgetDragging, setBudgetDragging] = useState(false);
 
     useEffect(() => {
         if (visible) {
@@ -71,7 +68,7 @@ const FilterModal = ({ visible, onClose, onApplyFilters, initialFilters = null }
             setSelectedSubTypes(initialFilters?.propertyTypes || []);
             setSelectedBhks(initialFilters?.bhks || []);
             setSelectedStatus(initialFilters?.status || null);
-            setLiveBudget(initialFilters?.budgetRange || [2000000, 50000000]);
+            setLiveBudget(normalizeBudgetRange(initialFilters?.budgetRange));
             bottomSheetModalRef.current?.present();
         } else {
             bottomSheetModalRef.current?.dismiss();
@@ -124,7 +121,7 @@ const FilterModal = ({ visible, onClose, onApplyFilters, initialFilters = null }
             bhks: showBhk ? selectedBhks : [],
             budgetRange: liveBudget,
             status: selectedStatus,
-            isDefaultBudget: liveBudget[0] === 2000000 && liveBudget[1] === 50000000,
+            isDefaultBudget: liveBudget[0] === BUDGET_MIN && liveBudget[1] === BUDGET_MAX,
         });
         onApplyFilters({
             category: selectedMainType,
@@ -141,7 +138,7 @@ const FilterModal = ({ visible, onClose, onApplyFilters, initialFilters = null }
         setSelectedSubTypes([]);
         setSelectedBhks([]);
         setSelectedStatus(null);
-        setLiveBudget([BUDGET_MIN, BUDGET_MAX]);
+        setLiveBudget(DEFAULT_BUDGET_RANGE);
     };
 
     return (
@@ -170,6 +167,7 @@ const FilterModal = ({ visible, onClose, onApplyFilters, initialFilters = null }
                     nestedScrollEnabled
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator
+                    scrollEnabled={!budgetDragging}
                 >
                     {/* Category Selection */}
                     <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
@@ -329,26 +327,13 @@ const FilterModal = ({ visible, onClose, onApplyFilters, initialFilters = null }
                         </View>
                     </View>
 
-                    {/* Budget Range Slider */}
                     <View style={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 20 }}>
-                        <Text style={{ fontSize: 16, fontWeight: '600', color: '#1F2937', marginBottom: 20 }}>
-                            Budget Range
-                        </Text>
-                        {/* PERFORMANCE FIX: Isolated rendering updates to prevent layout stutter */}
-                        <PremiumRangeSlider
-                            min={BUDGET_MIN}
-                            max={BUDGET_MAX}
-                            initialMin={liveBudget[0]}
-                            initialMax={liveBudget[1]}
-                            step={100000}
-                            onValuesChangeFinish={(values) => setLiveBudget(values)}
-                            formatLabel={formatBudget}
+                        <BudgetRangePicker
+                            values={liveBudget}
+                            onChange={setLiveBudget}
+                            onDragStart={() => setBudgetDragging(true)}
+                            onDragEnd={() => setBudgetDragging(false)}
                         />
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
-                            {['20L', '1Cr', '2Cr', '3Cr', '5Cr+'].map((l) => (
-                                <Text key={l} style={{ fontSize: 11, color: '#9CA3AF' }}>{l}</Text>
-                            ))}
-                        </View>
                     </View>
                 </BottomSheetScrollView>
 
