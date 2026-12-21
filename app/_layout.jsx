@@ -1,3 +1,4 @@
+import AppActivityTracker from '../components/AppActivityTracker';
 import { Stack, usePathname, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -161,6 +162,7 @@ export default function AuthLayout() {
                             <AndroidExitGuard />
                             <SessionExpiryGuard />
                             <PushNotificationRegistrar />
+                            <AppActivityTracker />
                             <Stack>
                                 <Stack.Screen name="index" options={{ headerShown: false }} />
                                 <Stack.Screen name="(auth)" options={{ headerShown: false, animation: "none" }} />
