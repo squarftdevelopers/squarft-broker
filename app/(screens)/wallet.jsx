@@ -7,6 +7,7 @@ import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop } from '@gorhom/
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fetchWalletOverview, fetchBankAccounts, fetchTransactions, requestWithdrawalApi } from '../../store/slices/walletSlice';
 import * as Clipboard from 'expo-clipboard';
+import SuccessNotice from '../../components/SuccessNotice';
 
 // Skeleton pulse component for loading states
 const SkeletonBox = ({ width, height, borderRadius = 8, style }) => {
@@ -78,6 +79,7 @@ const WalletScreen = () => {
         }
     }, [withdraw, dispatch]);
     const [amount, setAmount] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
     const [selectedBankId, setSelectedBankId] = useState(null);
 
     useEffect(() => {
@@ -131,7 +133,7 @@ const WalletScreen = () => {
             setIsWithdrawMode(false);
             dispatch(fetchWalletOverview());
             dispatch(fetchTransactions({ limit: 5 }));
-            Alert.alert("Success", `₹${amount} withdrawal initiated successfully`);
+            setSuccessMessage(`₹${amount} withdrawal initiated successfully`);
         } catch (err) {
             Alert.alert("Error", err || "Withdrawal failed");
         } finally {
@@ -149,6 +151,7 @@ const WalletScreen = () => {
 
     return (
         <View className="flex-1 bg-white">
+            <SuccessNotice message={successMessage} onHide={() => setSuccessMessage('')} />
             <StatusBar barStyle="light-content" />
 
             {/* Header Area */}

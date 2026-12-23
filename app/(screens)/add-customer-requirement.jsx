@@ -27,6 +27,7 @@ import {
 } from "../../store/slices/requirementsSlice";
 import { brokerPropertyApi } from "../../services/projectApi";
 import PreferredLocationsPicker from "../../components/PreferredLocationsPicker";
+import SuccessNotice from "../../components/SuccessNotice";
 import BudgetRangePicker, {
   BUDGET_MIN,
   BUDGET_MAX,
@@ -95,6 +96,7 @@ export default function AddCustomerRequirement() {
   const isEdit = !!id;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [budgetDragging, setBudgetDragging] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   
   const requirementsList = useSelector((state) => state.requirements.list);
   const existingReq = useMemo(
@@ -204,7 +206,7 @@ export default function AddCustomerRequirement() {
     try {
       const response = await brokerPropertyApi.sendCustomerOtp(`+91${phone}`);
       setCustomerOtp({ token: response.data?.otp_token || "", verifiedToken: "", sending: false, verifying: false });
-      Alert.alert("OTP Sent", `An OTP has been sent to +91 ${phone}`);
+      setSuccessMessage(`OTP sent to +91 ${phone}`);
     } catch (e) {
       setCustomerOtp(x => ({ ...x, sending: false }));
       Alert.alert("Could not send OTP", e.response?.data?.message || e.message || "Please try again.");
@@ -219,7 +221,7 @@ export default function AddCustomerRequirement() {
       const response = await brokerPropertyApi.verifyCustomerOtp(customerOtp.token, otp);
       setCustomerOtp(x => ({ ...x, verifiedToken: response.data?.verified_token || "", verifying: false }));
       dispatch(setContactVerified(true));
-      Alert.alert("Success", "Customer contact number verified successfully!");
+      // Verification is shown inline beside the OTP field.
     } catch (e) {
       setCustomerOtp(x => ({ ...x, verifying: false, verifiedToken: "" }));
       Alert.alert("Verification failed", e.response?.data?.message || e.message || "Please check the OTP.");
@@ -276,10 +278,10 @@ export default function AddCustomerRequirement() {
     try {
       if (isEdit) {
         await dispatch(updateRequirementApi({ id, payload })).unwrap();
-        Alert.alert("Success", "Customer requirement updated successfully!");
+        setSuccessMessage("Customer requirement updated successfully");
       } else {
         const result = await dispatch(createRequirement(payload)).unwrap();
-        Alert.alert("Success", "Customer requirement submitted successfully!");
+        setSuccessMessage("Customer requirement submitted successfully");
         
         // Trigger notification after client submission
         await notifyClientSubmitted({
@@ -287,7 +289,7 @@ export default function AddCustomerRequirement() {
           clientReference: result.customer_name || form.name,
         });
       }
-      router.back();
+      setTimeout(() => router.back(), 1400);
     } catch (err) {
       console.error('❌ [AddCustomerRequirement] Submission error:', err);
       Alert.alert("Could not submit", typeof err === "string" ? err : err?.message || "Please try again.");
@@ -298,6 +300,7 @@ export default function AddCustomerRequirement() {
 
   return (
     <View className="flex-1 bg-white">
+      <SuccessNotice message={successMessage} onHide={() => setSuccessMessage("")} />
       <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false, gestureEnabled: !budgetDragging }} />
 

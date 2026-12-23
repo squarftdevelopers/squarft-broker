@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { supportApi } from "../../services/supportApi";
+import SuccessNotice from "../../components/SuccessNotice";
 
 const BROKER_CATEGORIES = [
   "KYC Verification & Correction",
@@ -30,6 +31,7 @@ export default function BrokerContactUsScreen() {
   const [referenceId, setReferenceId] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const handleBack = useCallback(() => {
     router.back();
@@ -67,20 +69,10 @@ export default function BrokerContactUsScreen() {
       });
 
       const ticketCode = res?.data?.ticketCode || res?.data?.ticket_code || 'Recorded';
-      Alert.alert(
-        "Partner Ticket Created",
-        `Your partner request under category "${selectedCategory}" has been submitted successfully.\n\nTicket Code: ${ticketCode}\n\nOur partner desk will review within 24 hours.`,
-        [
-          {
-            text: "OK",
-            onPress: () => {
-              setSubject("");
-              setReferenceId("");
-              setMessage("");
-            }
-          }
-        ]
-      );
+      setSuccessMessage(`Partner ticket created · ${ticketCode}`);
+      setSubject("");
+      setReferenceId("");
+      setMessage("");
     } catch (error) {
       Alert.alert(
         "Submission Failed",
@@ -93,6 +85,7 @@ export default function BrokerContactUsScreen() {
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-[#F8F9FE]">
+      <SuccessNotice message={successMessage} onHide={() => setSuccessMessage("")} />
       {/* Top Header */}
       <View className="flex-row items-center justify-between px-5 py-4 bg-white border-b border-gray-100">
         <Pressable

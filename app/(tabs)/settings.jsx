@@ -18,6 +18,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { logout, deleteAccount, fetchUserProfile, fetchKyc, updateProfilePicture } from "../../store/slices/authSlice";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { sanitizeS3Url } from "../../utils/s3ImageUrl";
+import SuccessNotice from "../../components/SuccessNotice";
 
 const { width, height } = Dimensions.get("window");
 
@@ -45,6 +46,7 @@ export default function Settings() {
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     dispatch(fetchUserProfile());
@@ -99,7 +101,7 @@ export default function Settings() {
     const result = await pickUpload({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
     if (result.canceled || !result.assets?.[0]) return;
     setChangingPhoto(true);
-    try { await dispatch(updateProfilePicture(result.assets[0])).unwrap(); Alert.alert('Profile updated', 'Your profile image has been updated.'); }
+    try { await dispatch(updateProfilePicture(result.assets[0])).unwrap(); setSuccessMessage('Profile image updated'); }
     catch (error) { Alert.alert('Upload failed', error || 'Unable to update your profile image.'); }
     finally { setChangingPhoto(false); }
   }, [changingPhoto, loading, dispatch]);
@@ -131,6 +133,7 @@ export default function Settings() {
 
   return (
     <View className="flex-1 bg-white">
+      <SuccessNotice message={successMessage} onHide={() => setSuccessMessage("")} />
       <StatusBar barStyle="light-content" />
 
       <View
