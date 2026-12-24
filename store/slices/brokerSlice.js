@@ -53,7 +53,8 @@ export const fetchMyProjects = createAsyncThunk(
 const brokerSlice = createSlice({
     name: 'broker',
     initialState: {
-        stats: { total_properties: 0, sales: 0, pending: 0, rejected: 0 },
+        stats: null,
+        statsRequestId: null,
         projects: [],
         loading: false,
         error: null,
@@ -61,12 +62,25 @@ const brokerSlice = createSlice({
     reducers: {},
     extraReducers: (builder) => {
         builder
-            .addCase(fetchBrokerStats.pending, (state) => { state.loading = true; })
+            .addCase('auth/logout', (state) => {
+                state.stats = null;
+                state.statsRequestId = null;
+                state.loading = false;
+            })
+            .addCase(fetchBrokerStats.pending, (state, action) => {
+                state.statsRequestId = action.meta.requestId;
+                state.loading = true;
+                state.error = null;
+            })
             .addCase(fetchBrokerStats.fulfilled, (state, action) => {
+                if (state.statsRequestId !== action.meta.requestId) return;
+                state.statsRequestId = null;
                 state.loading = false;
                 state.stats = action.payload;
             })
             .addCase(fetchBrokerStats.rejected, (state, action) => {
+                if (state.statsRequestId !== action.meta.requestId) return;
+                state.statsRequestId = null;
                 state.loading = false;
                 state.error = action.payload;
             })

@@ -122,12 +122,12 @@ export default function Home() {
     }, [loadHomeData])
   );
 
-  const stats = useMemo(() => [
-    { label: "Total Properties", count: brokerStats?.total_properties ?? 0 },
-    { label: "Total Sale",       count: brokerStats?.sales            ?? 0 },
-    { label: "Pending",          count: brokerStats?.pending          ?? 0 },
-    { label: "Rejected",         count: brokerStats?.rejected         ?? 0 },
-  ], [brokerStats?.total_properties, brokerStats?.sales, brokerStats?.pending, brokerStats?.rejected]);
+  const stats = [
+    { label: "Total Clients", count: brokerStats?.total_clients ?? "—" },
+    { label: "Total Deals", count: brokerStats?.total_deals ?? "—" },
+    { label: "Total Site Visits", count: brokerStats?.total_site_visits ?? "—" },
+    { label: "Pending Deals", count: brokerStats?.pending_deals ?? "—" },
+  ];
 
   const currentSubTypes = useMemo(() => {
     if (!selectedCategory) return [];
