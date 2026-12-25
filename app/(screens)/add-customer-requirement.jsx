@@ -201,7 +201,7 @@ export default function AddCustomerRequirement() {
 
   const sendCustomerOtp = async () => {
     const phone = form.contact.replace(/\D/g, "");
-    if (phone.length !== 10) return Alert.alert("Invalid number", "Enter a valid 10-digit customer contact number.");
+    if (!/^[6-9]\d{9}$/.test(phone)) return Alert.alert("Invalid number", "Enter a valid 10-digit Indian mobile number.");
     setCustomerOtp(x => ({ ...x, sending: true, verifiedToken: "" }));
     try {
       const response = await brokerPropertyApi.sendCustomerOtp(`+91${phone}`);
@@ -237,16 +237,28 @@ export default function AddCustomerRequirement() {
   };
 
   const handleSubmit = async () => {
-    if (!form.name.trim() || !form.contact.trim()) {
-      Alert.alert("Details required", "Please enter customer name and contact number.");
-      return;
-    }
-
+    const customerName = form.name.trim();
     const cleanContact = form.contact.replace(/\D/g, "");
-    if (cleanContact.length !== 10) {
-      Alert.alert("Invalid number", "Enter a valid 10-digit customer contact number.");
-      return;
-    }
+    const customerAddress = form.customerAddress.trim();
+    const minArea = form.minArea.trim();
+    const maxArea = form.maxArea.trim();
+
+    if (!customerName) return Alert.alert("Details required", "Please enter the customer name.");
+    if (customerName.length < 3 || customerName.length > 60) return Alert.alert("Invalid name", "Customer name must be between 3 and 60 characters.");
+    if (!cleanContact) return Alert.alert("Details required", "Please enter the customer contact number.");
+    if (!/^[6-9]\d{9}$/.test(cleanContact)) return Alert.alert("Invalid number", "Enter a valid 10-digit Indian mobile number.");
+    if (!customerAddress || customerAddress.length < 5) return Alert.alert("Details required", "Enter a valid customer address.");
+    if (!form.category) return Alert.alert("Property type required", "Select a property type.");
+    if (!minArea || !maxArea) return Alert.alert("Area required", "Enter both minimum and maximum area.");
+
+    const parsedMinArea = Number(minArea);
+    const parsedMaxArea = Number(maxArea);
+    if (!Number.isFinite(parsedMinArea) || parsedMinArea <= 0) return Alert.alert("Invalid area", "Minimum area must be greater than zero.");
+    if (!Number.isFinite(parsedMaxArea) || parsedMaxArea <= 0) return Alert.alert("Invalid area", "Maximum area must be greater than zero.");
+    if (parsedMaxArea < parsedMinArea) return Alert.alert("Invalid area", "Maximum area cannot be less than minimum area.");
+    if (!Number.isFinite(Number(form.budgetMin)) || !Number.isFinite(Number(form.budgetMax))) return Alert.alert("Invalid budget", "Select a valid budget range.");
+    if (Number(form.budgetMax) < Number(form.budgetMin)) return Alert.alert("Invalid budget", "Maximum budget cannot be less than minimum budget.");
+    if (form.details.trim().length > 500) return Alert.alert("Details too long", "Additional details must be 500 characters or less.");
 
     const isOriginalPhone = isEdit && existingReq && String(existingReq.contact_number || "").replace(/\D/g, "").slice(-10) === cleanContact;
     if (!isOriginalPhone && !customerOtp.verifiedToken) {
@@ -363,7 +375,12 @@ export default function AddCustomerRequirement() {
 
           {/* Property Type */}
           <Text className="text-sm font-lato-bold mb-3">Property Type</Text>
-          <View className="flex-row flex-wrap mb-6" style={{ gap: 12 }}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 10, paddingRight: 4 }}
+            className="mb-6"
+          >
             {(subTypesData[propertyCategory] || []).map((type) => (
               <Pressable
                 key={type.id}
@@ -371,7 +388,7 @@ export default function AddCustomerRequirement() {
                   setForm({ ...form, category: type.id, rooms: "N/A" });
                   setShowSubTypeDropdown(false);
                 }}
-                style={{ width: (SCREEN_WIDTH - 64) / 4 }}
+                style={{ width: 78 }}
                 className={`bg-white rounded-lg h-20 border ${form.category === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
                   } shadow-sm items-center overflow-hidden`}
               >
@@ -386,7 +403,7 @@ export default function AddCustomerRequirement() {
                 </View>
               </Pressable>
             ))}
-          </View>
+          </ScrollView>
 
           {/* Sub Type Dropdown (Configuration / Status) */}
           {form.category && subTypeOptions[form.category] && (

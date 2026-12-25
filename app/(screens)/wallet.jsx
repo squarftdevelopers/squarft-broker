@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { View, Text, Pressable, ScrollView, StatusBar, TextInput, Alert, RefreshControl, ActivityIndicator, Animated } from 'react-native';
+import { View, Text, Pressable, ScrollView, TextInput, Alert, RefreshControl, ActivityIndicator, Animated } from 'react-native';
+import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -152,7 +153,7 @@ const WalletScreen = () => {
     return (
         <View className="flex-1 bg-white">
             <SuccessNotice message={successMessage} onHide={() => setSuccessMessage('')} />
-            <StatusBar barStyle="light-content" />
+            <ExpoStatusBar style="light" />
 
             {/* Header Area */}
             <View className={`bg-[#4A43EC] pt-[55px] ${isWithdrawMode ? 'pb-10' : 'pb-12'} px-6`}>

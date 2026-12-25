@@ -12,6 +12,14 @@ export default function BrokerTermsAndConditionsScreen() {
     router.back();
   }, [router]);
 
+  const handleOpenPrivacyPolicy = useCallback(() => {
+    router.push("/(screens)/privacy-policy");
+  }, [router]);
+
+  const handleOpenContactDesk = useCallback(() => {
+    router.push("/(screens)/contact-us");
+  }, [router]);
+
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white">
       <StatusBar style="dark" backgroundColor="#FFFFFF" />
@@ -20,9 +28,6 @@ export default function BrokerTermsAndConditionsScreen() {
         <Pressable onPress={handleBack} hitSlop={12} className="w-10 h-10 items-center justify-center">
           <Ionicons name="arrow-back" size={22} color="#111827" />
         </Pressable>
-        <Text className="ml-1 text-[16px] font-manrope-semibold text-gray-900">
-          Terms & Conditions
-        </Text>
       </View>
 
       <ScrollView
@@ -91,6 +96,17 @@ export default function BrokerTermsAndConditionsScreen() {
         <Text className="mt-2 text-[14px] font-manrope leading-6 text-gray-700">
           These Terms are governed by the applicable laws of India. Any dispute arising from this partner agreement is subject to the exclusive jurisdiction of courts in Indore, Madhya Pradesh, India.
         </Text>
+
+        <View className="mt-8 pt-4 border-t border-gray-200">
+          <Pressable onPress={handleOpenPrivacyPolicy} className="py-3 flex-row items-center justify-between">
+            <Text className="text-[14px] font-manrope-semibold text-gray-900">Privacy Policy</Text>
+            <Ionicons name="chevron-forward" size={18} color="#6B7280" />
+          </Pressable>
+          <Pressable onPress={handleOpenContactDesk} className="py-3 flex-row items-center justify-between">
+            <Text className="text-[14px] font-manrope-semibold text-gray-900">Contact Desk</Text>
+            <Ionicons name="chevron-forward" size={18} color="#6B7280" />
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

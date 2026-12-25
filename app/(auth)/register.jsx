@@ -30,14 +30,18 @@ export default function Register() {
         dispatch(clearError());
     }, [dispatch]);
 
+    const trimmedName = name.trim();
+    const nameLength = trimmedName.length;
+    const nameIsValid = nameLength >= 3 && nameLength <= 24;
+
     const submit = useCallback(async () => {
-        if (!name.trim() || loading) return;
+        if (!nameIsValid || loading) return;
         dispatch(setOtpFlow("register"));
         const r = await dispatch(sendOtpApi({ phone: mobile, purpose: "register" }));
         if (sendOtpApi.fulfilled.match(r)) {
             router.push("/(auth)/otp-verification");
         }
-    }, [name, loading, mobile, dispatch]);
+    }, [nameIsValid, loading, mobile, dispatch]);
 
     if (!/^\+91\d{10}$/.test(mobile)) {
         return <Redirect href="/(auth)/login" />;
@@ -84,17 +88,31 @@ export default function Register() {
                         keyboardShouldPersistTaps="handled"
                     >
                         <Text className="text-gray-500 text-[13px] mb-1.5">Full Name</Text>
-                        <View className="border border-gray-200 rounded-xl px-4 py-2 mb-5">
+                        <View
+                            className="border border-gray-200 rounded-xl px-4 mb-5"
+                            style={{ paddingVertical: Platform.OS === "ios" ? 14 : 8 }}
+                        >
                             <TextInput
                                 value={name}
-                                onChangeText={(v) => dispatch(setName(v))}
+                                onChangeText={(v) => dispatch(setName(v.slice(0, 24)))}
                                 placeholder="Full Name"
                                 placeholderTextColor="#aaa"
                                 autoCapitalize="words"
+                                maxLength={24}
                                 className="text-[15px] text-black"
                                 autoFocus
                             />
                         </View>
+                        {nameLength > 0 && nameLength < 3 && (
+                            <Text className="text-red-500 text-[12px] mb-3">
+                                Full name must be at least 3 characters.
+                            </Text>
+                        )}
+                        {nameLength === 24 && (
+                            <Text className="text-gray-400 text-[12px] mb-3">
+                                Maximum 24 characters.
+                            </Text>
+                        )}
                         {error && (
                             <Text className="text-red-500 text-[13px] mb-4 text-center">
                                 {error}
@@ -102,9 +120,9 @@ export default function Register() {
                         )}
                         <TouchableOpacity
                             onPress={submit}
-                            disabled={loading || !name.trim()}
+                            disabled={loading || !nameIsValid}
                             className="bg-[#4A43EC] rounded-2xl py-4 items-center"
-                            style={{ opacity: !name.trim() ? 0.5 : 1 }}
+                            style={{ opacity: nameIsValid ? 1 : 0.5 }}
                         >
                             {loading ? (
                                 <ActivityIndicator color="#fff" />

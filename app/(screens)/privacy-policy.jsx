@@ -12,6 +12,14 @@ export default function BrokerPrivacyPolicyScreen() {
     router.back();
   }, [router]);
 
+  const handleOpenTerms = useCallback(() => {
+    router.push("/(screens)/terms-and-conditions");
+  }, [router]);
+
+  const handleOpenFaqs = useCallback(() => {
+    router.push("/(screens)/faqs");
+  }, [router]);
+
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white">
       <StatusBar style="dark" backgroundColor="#FFFFFF" />
@@ -20,9 +28,6 @@ export default function BrokerPrivacyPolicyScreen() {
         <Pressable onPress={handleBack} hitSlop={12} className="w-10 h-10 items-center justify-center">
           <Ionicons name="arrow-back" size={22} color="#111827" />
         </Pressable>
-        <Text className="ml-1 text-[16px] font-manrope-semibold text-gray-900">
-          Privacy Policy
-        </Text>
       </View>
 
       <ScrollView
@@ -83,6 +88,17 @@ export default function BrokerPrivacyPolicyScreen() {
           {"\n"}Squar FT Compliance Desk
           {"\n"}214/Sadhguru Pariyan, Vijay Nagar, Indore
         </Text>
+
+        <View className="mt-8 pt-4 border-t border-gray-200">
+          <Pressable onPress={handleOpenTerms} className="py-3 flex-row items-center justify-between">
+            <Text className="text-[14px] font-manrope-semibold text-gray-900">Terms & Conditions</Text>
+            <Ionicons name="chevron-forward" size={18} color="#6B7280" />
+          </Pressable>
+          <Pressable onPress={handleOpenFaqs} className="py-3 flex-row items-center justify-between">
+            <Text className="text-[14px] font-manrope-semibold text-gray-900">FAQs</Text>
+            <Ionicons name="chevron-forward" size={18} color="#6B7280" />
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

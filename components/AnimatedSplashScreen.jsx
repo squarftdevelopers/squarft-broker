@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
@@ -8,8 +8,11 @@ const FADE_DURATION_MS = 280;
 
 export default function AnimatedSplashScreen({ onFinish }) {
     const finish = useRef(onFinish);
-    finish.current = onFinish;
-    const opacity = useRef(new Animated.Value(1)).current;
+    const opacity = useMemo(() => new Animated.Value(1), []);
+
+    useEffect(() => {
+        finish.current = onFinish;
+    }, [onFinish]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -43,6 +46,9 @@ const styles = StyleSheet.create({
         ...StyleSheet.absoluteFillObject,
         backgroundColor: '#4848ff',
         zIndex: 9999,
+        elevation: 9999,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     image: {
         width: '100%',

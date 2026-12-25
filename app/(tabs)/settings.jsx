@@ -7,11 +7,11 @@ import {
   RefreshControl,
   Pressable,
   Platform,
-  StatusBar,
   Dimensions,
   ActivityIndicator,
   Alert,
 } from "react-native";
+import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -134,7 +134,7 @@ export default function Settings() {
   return (
     <View className="flex-1 bg-white">
       <SuccessNotice message={successMessage} onHide={() => setSuccessMessage("")} />
-      <StatusBar barStyle="light-content" />
+      <ExpoStatusBar style="light" />
 
       <View
         className="bg-[#4D45ED] h-[200px] w-full absolute top-0"
@@ -190,7 +190,7 @@ export default function Settings() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        alwaysBounceVertical={true}
+        scrollEnabled={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -199,10 +199,10 @@ export default function Settings() {
             tintColor="#4A43EC"
           />
         }
-        contentContainerStyle={{ paddingTop: 120, paddingHorizontal: 20, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingTop: 112, paddingHorizontal: 20, paddingBottom: 8 }}
       >
         <View
-          className="bg-white rounded-[22px] p-4 mb-12"
+          className="bg-white rounded-[22px] p-4 mb-4"
           style={{
             shadowColor: "#000",
             shadowOffset: { width: 0, height: 2 },
@@ -217,7 +217,7 @@ export default function Settings() {
             </View>
           ) : (
             <>
-              <View className="flex-row items-center mb-8">
+              <View className="flex-row items-center mb-4">
                 <Pressable onPress={handleChangePhoto} className="w-[55px] h-[55px] rounded-full bg-[#F0F0FF] items-center justify-center">
                   <View className="w-full h-full rounded-full overflow-hidden items-center justify-center">
                     {avatarUrl && !avatarLoadError ? (
@@ -278,7 +278,7 @@ export default function Settings() {
         </View>
 
         <View
-          className="rounded-[24px] p-1.5 mb-6 border border-gray-200"
+          className="rounded-[24px] p-1 mb-3 border border-gray-200"
           style={{
             backgroundColor: 'rgba(255, 255, 255, 0.6)',
             shadowColor: "#000",
@@ -290,7 +290,7 @@ export default function Settings() {
           {MENU_ITEMS.map((item) => (
             <Pressable
               key={item.id}
-              className="py-5 px-5 flex-row items-center"
+              className="py-2.5 px-5 flex-row items-center"
               onPress={() => {
                 if (item.id === 1) router.push("/home");
                 if (item.id === 2) router.push("/favourite");
@@ -317,7 +317,7 @@ export default function Settings() {
         <Pressable
           onPress={handleLogout}
           disabled={deletingAccount}
-          className="rounded-[24px] py-3 items-center flex-row justify-center border border-gray-200 mb-3"
+          className="rounded-[24px] py-2.5 items-center flex-row justify-center border border-gray-200 mb-2"
           style={{
             backgroundColor: 'rgba(255, 255, 255, 0.6)',
             shadowColor: "#000",
@@ -333,7 +333,7 @@ export default function Settings() {
         <Pressable
           onPress={handleDeleteAccount}
           disabled={deletingAccount}
-          className="rounded-[24px] py-3 items-center flex-row justify-center border border-red-200 mb-8"
+          className="rounded-[24px] py-2.5 items-center flex-row justify-center border border-red-200"
           style={{
             backgroundColor: '#FEF2F2',
             shadowColor: "#000",

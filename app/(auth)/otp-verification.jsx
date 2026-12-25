@@ -88,8 +88,17 @@ export default function OtpVerification() {
                         <Text className="text-white text-[26px] font-manrope-bold mb-5">OTP Verification</Text>
                         <Text className="text-white/80 text-[14px]">OTP has been sent to {mobile}</Text>
                     </View>
-                    <View className="flex-1 bg-white px-8 pt-10">
-                        <View className="flex-row justify-center mb-10" style={{ gap: 12 }}>
+                    <View
+                        className="flex-1 bg-white pt-10"
+                        style={{ paddingHorizontal: Platform.OS === "android" ? 16 : 32 }}
+                    >
+                        <View
+                            className="flex-row justify-center mb-10"
+                            style={{
+                                gap: Platform.OS === "android" ? 8 : 12,
+                                marginHorizontal: Platform.OS === "android" ? 8 : 0,
+                            }}
+                        >
                             {otp.map((digit, index) => (
                                 <TextInput
                                     key={index}
@@ -107,8 +116,8 @@ export default function OtpVerification() {
                                     importantForAutofill={index === 0 ? "yes" : "no"}
                                     maxLength={index === 0 ? 6 : 1}
                                     style={{
-                                        width: 48,
-                                        height: 56,
+                                        width: Platform.OS === "android" ? 40 : 48,
+                                        height: Platform.OS === "ios" ? 64 : 56,
                                         borderWidth: 1,
                                         borderColor: digit ? "#4A43EC" : "#E5E7EB",
                                         borderRadius: 12,

@@ -1,201 +1,92 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { BottomSheetModal, BottomSheetScrollView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-const CommissionFilterModal = ({ visible, onClose, onApplyFilters, initialStatus = 'all', initialDateFilter = 'all' }) => {
-    const insets = useSafeAreaInsets();
-    const bottomSheetModalRef = useRef(null);
-    const snapPoints = useMemo(() => ['90%'], []);
-    
-    const [tempStatusFilter, setTempStatusFilter] = useState(initialStatus);
-    const [tempDateFilter, setTempDateFilter] = useState(initialDateFilter);
+const statuses = [
+  { id: 'all', label: 'All Status' },
+  { id: 'paid', label: 'Paid' },
+  { id: 'pending', label: 'Pending' },
+];
 
-    useEffect(() => {
-        console.log('📊 [CommissionFilterModal] Visible changed:', visible);
-        if (visible) {
-            bottomSheetModalRef.current?.present();
-        } else {
-            bottomSheetModalRef.current?.dismiss();
-        }
-    }, [visible]);
+const periods = [
+  { id: 'all', label: 'All Time' },
+  { id: 'month', label: 'This Month' },
+  { id: '3months', label: 'Last 3 Months' },
+  { id: '6months', label: 'Last 6 Months' },
+];
 
-    useEffect(() => {
-        setTempStatusFilter(initialStatus);
-        setTempDateFilter(initialDateFilter);
-    }, [initialStatus, initialDateFilter]);
-
-    const renderBackdrop = useCallback(
-        (props) => (
-            <BottomSheetBackdrop
-                {...props}
-                disappearsOnIndex={-1}
-                appearsOnIndex={0}
-                opacity={0.5}
-            />
-        ),
-        []
-    );
-
-    const handleApply = () => {
-        console.log('📊 [CommissionFilterModal] Applying filters:', {
-            status: tempStatusFilter,
-            dateFilter: tempDateFilter,
-        });
-        onApplyFilters({
-            status: tempStatusFilter,
-            dateFilter: tempDateFilter,
-        });
-        onClose();
-    };
-
-    const handleReset = () => {
-        console.log('📊 [CommissionFilterModal] Resetting filters');
-        setTempStatusFilter('all');
-        setTempDateFilter('all');
-    };
-
-    return (
-        <BottomSheetModal
-            ref={bottomSheetModalRef}
-            index={0}
-            snapPoints={snapPoints}
-            backdropComponent={renderBackdrop}
-            onDismiss={onClose}
-            enablePanDownToClose={true}
-            handleIndicatorStyle={{ backgroundColor: '#D1D5DB', width: 40 }}
-            bottomInset={insets.bottom}
+function Option({ options, selected, onSelect }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {options.map((option) => (
+        <TouchableOpacity
+          key={option.id}
+          onPress={() => onSelect(option.id)}
+          style={{
+            height: 36,
+            paddingHorizontal: 13,
+            borderRadius: 8,
+            borderWidth: 1.5,
+            borderColor: selected === option.id ? '#4A43EC' : '#E5E7EB',
+            backgroundColor: selected === option.id ? '#F4F3FF' : '#FFFFFF',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         >
-            <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
-                {/* Header */}
-                <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 15, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' }}>
-                    <Text style={{ fontSize: 20, fontWeight: '700', color: '#1F2937' }}>Filter Commissions</Text>
-                </View>
+          <Text style={{ color: selected === option.id ? '#4A43EC' : '#6B7280', fontSize: 12, fontWeight: '600' }}>{option.label}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
 
-                <BottomSheetScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
-                    {/* Status Filter */}
-                    <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
-                        <Text style={{ fontSize: 16, fontWeight: '600', color: '#1F2937', marginBottom: 12 }}>
-                            Status
-                        </Text>
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-                            {[
-                                { id: 'all', label: 'All Status' },
-                                { id: 'paid', label: 'Paid' },
-                                { id: 'pending', label: 'Pending' },
-                            ].map((status) => (
-                                <TouchableOpacity
-                                    key={status.id}
-                                    onPress={() => {
-                                        console.log('📊 Status selected:', status.id);
-                                        setTempStatusFilter(status.id);
-                                    }}
-                                    style={{
-                                        paddingHorizontal: 20,
-                                        paddingVertical: 12,
-                                        borderWidth: 2,
-                                        borderColor: tempStatusFilter === status.id ? '#7C3AED' : '#E5E7EB',
-                                        borderRadius: 8,
-                                        backgroundColor: tempStatusFilter === status.id ? '#F5F3FF' : '#FFFFFF',
-                                    }}
-                                >
-                                    <Text style={{
-                                        fontSize: 14,
-                                        fontWeight: '600',
-                                        color: tempStatusFilter === status.id ? '#7C3AED' : '#6B7280',
-                                    }}>
-                                        {status.label}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </View>
-                    </View>
+export default function CommissionFilterModal({ visible, onClose, onApplyFilters, initialStatus = 'all', initialDateFilter = 'all' }) {
+  const [status, setStatus] = useState(initialStatus);
+  const [period, setPeriod] = useState(initialDateFilter);
 
-                    {/* Date Range Filter */}
-                    <View style={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 20 }}>
-                        <Text style={{ fontSize: 16, fontWeight: '600', color: '#1F2937', marginBottom: 12 }}>
-                            Time Period
-                        </Text>
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-                            {[
-                                { id: 'all', label: 'All Time' },
-                                { id: 'month', label: 'This Month' },
-                                { id: '3months', label: 'Last 3 Months' },
-                                { id: '6months', label: 'Last 6 Months' },
-                            ].map((period) => (
-                                <TouchableOpacity
-                                    key={period.id}
-                                    onPress={() => {
-                                        console.log('📊 Date filter selected:', period.id);
-                                        setTempDateFilter(period.id);
-                                    }}
-                                    style={{
-                                        paddingHorizontal: 20,
-                                        paddingVertical: 12,
-                                        borderWidth: 2,
-                                        borderColor: tempDateFilter === period.id ? '#7C3AED' : '#E5E7EB',
-                                        borderRadius: 8,
-                                        backgroundColor: tempDateFilter === period.id ? '#F5F3FF' : '#FFFFFF',
-                                    }}
-                                >
-                                    <Text style={{
-                                        fontSize: 14,
-                                        fontWeight: '600',
-                                        color: tempDateFilter === period.id ? '#7C3AED' : '#6B7280',
-                                    }}>
-                                        {period.label}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </View>
-                    </View>
-                </BottomSheetScrollView>
+  useEffect(() => {
+    if (visible) {
+      setStatus(initialStatus);
+      setPeriod(initialDateFilter);
+    }
+  }, [visible, initialStatus, initialDateFilter]);
 
-                {/* Footer Buttons */}
-                <View style={{
-                    backgroundColor: '#FFFFFF',
-                    borderTopWidth: 1,
-                    borderTopColor: '#E5E7EB',
-                    paddingHorizontal: 20,
-                    paddingTop: 16,
-                    paddingBottom: 16,
-                    flexDirection: 'row',
-                    gap: 12,
-                }}>
-                    <TouchableOpacity
-                        onPress={handleReset}
-                        style={{
-                            flex: 1,
-                            paddingVertical: 14,
-                            borderRadius: 8,
-                            borderWidth: 2,
-                            borderColor: '#7C3AED',
-                            alignItems: 'center',
-                        }}
-                    >
-                        <Text style={{ fontSize: 16, fontWeight: '600', color: '#7C3AED' }}>
-                            Reset
-                        </Text>
-                    </TouchableOpacity>
+  const apply = () => {
+    onApplyFilters({ status, dateFilter: period });
+    onClose();
+  };
 
-                    <TouchableOpacity
-                        onPress={handleApply}
-                        style={{
-                            flex: 1,
-                            paddingVertical: 14,
-                            borderRadius: 8,
-                            backgroundColor: '#7C3AED',
-                            alignItems: 'center',
-                        }}
-                    >
-                        <Text style={{ fontSize: 16, fontWeight: '600', color: '#FFFFFF' }}>
-                            Apply
-                        </Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-        </BottomSheetModal>
-    );
-};
+  const reset = () => {
+    setStatus('all');
+    setPeriod('all');
+  };
 
-export default CommissionFilterModal;
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'flex-end' }} onPress={onClose}>
+        <Pressable style={{ width: '100%', height: '50%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' }} onPress={() => {}}>
+          <View style={{ height: 52, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#EEF0F4' }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: '#111827' }}>Filter Commissions</Text>
+            <Pressable onPress={onClose} hitSlop={12} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="close" size={20} color="#111827" />
+            </Pressable>
+          </View>
+          <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 14 }}>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#1F2937', marginBottom: 8 }}>Status</Text>
+            <Option options={statuses} selected={status} onSelect={setStatus} />
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#1F2937', marginTop: 18, marginBottom: 8 }}>Time Period</Text>
+            <Option options={periods} selected={period} onSelect={setPeriod} />
+          </View>
+          <View style={{ height: 68, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, flexDirection: 'row', gap: 10, borderTopWidth: 1, borderColor: '#E5E7EB' }}>
+            <TouchableOpacity onPress={reset} style={{ flex: 1, height: 48, borderRadius: 10, borderWidth: 1.5, borderColor: '#4A43EC', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#4A43EC', fontWeight: '700' }}>Reset</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={apply} style={{ flex: 1, height: 48, borderRadius: 10, backgroundColor: '#4A43EC', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>Apply</Text>
+            </TouchableOpacity>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}

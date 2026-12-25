@@ -19,7 +19,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Redirect, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchKyc, uploadKyc, logout, setKycCompleted, fetchUserProfile } from '../../store/slices/authSlice';
+import { fetchKyc, uploadKyc, setKycCompleted, fetchUserProfile } from '../../store/slices/authSlice';
 import { sanitizeS3Url } from '../../utils/s3ImageUrl';
 import ImageLightbox from '../../components/ImageLightbox';
 
@@ -30,16 +30,16 @@ const isReviewStatus = (status) => ['under_review'].includes(String(status || ''
 const statusMeta = {
   verified: {
     icon: 'check-decagram-outline',
-    color: '#16A34A',
-    bg: '#DCFCE7',
+    color: '#4A43EC',
+    bg: '#EEECFF',
     title: 'Documents Approved',
     message: 'Your documents have been approved. You can continue using the broker dashboard.',
     action: 'Continue to Dashboard',
   },
   under_review: {
     icon: 'clock-outline',
-    color: '#CA8A04',
-    bg: '#FEF9C3',
+    color: '#4A43EC',
+    bg: '#EEECFF',
     title: 'Documents Under Review',
     message: 'Your documents have been submitted. App access will unlock after admin approval.',
     action: 'Refresh Status',
@@ -242,12 +242,6 @@ export default function KycScreen() {
     }
   };
 
-  const handleLogout = () => {
-    if (submittingRef.current) return;
-    dispatch(logout());
-    router.replace('/(auth)/login');
-  };
-
   const handleBack = () => {
     if (submittingRef.current) return;
     if (router.canGoBack()) router.back();
@@ -273,7 +267,7 @@ export default function KycScreen() {
   if (loadError) {
     return (
       <SafeAreaView style={styles.loadErrorContainer} edges={['top']}>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle="dark-content" />
         <MaterialCommunityIcons name="cloud-alert-outline" size={48} color="#DC2626" />
         <Text style={styles.loadErrorTitle}>Unable to load KYC documents</Text>
         <Text style={styles.loadErrorMessage}>{loadError}</Text>
@@ -287,11 +281,21 @@ export default function KycScreen() {
   if (showStatusOnly) {
     return (
       <SafeAreaView style={styles.screen} edges={['top']}>
-        <StatusBar barStyle="light-content" />
-        <ScrollView contentContainerStyle={styles.statusContainer} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={["#4A43EC"]} tintColor="#4A43EC" />} alwaysBounceVertical>
+        <StatusBar barStyle="dark-content" />
+        <View style={styles.statusNav}>
+          <Pressable onPress={handleBack} style={styles.headerBackButton} hitSlop={12}>
+            <Ionicons name="arrow-back" size={22} color="#111827" />
+          </Pressable>
+        </View>
+        <ScrollView
+          contentContainerStyle={styles.statusContainer}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={["#4A43EC"]} tintColor="#4A43EC" />}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.statusHeader}>
-            <View style={[styles.statusIcon, { backgroundColor: meta.bg }]}>
-              <MaterialCommunityIcons name={meta.icon} size={54} color={meta.color} />
+            <View style={[styles.statusBadge, { backgroundColor: meta.bg }]}>
+              <View style={[styles.statusDot, { backgroundColor: meta.color }]} />
+              <Text style={[styles.statusBadgeText, { color: meta.color }]}>{isApprovedStatus(currentStatus) ? 'Approved' : 'Under review'}</Text>
             </View>
             <Text style={styles.statusTitle}>{meta.title}</Text>
             <Text style={styles.statusMessage}>{meta.message}</Text>
@@ -303,21 +307,6 @@ export default function KycScreen() {
             <UploadBox disabled label="Aadhaar Back" existingUrl={remoteKyc?.aadhar_back_url} onPreview={setPreviewImage} />
             <UploadBox disabled label="PAN Card" existingUrl={remoteKyc?.pan_card_url} onPreview={setPreviewImage} />
           </View>
-          <Pressable
-            style={[styles.primaryButton, { backgroundColor: meta.color }]}
-            onPress={() => {
-              if (isApprovedStatus(currentStatus)) {
-                router.replace('/(tabs)/home');
-              } else {
-                loadKycStatus();
-              }
-            }}
-          >
-            {fetchingKyc ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{meta.action}</Text>}
-          </Pressable>
-          <Pressable style={styles.secondaryButton} onPress={handleLogout}>
-            <Text style={styles.secondaryButtonText}>Log Out</Text>
-          </Pressable>
         </ScrollView>
         <ImageLightbox
           visible={Boolean(previewImage)}
@@ -330,7 +319,7 @@ export default function KycScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <Pressable disabled={submitting} onPress={handleBack} style={styles.headerBackButton}>
           <Ionicons name="arrow-back" size={22} color="#111827" />
@@ -532,7 +521,7 @@ const styles = StyleSheet.create({
   inputGroup: { marginBottom: 20 },
   input: {
     borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14,
-    paddingHorizontal: 14, paddingVertical: Platform.OS === 'ios' ? 14 : 11,
+    paddingHorizontal: 14, paddingVertical: Platform.OS === 'ios' ? 18 : 11,
     color: '#111827', fontSize: 15, backgroundColor: '#FFFFFF',
   },
   submitButton: { backgroundColor: '#4A43EC', borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginTop: 4 },
@@ -542,14 +531,13 @@ const styles = StyleSheet.create({
   loadErrorTitle: { color: '#111827', fontSize: 18, fontWeight: '700', marginTop: 16, textAlign: 'center' },
   loadErrorMessage: { color: '#6B7280', fontSize: 14, lineHeight: 21, marginTop: 8, textAlign: 'center' },
   retryButton: { backgroundColor: '#4A43EC', borderRadius: 14, alignItems: 'center', paddingVertical: 15, paddingHorizontal: 34, marginTop: 24 },
-  statusContainer: { flexGrow: 1, backgroundColor: '#FFFFFF', paddingHorizontal: 22, paddingVertical: 24 },
+  statusNav: { height: 52, paddingHorizontal: 18, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  statusContainer: { flexGrow: 1, backgroundColor: '#FFFFFF', paddingHorizontal: 22, paddingTop: 18, paddingBottom: 36 },
   statusHeader: { alignItems: 'center', paddingHorizontal: 8 },
   statusDocuments: { width: '100%', marginTop: 28 },
-  statusIcon: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
-  statusTitle: { color: '#111827', fontSize: 22, fontWeight: '700', marginBottom: 10, textAlign: 'center' },
+  statusBadge: { height: 30, borderRadius: 15, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, marginBottom: 14 },
+  statusDot: { width: 7, height: 7, borderRadius: 4, marginRight: 7 },
+  statusBadgeText: { fontSize: 12, fontWeight: '700' },
+  statusTitle: { color: '#111827', fontSize: 22, fontWeight: '700', marginBottom: 8, textAlign: 'center' },
   statusMessage: { color: '#6B7280', fontSize: 14, lineHeight: 22, textAlign: 'center' },
-  primaryButton: { minWidth: 190, borderRadius: 14, alignItems: 'center', paddingVertical: 15, paddingHorizontal: 22, marginTop: 30 },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
-  secondaryButton: { marginTop: 16, paddingVertical: 12, paddingHorizontal: 22 },
-  secondaryButtonText: { color: '#EF4444', fontSize: 15, fontWeight: '600' },
 });

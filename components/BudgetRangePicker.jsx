@@ -158,7 +158,8 @@ export default function BudgetRangePicker({ values, onChange, onDragStart, onDra
                             }}
                             onResponderMove={(event) => {
                                 const deltaX = event.nativeEvent.pageX - startPageXRef.current;
-                                updateThumb(thumb, Math.round(startIndexRef.current + deltaX / stepWidth));
+                                const nextIndex = Math.round(startIndexRef.current + deltaX / stepWidth);
+                                updateThumb(thumb, nextIndex);
                             }}
                             onResponderRelease={() => onDragEnd?.()}
                             onResponderTerminate={() => onDragEnd?.()}

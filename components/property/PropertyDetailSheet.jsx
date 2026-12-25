@@ -5,15 +5,11 @@ import {
   TouchableOpacity,
   Dimensions,
   ActivityIndicator,
+  Modal,
+  Pressable,
 } from "react-native";
 import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
-import {
-  BottomSheetModal,
-  BottomSheetScrollView,
-  BottomSheetBackdrop,
-} from "@gorhom/bottom-sheet";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useState } from "react";
 import ZoomableImage from "./ZoomableImage";
 import DynamicPropertyImage from "./DynamicPropertyImage";
 import ImageLightbox from "../ImageLightbox";
@@ -220,43 +216,10 @@ export default function PropertyDetailSheet({
   loading = false,
   error = null,
 }) {
-  const bottomSheetModalRef = useRef(null);
-  const insets = useSafeAreaInsets();
-  // A listing without project amenities has substantially less content. Keep the
-  // sheet compact in that case while retaining a scrollable body and fixed tabs.
-  const compactSheet = Boolean(item) && !loading && normalizeAmenities(item).length === 0;
-  const snapPoints = useMemo(() => [compactSheet ? "78%" : "99%"], [compactSheet]);
-  
   const floorPlanVisible = false;
   const [zoomVisible, setZoomVisible] = useState(false);
   const [galleryVisible, setGalleryVisible] = useState(false);
   const [activeTab, setActiveTab] = useState("detail"); 
-
-  useEffect(() => {
-    if (visible) {
-      bottomSheetModalRef.current?.present();
-    } else {
-      bottomSheetModalRef.current?.dismiss();
-    }
-  }, [visible]);
-
-  useEffect(() => {
-    if (visible) {
-      setActiveTab("detail");
-    }
-  }, [visible, item?.id]);
-
-  const renderBackdrop = useCallback(
-    (props) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-        opacity={0.45}
-      />
-    ),
-    []
-  );
 
   if (!item) return null;
 
@@ -382,21 +345,16 @@ export default function PropertyDetailSheet({
   const locationLabel = [item.address, item.city, item.state, item.pincode].filter(Boolean).join(", ");
   return (
     <>
-      <BottomSheetModal
-        ref={bottomSheetModalRef}
-        index={0}
-        snapPoints={snapPoints}
-        onDismiss={onClose}
-        backdropComponent={renderBackdrop}
-        handleComponent={() => (
-          <View className="items-center pt-4 pb-6">
-            <View className="w-20 h-1.5 bg-gray-300 rounded-full" />
-          </View>
-        )}
-        backgroundStyle={{ borderRadius: 28 }}
-        bottomInset={insets.bottom}
-      >
-        <View style={{ flex: 1 }}>
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'flex-end' }} onPress={onClose}>
+          <Pressable style={{ height: '82%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' }} onPress={() => {}}>
+            <View style={{ height: 52, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderColor: '#EEF0F4' }}>
+              <View style={{ width: 48, height: 4, borderRadius: 2, backgroundColor: '#D1D5DB' }} />
+              <Pressable onPress={onClose} hitSlop={12} style={{ position: 'absolute', right: 14, width: 34, height: 34, borderRadius: 17, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 20, color: '#111827', lineHeight: 22 }}>×</Text>
+              </Pressable>
+            </View>
+        <View style={{ flex: 1, paddingBottom: 82 }}>
           {activeTab === "followup" && (
             <View className="items-center py-3 ">
               <Text className="text-[16px] font-manrope-bold text-[#0F172A] mb-6">Follow Up</Text>
@@ -404,10 +362,9 @@ export default function PropertyDetailSheet({
           )}
 
           {activeTab === "detail" ? (
-            <BottomSheetScrollView
+            <View
               showsVerticalScrollIndicator={false}
               className="mx-5 mb-2"
-              contentContainerStyle={{ paddingBottom: 108 + insets.bottom }}
             >
               {error ? (
                 <View className="mx-4 mt-4 rounded-2xl bg-[#FFF1EF] border border-[#FFD7CF] px-4 py-3">
@@ -538,12 +495,11 @@ export default function PropertyDetailSheet({
                 </View>
               </View>
               ) : null}
-            </BottomSheetScrollView>
+            </View>
           ) : (
-            <BottomSheetScrollView
+            <View
               showsVerticalScrollIndicator={false}
               className="mx-5 mb-5"
-              contentContainerStyle={{ paddingBottom: 108 + insets.bottom }}
             >
               {error ? (
                 <View className="py-10 items-center px-6">
@@ -724,7 +680,7 @@ export default function PropertyDetailSheet({
                   ) : null}
                 </>
               )}
-            </BottomSheetScrollView>
+            </View>
           )}
 
           {/* Footer Tabs */}
@@ -753,7 +709,9 @@ export default function PropertyDetailSheet({
             </TouchableOpacity>
           </View>
         </View>
-      </BottomSheetModal>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <ZoomableImage
         visible={zoomVisible}

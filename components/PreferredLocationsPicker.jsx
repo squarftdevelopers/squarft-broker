@@ -22,7 +22,7 @@ export default function PreferredLocationsPicker({ value = [], onChange }) {
         </Pressable>
       </View>)}
     </View>
-    <LocationMapPicker visible={open} onClose={() => setOpen(false)} confirmLabel="Add preferred location" onConfirm={address => {
+    <LocationMapPicker visible={open} onClose={() => setOpen(false)} confirmLabel="Select Location" onConfirm={address => {
       const location = (address.location || address.address || [address.city, address.state].filter(Boolean).join(', ')).trim();
       if (!location) return Alert.alert('Select a location', 'Choose a location on the map first.');
       onChange(addPreferredLocation(locations, location));

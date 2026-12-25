@@ -7,6 +7,8 @@ import { fetchKyc, logout } from '../store/slices/authSlice';
 const KycModal = ({ insets = { bottom: 0 } }) => {
     const dispatch = useDispatch();
     const pathname = usePathname();
+    const [startupReady, setStartupReady] = useState(false);
+    const [dismissed, setDismissed] = useState(false);
     const { isLoggedIn, isKycCompleted, kycChecked, kycCheckFailed, kycLoading, token, kyc } = useSelector((state) => state.auth);
     const kycStatus = String(
         kyc?.verification_status || kyc?.kyc_status || kyc?.approval_status || 'missing'
@@ -16,28 +18,45 @@ const KycModal = ({ insets = { bottom: 0 } }) => {
 
     const shouldHideForRoute = pathname.includes('kyc');
     const isApproved = ['approved', 'verified'].includes(kycStatus) || isKycCompleted;
-    const shouldPromptKyc = isLoggedIn && Boolean(token) && kycChecked && !kycCheckFailed && !isApproved && !shouldHideForRoute;
+    const shouldPromptKyc = startupReady && !dismissed && isLoggedIn && Boolean(token) && kycChecked && !kycCheckFailed && !isApproved && !shouldHideForRoute;
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setStartupReady(true);
+        }, 2500);
+
+        return () => clearTimeout(timer);
+    }, []);
 
     useEffect(() => {
         if (isLoggedIn && token && !shouldHideForRoute && !kycChecked && !kycLoading) {
-            dispatch(fetchKyc());
+            const timer = setTimeout(() => {
+                dispatch(fetchKyc());
+            }, 2500);
+
+            return () => clearTimeout(timer);
         }
     }, [dispatch, isLoggedIn, kycChecked, kycLoading, shouldHideForRoute, token]);
 
     useEffect(() => {
+        let timer;
         const subscription = AppState.addEventListener('change', (nextState) => {
             if (nextState === 'active' && isLoggedIn && token && !kycLoading && !shouldHideForRoute) {
-                dispatch(fetchKyc());
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    dispatch(fetchKyc());
+                }, 2500);
             }
         });
 
-        return () => subscription.remove();
+        return () => {
+            clearTimeout(timer);
+            subscription.remove();
+        };
     }, [dispatch, isLoggedIn, kycLoading, shouldHideForRoute, token]);
 
     const [refreshing, setRefreshing] = useState(false);
     const isRefreshing = isSubmitted && (refreshing || kycLoading);
-    const bottomBarPaddingBottom = Math.max(insets.bottom, 4);
-
     const handleKycAction = async () => {
         if (isSubmitted) {
             if (refreshing || kycLoading) return;
@@ -70,6 +89,15 @@ const KycModal = ({ insets = { bottom: 0 } }) => {
         >
             <View style={styles.overlay}>
                 <View style={[styles.contentContainer, styles.modalContainer]}>
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Close"
+                    onPress={() => setDismissed(true)}
+                    style={styles.closeButton}
+                    hitSlop={12}
+                >
+                    <Text style={styles.closeButtonText}>×</Text>
+                </Pressable>
                 {/* Top Visual Section with Blue Header and Illustration */}
                 <View style={styles.visualContainer}>
                     {/* Blue header background covering top part */}
@@ -103,7 +131,7 @@ const KycModal = ({ insets = { bottom: 0 } }) => {
                 </View>
 
                 {/* Bottom Button Container with top border */}
-                <View style={[styles.bottomBar, { paddingBottom: bottomBarPaddingBottom }]}>
+                <View style={styles.bottomBar}>
                     <Pressable
                         style={[styles.completeButton, isRefreshing && styles.disabledButton]}
                         onPress={handleKycAction}
@@ -146,6 +174,24 @@ const styles = StyleSheet.create({
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
         overflow: 'hidden',
+    },
+    closeButton: {
+        position: 'absolute',
+        top: 14,
+        right: 16,
+        zIndex: 20,
+        elevation: 20,
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        backgroundColor: '#F3F4F6',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    closeButtonText: {
+        color: '#111827',
+        fontSize: 24,
+        lineHeight: 26,
     },
     visualContainer: {
         width: '100%',
@@ -212,6 +258,7 @@ const styles = StyleSheet.create({
         borderTopColor: '#F3F4F6',
         paddingHorizontal: 20,
         paddingTop: 14,
+        paddingBottom: 8,
         backgroundColor: '#FFFFFF',
     },
     completeButton: {
@@ -240,9 +287,15 @@ const styles = StyleSheet.create({
         opacity: 0.85,
     },
     logoutButton: {
-        alignSelf: 'center',
-        paddingHorizontal: 12,
-        paddingVertical: 3,
+        width: '100%',
+        minHeight: 48,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 10,
+        borderWidth: 1,
+        borderColor: '#DC2626',
+        borderRadius: 14,
+        backgroundColor: '#FFFFFF',
     },
     logoutText: {
         color: '#DC2626',

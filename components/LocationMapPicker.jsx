@@ -159,7 +159,7 @@ const DEFAULT_MAP_REGION = {
  * (a fixed center pin + panning map, rather than a draggable marker) since that gesture is
  * reliable at any zoom level and pairs naturally with reverse geocoding on region change.
  */
-export default function LocationMapPicker({ visible, initialAddress, onClose, onConfirm, confirmLabel = "Continue" }) {
+export default function LocationMapPicker({ visible, initialAddress, onClose, onConfirm, confirmLabel = "Select Location" }) {
     const mapRef = useRef(null);
     const initialAddressRef = useRef(initialAddress);
     const locationRequestRef = useRef(0);

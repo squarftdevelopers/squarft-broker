@@ -1,4 +1,6 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Image as ExpoImage } from "expo-image";
 import {
   Image,
   Platform,
@@ -10,6 +12,7 @@ import {
   View,
   Dimensions,
 } from "react-native";
+import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
@@ -18,6 +21,10 @@ import { fetchUserProfile } from "../../store/slices/authSlice";
 import { fetchShortlistedProperties } from "../../store/slices/propertySlice";
 import { fetchNotifications } from "../../store/slices/notificationSlice";
 import { sanitizeS3Url } from "../../utils/s3ImageUrl";
+
+const SkeletonBlock = ({ style }) => (
+  <View style={[{ backgroundColor: "#E5E7EB", overflow: "hidden" }, style]} />
+);
 
 const { width } = Dimensions.get("window");
 
@@ -84,7 +91,7 @@ const propertyCategories = [
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState("residential");
   const [selectedPropertyType, setSelectedPropertyType] = useState(null);
-  const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [activeBanner, setActiveBanner] = useState(0);
   const bannerScrollRef = useRef(null);
@@ -93,24 +100,41 @@ export default function Home() {
   const dispatch = useDispatch();
   const unwatchedCount = useSelector(state => state.notifications?.list?.filter(n => !n.watched && !n.is_read).length || 0);
   const brokerStats = useSelector(state => state.broker?.stats);
+  const brokerLoading = useSelector(state => state.broker?.loading);
   const user = useSelector(state => state.auth?.user);
+  const authLoading = useSelector(state => state.auth?.loading);
   const kyc = useSelector(state => state.auth?.kyc);
   const shortlistedProperties = useSelector(state => state.property?.shortlistedProperties) ?? EMPTY_PROPERTIES;
   const shortlistedLoading = useSelector(state => state.property?.shortlistedLoading || false);
 
-  const loadHomeData = useCallback(async () => {
-    await Promise.allSettled([
+  const loadHomeData = useCallback(async (forceProfileRefresh = false) => {
+    const PROFILE_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;
+    const lastProfileFetch = await AsyncStorage.getItem("home.profile.lastFetch");
+    const profileRefreshDue = forceProfileRefresh
+      || !user
+      || !lastProfileFetch
+      || Date.now() - Number(lastProfileFetch) >= PROFILE_REFRESH_INTERVAL_MS;
+
+    const requests = [
       dispatch(fetchBrokerStats()),
       dispatch(fetchMyProjects()),
-      dispatch(fetchUserProfile()),
       dispatch(fetchNotifications()),
-    ]);
-  }, [dispatch]);
+    ];
+
+    if (profileRefreshDue) {
+      requests.push(dispatch(fetchUserProfile()));
+    }
+
+    await Promise.allSettled(requests);
+    if (profileRefreshDue) {
+      await AsyncStorage.setItem("home.profile.lastFetch", String(Date.now()));
+    }
+  }, [dispatch, user]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await loadHomeData();
+      await loadHomeData(true);
     } finally {
       setRefreshing(false);
     }
@@ -123,10 +147,10 @@ export default function Home() {
   );
 
   const stats = [
-    { label: "Total Clients", count: brokerStats?.total_clients ?? "—" },
-    { label: "Total Deals", count: brokerStats?.total_deals ?? "—" },
-    { label: "Total Site Visits", count: brokerStats?.total_site_visits ?? "—" },
-    { label: "Pending Deals", count: brokerStats?.pending_deals ?? "—" },
+    { label: "Total Clients", count: brokerStats?.total_clients },
+    { label: "Total Deals", count: brokerStats?.total_deals },
+    { label: "Total Site Visits", count: brokerStats?.total_site_visits },
+    { label: "Pending Deals", count: brokerStats?.pending_deals },
   ];
 
   const currentSubTypes = useMemo(() => {
@@ -147,7 +171,7 @@ export default function Home() {
       brokerStats?.branch_channel_partner_count ??
       brokerStats?.branchChannelPartnerCount ??
       brokerStats?.channel_partner_count ??
-      0;
+      null;
     const monthlyEarningLabel =
       summary.max_monthly_earning_label ??
       summary.maxMonthlyEarningLabel ??
@@ -167,9 +191,9 @@ export default function Home() {
       null;
 
     return {
-      channelPartnerCount,
-      monthlyEarningLabel,
-      branchName,
+      channelPartnerCount: channelPartnerCount ?? null,
+      monthlyEarningLabel: monthlyEarningLabel || null,
+      branchName: branchName || null,
     };
   }, [brokerStats]);
 
@@ -198,18 +222,18 @@ export default function Home() {
   }, [selectedCategory, dispatch]);
 
   const formatDate = (dateString) => {
-    if (!dateString) return "Recently joined";
+    if (!dateString) return "";
     const date = new Date(dateString);
     const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
     return date.toLocaleDateString('en-US', options);
   };
 
   const displayName = useMemo(
-    () => [user?.first_name, user?.last_name].filter(Boolean).join(" ") || user?.full_name || user?.name || "User",
+    () => [user?.first_name, user?.last_name].filter(Boolean).join(" ") || user?.full_name || user?.name || "",
     [user?.first_name, user?.last_name, user?.full_name, user?.name]
   );
   const displayDate = useMemo(
-    () => (user?.created_at ? formatDate(user.created_at) : "Recently joined"),
+    () => (user?.created_at ? formatDate(user.created_at) : ""),
     [user?.created_at]
   );
 
@@ -226,10 +250,6 @@ export default function Home() {
     () => getValidImageUrl(user?.profilePictureUrl, kyc?.profile_photo_url, user?.avatar_url),
     [user?.profilePictureUrl, kyc?.profile_photo_url, user?.avatar_url]
   );
-
-  useEffect(() => {
-    setAvatarLoadError(false);
-  }, [avatarUrl]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -259,9 +279,7 @@ export default function Home() {
 
   return (
     <View className="flex-1 bg-white">
-      <StatusBar
-        barStyle="light-content"
-      />
+      <ExpoStatusBar style="light" />
       <ScrollView 
         showsVerticalScrollIndicator={false} 
         contentContainerStyle={{ paddingBottom: 160 }} 
@@ -288,13 +306,20 @@ export default function Home() {
           >
             <View className="flex-row justify-between items-center">
               <View className="flex-row items-center gap-3">
-                <View className="w-14 h-14 rounded-2xl bg-white overflow-hidden items-center justify-center border border-white/20 shadow-sm">
-                  {avatarUrl && !avatarLoadError ? (
-                    <Image
+                <View
+                  style={{ width: 56, height: 56, borderRadius: 28 }}
+                  className="bg-white overflow-hidden items-center justify-center border border-white/20 shadow-sm"
+                >
+                  {!user || authLoading ? (
+                    <SkeletonBlock style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(255,255,255,0.28)" }} />
+                  ) : avatarUrl && failedAvatarUrl !== avatarUrl ? (
+                    <ExpoImage
                       source={{ uri: avatarUrl }}
-                      className="w-full h-full"
-                      resizeMode="cover"
-                      onError={() => setAvatarLoadError(true)}
+                      style={{ width: 56, height: 56, borderRadius: 28 }}
+                      contentFit="cover"
+                      cachePolicy="disk"
+                      transition={0}
+                      onError={() => setFailedAvatarUrl(avatarUrl)}
                     />
                   ) : (
                     <Text className="text-[#362ddc] text-[22px] font-lato-black">
@@ -303,13 +328,20 @@ export default function Home() {
                   )}
                 </View>
                 <View>
-                  <View className="flex-row items-center gap-1">
-                    <Text className="text-white text-lg font-lato-bold">
-                      {displayName}
-                    </Text>
-                    <MaterialCommunityIcons name="check-circle" size={16} color="#3AFF08" />
-                  </View>
-                  <Text className="text-xs text-white/70 mt-0.5">{displayDate}</Text>
+                  {!user || authLoading ? (
+                    <>
+                      <SkeletonBlock style={{ width: 150, height: 18, borderRadius: 5, backgroundColor: "rgba(255,255,255,0.28)" }} />
+                      <SkeletonBlock style={{ width: 110, height: 10, borderRadius: 4, marginTop: 8, backgroundColor: "rgba(255,255,255,0.22)" }} />
+                    </>
+                  ) : (
+                    <>
+                      <View className="flex-row items-center gap-1">
+                        <Text className="text-white text-lg font-lato-bold">{displayName}</Text>
+                        <MaterialCommunityIcons name="check-circle" size={16} color="#3AFF08" />
+                      </View>
+                      {!!displayDate && <Text className="text-xs text-white/70 mt-0.5">{displayDate}</Text>}
+                    </>
+                  )}
                 </View>
               </View>
               
@@ -342,7 +374,12 @@ export default function Home() {
             }}
           >
             <View className="flex-row justify-between gap-2.5">
-              {stats.map((s, i) => (
+              {brokerLoading || !brokerStats ? stats.map((_, i) => (
+                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-3.5 items-center justify-center border border-[#EDF2F7]" style={{ height: 58 }}>
+                  <SkeletonBlock style={{ width: 32, height: 16, borderRadius: 4, marginBottom: 6 }} />
+                  <SkeletonBlock style={{ width: 48, height: 8, borderRadius: 4 }} />
+                </View>
+              )) : stats.map((s, i) => (
                 <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-3.5 items-center justify-center border border-[#EDF2F7]">
                   <Text className="text-base text-[#1A1A1A] font-manrope-bold">{s.count}</Text>
                   <Text className="text-[9px] mt-0.5 text-gray-500 text-center font-manrope-semibold">{s.label}</Text>
@@ -425,9 +462,8 @@ export default function Home() {
               style={{ flex: 1 }}
               className="h-12 bg-white rounded-full flex-row justify-center items-center border border-[#E5E7EB] shadow-xs px-3"
             >
-              <Ionicons name="add" size={18} color="#374151" />
-              <Text className="text-[12px] text-gray-700 font-lato-bold ml-1" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                Add Customer Req.
+              <Text className="text-[12px] text-gray-700 font-lato-bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                Customer Requirement
               </Text>
             </Pressable>
           </View>

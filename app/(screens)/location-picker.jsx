@@ -514,7 +514,7 @@ export default function LocationPicker() {
                         activeOpacity={0.85}
                         className="bg-[#4A43EC] rounded-xl py-4 items-center"
                     >
-                        <Text className="text-white text-sm font-lato-bold">Confirm Location</Text>
+                        <Text className="text-white text-sm font-lato-bold">Select Location</Text>
                     </TouchableOpacity>
                 </View>
             )}

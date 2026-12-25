@@ -1,6 +1,5 @@
 import AppActivityTracker from '../components/AppActivityTracker';
 import { Stack, usePathname, useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
@@ -29,6 +28,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import PushNotificationRegistrar from "../components/PushNotificationRegistrar";
 import AnimatedSplashScreen from "../components/AnimatedSplashScreen";
 import AppUpdateChecker from "../components/AppUpdateChecker";
+import { AppModalProvider } from "../components/AppModal";
 import {
     Roboto_400Regular,
     Roboto_500Medium,
@@ -36,7 +36,9 @@ import {
     Roboto_300Light,
 } from "@expo-google-fonts/roboto";
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch((error) => {
+    console.warn("Unable to prevent native splash auto-hide:", error);
+});
 
 function AppInit({ children }) {
     const dispatch = useDispatch();
@@ -120,6 +122,7 @@ function SessionExpiryGuard() {
 
 export default function AuthLayout() {
     const [showAnimatedSplash, setShowAnimatedSplash] = useState(true);
+    const [fontLoadTimedOut, setFontLoadTimedOut] = useState(false);
     const [fontsLoaded, fontError] = useFonts({
         'Lato-Regular': Lato_400Regular,
         'Lato-Bold': Lato_700Bold,
@@ -140,41 +143,53 @@ export default function AuthLayout() {
     });
 
     useEffect(() => {
-        if (fontsLoaded || fontError) {
-            const timer = setTimeout(() => {
-                SplashScreen.hideAsync().catch((err) => {
-                console.warn("SplashScreen.hideAsync error:", err);
-                });
-            }, 180);
-            return () => clearTimeout(timer);
-        }
+        if (fontsLoaded || fontError) return undefined;
+
+        const timeout = setTimeout(() => {
+            setFontLoadTimedOut(true);
+        }, 3000);
+
+        return () => clearTimeout(timeout);
     }, [fontsLoaded, fontError]);
 
-    if (!fontsLoaded && !fontError) return null;
+    useEffect(() => {
+        if (!fontsLoaded && !fontError && !fontLoadTimedOut) return undefined;
+
+        const timer = setTimeout(() => {
+            SplashScreen.hideAsync().catch((error) => {
+                console.warn("SplashScreen.hideAsync error:", error);
+            });
+        }, 180);
+
+        return () => clearTimeout(timer);
+    }, [fontLoadTimedOut, fontsLoaded, fontError]);
+
+    if (!fontsLoaded && !fontError && !fontLoadTimedOut) return null;
 
     return (
         <Provider store={store}>
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <SafeAreaProvider>
-                    <StatusBar style="dark" />
-                    <BottomSheetModalProvider>
-                        <AppInit>
-                            <AndroidExitGuard />
-                            <SessionExpiryGuard />
-                            <PushNotificationRegistrar />
-                            <AppActivityTracker />
-                            <Stack>
-                                <Stack.Screen name="index" options={{ headerShown: false }} />
-                                <Stack.Screen name="(auth)" options={{ headerShown: false, animation: "none" }} />
-                                <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "none" }} />
-                                <Stack.Screen name="(screens)" options={{ headerShown: false }} />
-                            </Stack>
-                            <AppUpdateChecker enabled={!showAnimatedSplash} />
-                            {showAnimatedSplash && (
-                                <AnimatedSplashScreen onFinish={() => setShowAnimatedSplash(false)} />
-                            )}
-                        </AppInit>
-                    </BottomSheetModalProvider>
+                    <AppModalProvider>
+                        <BottomSheetModalProvider>
+                            <AppInit>
+                                <AndroidExitGuard />
+                                <SessionExpiryGuard />
+                                <PushNotificationRegistrar />
+                                <AppActivityTracker />
+                                <Stack>
+                                    <Stack.Screen name="index" options={{ headerShown: false }} />
+                                    <Stack.Screen name="(auth)" options={{ headerShown: false, animation: "none" }} />
+                                    <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "none" }} />
+                                    <Stack.Screen name="(screens)" options={{ headerShown: false }} />
+                                </Stack>
+                                <AppUpdateChecker enabled={!showAnimatedSplash} />
+                                {showAnimatedSplash && (
+                                    <AnimatedSplashScreen onFinish={() => setShowAnimatedSplash(false)} />
+                                )}
+                            </AppInit>
+                        </BottomSheetModalProvider>
+                    </AppModalProvider>
                 </SafeAreaProvider>
             </GestureHandlerRootView>
         </Provider>
