@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { supportApi } from "../../services/supportApi";
 import SuccessNotice from "../../components/SuccessNotice";
+import { StatusBar } from "expo-status-bar";
 
 const BROKER_CATEGORIES = [
   "KYC Verification & Correction",
@@ -84,21 +85,20 @@ export default function BrokerContactUsScreen() {
   }, [selectedCategory, subject, referenceId, message]);
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-[#F8F9FE]">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-white">
+      <StatusBar style="dark" backgroundColor="#FFFFFF" />
       <SuccessNotice message={successMessage} onHide={() => setSuccessMessage("")} />
-      {/* Top Header */}
-      <View className="flex-row items-center justify-between px-5 py-4 bg-white border-b border-gray-100">
+      <View className="h-14 flex-row items-center px-4 bg-white border-b border-gray-200">
         <Pressable
           onPress={handleBack}
           hitSlop={BACK_HIT_SLOP}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center border border-gray-200"
+          className="w-10 h-10 items-center justify-center"
         >
           <Ionicons name="arrow-back" size={20} color="#111827" />
         </Pressable>
-        <Text className="text-lg font-manrope-bold text-gray-900">
-          Partner Desk & Support
+        <Text className="ml-1 text-[16px] font-manrope-semibold text-gray-900">
+          Partner Desk
         </Text>
-        <View className="w-10" />
       </View>
 
       <ScrollView
@@ -106,61 +106,42 @@ export default function BrokerContactUsScreen() {
         contentContainerStyle={SCROLL_CONTENT_STYLE}
         className="px-5"
       >
-        {/* Security Warning Notice */}
-        <View className="bg-amber-50 rounded-2xl p-4 border border-amber-200 mt-4 mb-4">
-          <View className="flex-row items-center mb-1.5">
-            <Ionicons name="warning-outline" size={18} color="#D97706" />
-            <Text className="text-xs font-manrope-bold text-amber-900 ml-1.5 uppercase tracking-wide">
-              Partner Security Notice
-            </Text>
-          </View>
-          <Text className="text-xs font-manrope text-amber-900 leading-relaxed">
-            Never share OTPs, passwords, PINs, or sensitive banking codes through a support message or phone call. Official Squar FT staff will never request your secret credentials.
+        <View className="pt-6 pb-5">
+          <Text className="text-[24px] font-manrope-bold text-gray-900">How can we help?</Text>
+          <Text className="mt-2 text-[13px] font-manrope leading-5 text-gray-500">
+            Contact the partner desk or submit an issue for review.
           </Text>
         </View>
 
-        {/* Quick Contact Options */}
-        <Text className="text-xs font-manrope-bold text-gray-500 uppercase tracking-wider mb-2.5">
-          Direct Channels
+        <Text className="mb-2 text-[12px] font-manrope-semibold text-gray-500">Direct support</Text>
+        <Pressable onPress={handleOpenEmail} className="py-3.5 border-t border-gray-200 flex-row items-center">
+          <Ionicons name="mail-outline" size={20} color="#4A43EC" />
+          <View className="ml-3 flex-1">
+            <Text className="text-[14px] font-manrope-semibold text-gray-900">Email</Text>
+            <Text className="mt-0.5 text-[12px] font-manrope text-gray-500">support@squarft.com</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        </Pressable>
+        <Pressable onPress={handleCall} className="py-3.5 border-t border-gray-200 flex-row items-center">
+          <Ionicons name="call-outline" size={20} color="#4A43EC" />
+          <View className="ml-3 flex-1">
+            <Text className="text-[14px] font-manrope-semibold text-gray-900">Phone</Text>
+            <Text className="mt-0.5 text-[12px] font-manrope text-gray-500">+91 8225000092</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        </Pressable>
+        <Pressable onPress={handleWhatsApp} className="py-3.5 border-t border-b border-gray-200 flex-row items-center">
+          <Ionicons name="logo-whatsapp" size={20} color="#16A34A" />
+          <View className="ml-3 flex-1">
+            <Text className="text-[14px] font-manrope-semibold text-gray-900">WhatsApp</Text>
+            <Text className="mt-0.5 text-[12px] font-manrope text-gray-500">Partner support</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        </Pressable>
+
+        <Text className="mt-6 text-[12px] font-manrope text-gray-500 leading-5">
+          Never share OTPs, passwords, PINs, or sensitive banking codes.
         </Text>
-
-        <View className="flex-row space-x-3 mb-5">
-          {/* Email */}
-          <Pressable
-            onPress={handleOpenEmail}
-            className="flex-1 bg-white p-3.5 rounded-2xl border border-gray-200 items-center shadow-xs active:bg-gray-50"
-          >
-            <View className="w-10 h-10 rounded-full bg-[#EEECFF] items-center justify-center mb-2">
-              <Ionicons name="mail" size={20} color="#4A43EC" />
-            </View>
-            <Text className="text-xs font-manrope-bold text-gray-900">Email Desk</Text>
-            <Text className="text-[11px] font-manrope text-gray-500 mt-0.5">support@squarft.com</Text>
-          </Pressable>
-
-          {/* Call */}
-          <Pressable
-            onPress={handleCall}
-            className="flex-1 bg-white p-3.5 rounded-2xl border border-gray-200 items-center shadow-xs active:bg-gray-50"
-          >
-            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mb-2">
-              <Ionicons name="call" size={20} color="#2563EB" />
-            </View>
-            <Text className="text-xs font-manrope-bold text-gray-900">Call Desk</Text>
-            <Text className="text-[11px] font-manrope text-gray-500 mt-0.5">+91 8225000092</Text>
-          </Pressable>
-
-          {/* WhatsApp */}
-          <Pressable
-            onPress={handleWhatsApp}
-            className="flex-1 bg-white p-3.5 rounded-2xl border border-gray-200 items-center shadow-xs active:bg-gray-50"
-          >
-            <View className="w-10 h-10 rounded-full bg-green-50 items-center justify-center mb-2">
-              <Ionicons name="logo-whatsapp" size={20} color="#16A34A" />
-            </View>
-            <Text className="text-xs font-manrope-bold text-gray-900">WhatsApp</Text>
-            <Text className="text-[11px] font-manrope text-gray-500 mt-0.5">Partner Support</Text>
-          </Pressable>
-        </View>
 
         {/* Operating Hours & Office Location */}
         <View className="bg-white rounded-2xl p-4 border border-gray-200 mb-6 shadow-xs">

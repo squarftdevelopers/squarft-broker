@@ -50,7 +50,7 @@ export default function Register() {
         >
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View className="flex-1">
-                    <StatusBar style="light" />
+                    <StatusBar style="light" backgroundColor="#4A43EC" />
                     <View
                         style={{
                             paddingTop: 64,

@@ -3,6 +3,7 @@ import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 
 const FAQS_DATA = [
   {
@@ -71,37 +72,30 @@ const SCROLL_CONTENT_STYLE = { paddingBottom: 40 };
 const BACK_HIT_SLOP = 12;
 const CLOSE_HIT_SLOP = 8;
 
-const FaqItem = React.memo(({ item, index, isExpanded, onToggle }) => {
+const FaqItem = React.memo(({ item, isExpanded, onToggle }) => {
   const handleToggle = useCallback(() => {
     onToggle(item.id);
   }, [item.id, onToggle]);
 
   return (
-    <View className="bg-white rounded-xl mb-3 border border-gray-200 overflow-hidden shadow-xs">
+    <View className="mb-1 border-t border-gray-200">
       <Pressable
         onPress={handleToggle}
-        className="p-4 flex-row items-center justify-between"
+        className="py-4 flex-row items-center justify-between"
       >
-        <View className="flex-row items-center flex-1 pr-3">
-          <View className="w-6 h-6 rounded-full bg-[#EEECFF] items-center justify-center mr-3">
-            <Text className="text-xs font-manrope-bold text-[#4A43EC]">
-              {index + 1}
-            </Text>
-          </View>
-          <Text className="flex-1 text-sm font-manrope-bold text-gray-900 leading-snug">
-            {item.question}
-          </Text>
-        </View>
+        <Text className="flex-1 pr-4 text-[14px] font-manrope-semibold text-gray-900 leading-5">
+          {item.question}
+        </Text>
         <Ionicons
           name={isExpanded ? "chevron-up" : "chevron-down"}
-          size={18}
+          size={17}
           color="#6B7280"
         />
       </Pressable>
 
       {isExpanded && (
-        <View className="px-4 pb-4 pt-1 border-t border-gray-100 bg-[#FAFAFF]">
-          <Text className="text-xs font-manrope text-gray-600 leading-relaxed">
+        <View className="pb-4 pr-6">
+          <Text className="text-[13px] font-manrope leading-6 text-gray-600">
             {item.answer}
           </Text>
         </View>
@@ -147,34 +141,41 @@ export default function BrokerFAQsScreen() {
   }, [searchQuery]);
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-[#F8F9FE]">
-      {/* Header */}
-      <View className="flex-row items-center justify-between px-5 py-4 bg-white border-b border-gray-100">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-white">
+      <StatusBar style="dark" backgroundColor="#FFFFFF" />
+      <View className="h-14 flex-row items-center px-4 bg-white border-b border-gray-200">
         <Pressable
           onPress={handleBack}
           hitSlop={BACK_HIT_SLOP}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center border border-gray-200"
+          className="w-10 h-10 items-center justify-center"
         >
           <Ionicons name="arrow-back" size={20} color="#111827" />
         </Pressable>
-        <Text className="text-lg font-manrope-bold text-gray-900">
-          Channel Partner FAQs
+        <Text className="ml-1 text-[16px] font-manrope-semibold text-gray-900">
+          FAQs
         </Text>
-        <View className="w-10" />
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={SCROLL_CONTENT_STYLE}
       >
-        {/* Search Bar */}
+        <View className="px-5 pt-6 pb-4">
+          <Text className="text-[24px] font-manrope-bold text-gray-900">
+            Channel partner help
+          </Text>
+          <Text className="mt-2 text-[13px] font-manrope leading-5 text-gray-500">
+            Find answers about account, KYC, deals, wallet, and operations.
+          </Text>
+        </View>
+
         <View className="px-5 pt-5 pb-2">
-          <View className="flex-row items-center bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 shadow-sm">
-            <Ionicons name="search-outline" size={20} color="#9CA3AF" />
+          <View className="flex-row items-center bg-[#F7F7F8] rounded-xl px-3.5 py-3">
+            <Ionicons name="search-outline" size={19} color="#6B7280" />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder="Search partner questions..."
+              placeholder="Search questions"
               placeholderTextColor="#9CA3AF"
               className="flex-1 ml-2.5 text-sm font-manrope text-gray-900"
               clearButtonMode="while-editing"
@@ -187,10 +188,9 @@ export default function BrokerFAQsScreen() {
           </View>
         </View>
 
-        {/* Subtitle */}
         <View className="px-5 pt-3 pb-4">
-          <Text className="text-xs font-manrope-medium text-gray-500 uppercase tracking-wider">
-            Partner Operations Guide ({filteredFaqs.length} Questions)
+          <Text className="text-[12px] font-manrope-medium text-gray-500">
+            {filteredFaqs.length} {filteredFaqs.length === 1 ? "answer" : "answers"}
           </Text>
         </View>
 
@@ -225,31 +225,16 @@ export default function BrokerFAQsScreen() {
           )}
         </View>
 
-        {/* Contact Support Card */}
-        <View className="mx-5 mt-6 p-5 bg-[#EEECFF]/70 rounded-2xl border border-[#D9D6FE]">
-          <View className="flex-row items-start">
-            <View className="w-10 h-10 rounded-full bg-[#4A43EC]/15 items-center justify-center mr-3.5">
-              <Ionicons name="chatbubbles-outline" size={20} color="#4A43EC" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-manrope-bold text-gray-900">
-                Need Help with Deals or Wallet?
-              </Text>
-              <Text className="text-xs font-manrope text-gray-600 mt-1 leading-relaxed">
-                Our Channel Partner support desk is ready to resolve commission disputes, KYC verifications, and withdrawal inquiries.
-              </Text>
-              <Pressable
-                onPress={handleOpenContactDesk}
-                className="mt-3.5 bg-[#4A43EC] self-start px-4 py-2 rounded-lg active:opacity-80 flex-row items-center"
-              >
-                <Text className="text-xs font-manrope-bold text-white mr-1.5">
-                  Contact Partner Desk
-                </Text>
-                <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
-              </Pressable>
-            </View>
+        <Pressable
+          onPress={handleOpenContactDesk}
+          className="mx-5 mt-7 py-4 border-t border-b border-gray-200 flex-row items-center"
+        >
+          <View className="flex-1">
+            <Text className="text-[14px] font-manrope-semibold text-gray-900">Still need help?</Text>
+            <Text className="mt-1 text-[12px] font-manrope text-gray-500">Contact the partner desk</Text>
           </View>
-        </View>
+          <Ionicons name="arrow-forward" size={18} color="#4A43EC" />
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );

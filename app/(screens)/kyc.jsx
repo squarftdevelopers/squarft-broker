@@ -273,7 +273,7 @@ export default function KycScreen() {
   if (loadError) {
     return (
       <SafeAreaView style={styles.loadErrorContainer} edges={['top']}>
-        <StatusBar barStyle="dark-content" />
+        <StatusBar barStyle="light-content" />
         <MaterialCommunityIcons name="cloud-alert-outline" size={48} color="#DC2626" />
         <Text style={styles.loadErrorTitle}>Unable to load KYC documents</Text>
         <Text style={styles.loadErrorMessage}>{loadError}</Text>
@@ -287,7 +287,7 @@ export default function KycScreen() {
   if (showStatusOnly) {
     return (
       <SafeAreaView style={styles.screen} edges={['top']}>
-        <StatusBar barStyle="dark-content" />
+        <StatusBar barStyle="light-content" />
         <ScrollView contentContainerStyle={styles.statusContainer} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={["#4A43EC"]} tintColor="#4A43EC" />} alwaysBounceVertical>
           <View style={styles.statusHeader}>
             <View style={[styles.statusIcon, { backgroundColor: meta.bg }]}>
@@ -330,7 +330,7 @@ export default function KycScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="light-content" />
       <View style={styles.header}>
         <Pressable disabled={submitting} onPress={handleBack} style={styles.headerBackButton}>
           <Ionicons name="arrow-back" size={22} color="#111827" />

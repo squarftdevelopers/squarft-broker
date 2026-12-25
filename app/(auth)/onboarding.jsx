@@ -18,7 +18,7 @@ export default function Onboarding() {
 
     return (
         <View className="flex-1 bg-white">
-            <StatusBar style="dark" hidden />
+            <StatusBar style="light" backgroundColor="#4848FF" />
             
             <Image
                 source={onboardingImage}

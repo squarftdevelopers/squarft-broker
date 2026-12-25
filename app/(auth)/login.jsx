@@ -32,7 +32,7 @@ export default function Login() {
         <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : "height"}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View className="flex-1">
-                    <StatusBar style="light" />
+                    <StatusBar style="light" backgroundColor="#4A43EC" />
                     <View style={{ paddingTop: 64, paddingBottom: 40, paddingHorizontal: 24, backgroundColor: "#4A43EC" }}>
                         <View style={{ width: 60, height: 60, overflow: "hidden", marginBottom: 1 }}>
                             <Image source={logo} style={{ width: 110, height: 110, margin: -26 }} resizeMode="contain" />

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
+import { StatusBar } from 'expo-status-bar';
 
 const ANIMATION_DURATION_MS = 1500;
 const FADE_DURATION_MS = 280;
@@ -26,6 +27,7 @@ export default function AnimatedSplashScreen({ onFinish }) {
         <Animated.View
             style={[styles.container, { opacity }]}
         >
+            <StatusBar style="light" backgroundColor="#4848FF" />
             <Image
                 source={require('../assets/images/splash-mobile.gif')}
                 style={styles.image}
