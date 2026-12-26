@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,6 +34,15 @@ const formatTime = (value) => {
 };
 
 const readable = (value) => String(value || '').replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+const cleanText = (value) => {
+  if (value === null || value === undefined) return null;
+  const cleaned = String(value)
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part && !/^tbd$/i.test(part))
+    .join(', ');
+  return cleaned || null;
+};
 
 const getStatusStyle = (status) => {
   switch (String(status || '').toLowerCase()) {
@@ -49,12 +59,13 @@ const getStatusStyle = (status) => {
 };
 
 function Detail({ label, value, multiline = false }) {
-  if (value === null || value === undefined || value === '') return null;
+  const displayValue = cleanText(value);
+  if (!displayValue) return null;
   return (
     <View style={{ minHeight: 34, paddingVertical: 6, flexDirection: 'row', alignItems: 'flex-start', borderBottomWidth: 1, borderBottomColor: '#F1F2F6' }}>
-      <Text style={{ width: 108, color: '#8B92A0', fontSize: 10, lineHeight: 15, fontWeight: '700' }}>{label}</Text>
-      <Text numberOfLines={multiline ? 2 : 1} style={{ flex: 1, color: '#172033', fontSize: 12, lineHeight: 16 }}>
-        {String(value)}
+      <Text style={{ width: '35%', paddingRight: 6, color: '#8B92A0', fontSize: 10, lineHeight: 15, fontWeight: '700' }}>{label}</Text>
+      <Text numberOfLines={multiline ? 3 : 2} style={{ flex: 1, minWidth: 0, flexShrink: 1, color: '#172033', fontSize: 12, lineHeight: 16 }}>
+        {displayValue}
       </Text>
     </View>
   );
@@ -62,6 +73,7 @@ function Detail({ label, value, multiline = false }) {
 
 function SiteVisitDetailsSheet({ visit, onClose }) {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   if (!visit) return null;
 
   const visitDate = formatDate(visit.slot_start);
@@ -71,17 +83,37 @@ function SiteVisitDetailsSheet({ visit, onClose }) {
     .filter(Boolean)
     .join(' • ');
   const additionalProperties = (visit.additional_properties || [])
-    .map((property) => property?.name)
+    .map((property) => cleanText(property?.name))
     .filter(Boolean)
     .join(', ');
   const statusStyle = getStatusStyle(visit.status);
-  const officerDetails = [visit.officer_name, visit.officer_phone].filter(Boolean).join(' • ');
+  const officerDetails = [cleanText(visit.officer_name), cleanText(visit.officer_phone)].filter(Boolean).join(' • ');
   const visitInfo = [
-    visit.purpose && readable(visit.purpose),
+    cleanText(visit.purpose) && readable(cleanText(visit.purpose)),
     visit.visitors_count && `${visit.visitors_count} visitor${Number(visit.visitors_count) === 1 ? '' : 's'}`,
     visit.otp_verified === 'true' ? 'OTP verified' : visit.otp_verified === 'false' ? 'OTP not verified' : null,
-    visit.lead_temperature && `Lead: ${readable(visit.lead_temperature)}`,
+    cleanText(visit.lead_temperature) && `Lead: ${readable(cleanText(visit.lead_temperature))}`,
   ].filter(Boolean).join(' • ');
+  const review = visit.review?.rating != null
+    ? `${visit.review.rating}/5${cleanText(visit.review.comment) ? ` — ${cleanText(visit.review.comment)}` : ''}`
+    : null;
+  const details = [
+    { label: 'DATE & TIME', value: dateAndTime },
+    { label: 'ADDRESS', value: cleanText(visit.property_address), multiline: true },
+    { label: 'PROPERTY TYPE', value: cleanText(visit.property_type) },
+    { label: 'ASSIGNED OFFICER', value: officerDetails, multiline: true },
+    { label: 'VISIT INFO', value: visitInfo, multiline: true },
+    { label: 'CUSTOMER NOTE', value: cleanText(visit.user_note), multiline: true },
+    { label: 'OFFICER NOTE', value: cleanText(visit.officer_note), multiline: true },
+    { label: 'CANCELLATION REASON', value: cleanText(visit.cancellation_reason), multiline: true },
+    { label: 'OTHER PROPERTIES', value: additionalProperties, multiline: true },
+    { label: 'CUSTOMER REVIEW', value: review, multiline: true },
+  ].filter((detail) => cleanText(detail.value));
+  const detailsHeight = details.reduce((height, detail) => height + (detail.multiline ? 60 : 36), 0);
+  const sheetHeight = Math.min(
+    windowHeight * 0.86,
+    124 + detailsHeight + Math.max(insets.bottom, 12)
+  );
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
@@ -92,7 +124,7 @@ function SiteVisitDetailsSheet({ visit, onClose }) {
         <Pressable
           onPress={() => {}}
           style={{
-            height: '88%',
+            height: sheetHeight,
             width: '100%',
             backgroundColor: '#FFFFFF',
             borderTopLeftRadius: 24,
@@ -122,12 +154,12 @@ function SiteVisitDetailsSheet({ visit, onClose }) {
                 <Ionicons name="location" size={20} color="#4A43EC" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ color: '#172033', fontSize: 14, fontWeight: '700' }}>
-                  {visit.property_name || 'Property visit'}
+                <Text numberOfLines={2} style={{ color: '#172033', fontSize: 14, fontWeight: '700' }}>
+                  {cleanText(visit.property_name) || 'Property visit'}
                 </Text>
-                {!!visit.project_name && (
-                  <Text numberOfLines={1} style={{ color: '#7B8290', fontSize: 11, marginTop: 2 }}>
-                    {visit.project_name}
+                {!!cleanText(visit.project_name) && (
+                  <Text numberOfLines={2} style={{ color: '#7B8290', fontSize: 11, marginTop: 2 }}>
+                    {cleanText(visit.project_name)}
                   </Text>
                 )}
               </View>
@@ -136,22 +168,7 @@ function SiteVisitDetailsSheet({ visit, onClose }) {
               </View>
             </View>
 
-            <Detail label="DATE & TIME" value={dateAndTime} />
-            <Detail label="ADDRESS" value={visit.property_address} multiline />
-            <Detail label="PROPERTY TYPE" value={visit.property_type} />
-            <Detail label="ASSIGNED OFFICER" value={officerDetails} />
-            <Detail label="VISIT INFO" value={visitInfo} multiline />
-            <Detail label="CUSTOMER NOTE" value={visit.user_note} multiline />
-            <Detail label="OFFICER NOTE" value={visit.officer_note} multiline />
-            <Detail label="CANCELLATION REASON" value={visit.cancellation_reason} multiline />
-            <Detail label="OTHER PROPERTIES" value={additionalProperties} multiline />
-            {visit.review?.rating != null && (
-              <Detail
-                label="CUSTOMER REVIEW"
-                value={`${visit.review.rating}/5${visit.review.comment ? ` — ${visit.review.comment}` : ''}`}
-                multiline
-              />
-            )}
+            {details.map((detail) => <Detail key={detail.label} {...detail} />)}
           </View>
         </Pressable>
       </Pressable>
@@ -176,12 +193,12 @@ function VisitCard({ visit, onPress }) {
           <Ionicons name="location" size={20} color="#4A43EC" />
         </View>
         <View style={{ flex: 1 }}>
-          <Text numberOfLines={1} style={{ color: '#172033', fontSize: 14, fontWeight: '700' }}>
-            {visit.property_name || 'Property visit'}
+          <Text style={{ color: '#172033', fontSize: 14, fontWeight: '700' }}>
+            {cleanText(visit.property_name) || 'Property visit'}
           </Text>
-          {!!visit.project_name && (
-            <Text numberOfLines={1} style={{ color: '#7B8290', fontSize: 11, marginTop: 2 }}>
-              {visit.project_name}
+          {!!cleanText(visit.project_name) && (
+            <Text style={{ color: '#7B8290', fontSize: 11, marginTop: 2 }}>
+              {cleanText(visit.project_name)}
             </Text>
           )}
         </View>
@@ -195,19 +212,19 @@ function VisitCard({ visit, onPress }) {
           {[visitDate, visitTime].filter(Boolean).join(' • ') || 'Schedule not available'}
         </Text>
       </View>
-      {!!visit.property_address && (
+      {!!cleanText(visit.property_address) && (
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 7 }}>
           <Ionicons name="navigate-outline" size={15} color="#697386" style={{ marginTop: 1 }} />
           <Text numberOfLines={2} style={{ flex: 1, color: '#697386', fontSize: 12, marginLeft: 6, lineHeight: 17 }}>
-            {visit.property_address}
+            {cleanText(visit.property_address)}
           </Text>
         </View>
       )}
-      {!!visit.officer_name && (
+      {!!cleanText(visit.officer_name) && (
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 7 }}>
           <Ionicons name="person-outline" size={15} color="#697386" />
-          <Text numberOfLines={1} style={{ flex: 1, color: '#697386', fontSize: 12, marginLeft: 6 }}>
-            {`Officer: ${visit.officer_name}`}
+          <Text numberOfLines={2} style={{ flex: 1, color: '#697386', fontSize: 12, marginLeft: 6 }}>
+            {`Officer: ${cleanText(visit.officer_name)}`}
           </Text>
         </View>
       )}
