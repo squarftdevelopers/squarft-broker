@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import SkeletonLoader from "../../components/SkeletonLoader";
 
 import TabTimeline from "../../components/customerDetails/TabTimeline";
+import SiteVisitsTab from "../../components/customerDetails/SiteVisitsTab";
 
 const formatCurrency = (val) => {
   if (!val) return "N/A";
@@ -68,6 +69,7 @@ export default function CustomerDetails() {
   const loading = useSelector((state) => state.requirements?.loading);
   const [refreshing, setRefreshing] = useState(false);
   const [timelineRefresh, setTimelineRefresh] = useState(0);
+  const [activeTab, setActiveTab] = useState("details");
 
   const onRefresh = useCallback(async () => {
     if (!id) return;
@@ -127,7 +129,40 @@ export default function CustomerDetails() {
         </Text>
       </View>
 
+      <View className="bg-white px-4 py-2 border-b border-gray-100">
+        <View className="flex-row gap-2">
+          {[
+            { id: "details", label: "Customer Details" },
+            { id: "visits", label: "View Site Visits" },
+            { id: "deals", label: "View Deals" },
+          ].map((tab) => {
+            const selected = activeTab === tab.id;
+            return (
+              <Pressable
+                key={tab.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                onPress={() => setActiveTab(tab.id)}
+                className={`flex-1 items-center justify-center rounded-xl px-1 py-3 ${
+                  selected ? "bg-[#4A43EC]" : "bg-[#F3F4F8]"
+                }`}
+              >
+                <Text
+                  numberOfLines={1}
+                  className={`text-center text-[11px] font-lato-bold ${
+                    selected ? "text-white" : "text-gray-600"
+                  }`}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
       <ScrollView
+        key={activeTab}
         className="flex-1"
         showsVerticalScrollIndicator={false}
         alwaysBounceVertical={true}
@@ -141,71 +176,73 @@ export default function CustomerDetails() {
         }
       >
         <View className="px-4 py-4">
-          {/* Main Profile Card */}
-          <LinearGradient
-            colors={["#4A43EC", "#C4C1FF"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{ borderRadius: 16, padding: 18, marginBottom: 18, elevation: 8, overflow: 'hidden' }}
-          >
-            <View className="flex-row justify-between items-start">
-              <View className="flex-1">
-                <View className="flex-row items-center gap-2 mb-1">
-                  <Text className="text-white text-2xl font-lato-bold">{requirement.customer_name}</Text>
-                  <MaterialCommunityIcons name="check-decagram" size={20} color="white" />
+          {activeTab === "details" && (
+            <>
+              <LinearGradient
+                colors={["#4A43EC", "#C4C1FF"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{ borderRadius: 16, padding: 18, marginBottom: 18, elevation: 8, overflow: 'hidden' }}
+              >
+                <View className="flex-row justify-between items-start">
+                  <View className="flex-1">
+                    <View className="flex-row items-center gap-2 mb-1">
+                      <Text className="text-white text-2xl font-lato-bold">{requirement.customer_name}</Text>
+                      <MaterialCommunityIcons name="check-decagram" size={20} color="white" />
+                    </View>
+                    <Text className="text-white/80 text-xs font-lato-regular mb-3">
+                      Added on {formatDate(requirement.created_at)}
+                    </Text>
+                    <View className="flex-row items-center">
+                      <Ionicons name="phone-portrait-outline" size={16} color="white" />
+                      <Text className="text-white ml-2 text-sm font-lato-bold">{requirement.contact_number}</Text>
+                    </View>
+                  </View>
+                  <Pressable
+                    onPress={() => Linking.openURL(`tel:${requirement.contact_number}`)}
+                    className="bg-white w-12 h-12 rounded-full items-center justify-center shadow-sm"
+                  >
+                    <Ionicons name="call" size={20} color="#4A43EC" />
+                  </Pressable>
                 </View>
-                <Text className="text-white/80 text-xs font-lato-regular mb-3">
-                  Added on {formatDate(requirement.created_at)}
-                </Text>
-                <View className="flex-row items-center">
-                  <Ionicons name="phone-portrait-outline" size={16} color="white" />
-                  <Text className="text-white ml-2 text-sm font-lato-bold">{requirement.contact_number}</Text>
+              </LinearGradient>
+
+              <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100">
+                <Text className="text-[#4A43EC] text-sm font-lato-bold mb-3 tracking-wide">REQUIREMENTS</Text>
+                <RequirementRow icon="currency-inr" label="Budget Range" value={`${formatCurrency(requirement.budget_min)} - ${formatCurrency(requirement.budget_max)}`} isMCI />
+                <RequirementRow icon="home-outline" label="Property Type" value={requirement.property_type} />
+                <RequirementRow icon="location-outline" label="Customer Address" value={requirement.customer_address || "Not provided"} />
+                <RequirementRow icon="location" label="Locations" value={requirement.preferred_locations?.join(', ') || "N/A"} />
+              </View>
+
+              <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100">
+                <Text className="text-[#4A43EC] text-sm font-lato-bold mb-3 tracking-wide">PREFERRED LOCATIONS</Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {requirement.preferred_locations?.map((loc, index) => (
+                    <View key={index} className="border border-[#4A43EC]/20 rounded-2xl px-4 py-2 flex-row items-center self-start max-w-full">
+                      <Ionicons name="location" size={16} color="#4A43EC" />
+                      <Text className="text-[#4A43EC] text-[11px] font-lato-regular ml-2 flex-shrink">
+                        {loc}
+                      </Text>
+                    </View>
+                  ))}
                 </View>
               </View>
-              <Pressable 
-                onPress={() => Linking.openURL(`tel:${requirement.contact_number}`)}
-                className="bg-white w-12 h-12 rounded-full items-center justify-center shadow-sm"
-              >
-                <Ionicons name="call" size={20} color="#4A43EC" />
-              </Pressable>
-            </View>
-          </LinearGradient>
 
-          {/* Requirements Section */}
-          <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100">
-            <Text className="text-[#4A43EC] text-sm font-lato-bold mb-3 tracking-wide">REQUIREMENTS</Text>
-
-            <RequirementRow icon="currency-inr" label="Budget Range" value={`${formatCurrency(requirement.budget_min)} - ${formatCurrency(requirement.budget_max)}`} isMCI />
-            <RequirementRow icon="home-outline" label="Property Type" value={requirement.property_type} />
-            <RequirementRow icon="location-outline" label="Customer Address" value={requirement.customer_address || "Not provided"} />
-            <RequirementRow icon="location" label="Locations" value={requirement.preferred_locations?.join(', ') || "N/A"} />
-          </View>
-
-          {/* Preferred Locations Section */}
-          <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100">
-            <Text className="text-[#4A43EC] text-sm font-lato-bold mb-3 tracking-wide">PREFERRED LOCATIONS</Text>
-            <View className="flex-row flex-wrap gap-2">
-              {requirement.preferred_locations?.map((loc, index) => (
-                <View key={index} className="border border-[#4A43EC]/20 rounded-2xl px-4 py-2 flex-row items-center self-start max-w-full">
-                  <Ionicons name="location" size={16} color="#4A43EC" />
-                  <Text className="text-[#4A43EC] text-[11px] font-lato-regular ml-2 flex-shrink">
-                    {loc}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          </View>
-
-          {/* Property Details Section */}
-          <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100">
-            <Text className="text-[#4A43EC] text-sm font-lato-bold mb-3 tracking-wide">PROPERTY DETAILS</Text>
-            <Text className="text-gray-500 text-sm font-lato-regular leading-5">
-              {requirement.notes}
-            </Text>
-          </View>
-
-          {/* Timeline Section */}
-          <TabTimeline requirementId={requirement.id} refreshVersion={timelineRefresh} />
+              <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100">
+                <Text className="text-[#4A43EC] text-sm font-lato-bold mb-3 tracking-wide">PROPERTY DETAILS</Text>
+                <Text className="text-gray-500 text-sm font-lato-regular leading-5">
+                  {requirement.notes}
+                </Text>
+              </View>
+            </>
+          )}
+          {activeTab === "visits" && (
+            <SiteVisitsTab requirementId={requirement.id} refreshVersion={timelineRefresh} />
+          )}
+          {activeTab === "deals" && (
+            <TabTimeline requirementId={requirement.id} refreshVersion={timelineRefresh} />
+          )}
         </View>
       </ScrollView>
     </View>

@@ -9,13 +9,15 @@ import {
     StatusBar,
     Platform,
     ActivityIndicator,
+    Modal,
+    useWindowDimensions,
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSelector, useDispatch } from "react-redux";
 import { useRouter, useLocalSearchParams, Stack } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { propertyTypes } from "../../data/listingData";
 import { upcomingProjectsData } from "../../data/properties";
-import BottomSheet, { BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import BudgetRangePicker, {
     BUDGET_MIN,
     BUDGET_MAX,
@@ -29,9 +31,13 @@ import { fetchPropertyDetails, fetchProjectDetails } from "../../store/slices/my
 export default function PropertyType() {
     const { typeId, category } = useLocalSearchParams();
     const dispatch = useDispatch();
+    const insets = useSafeAreaInsets();
+    const { height: windowHeight } = useWindowDimensions();
     const [view, setView] = useState(typeId ? "list" : "types");
     const [selectedTypeId, setSelectedTypeId] = useState(typeId || null);
     const [searchQuery, setSearchQuery] = useState("");
+    const [filterModalVisible, setFilterModalVisible] = useState(false);
+    const filterSheetHeight = Math.min(Math.max(windowHeight * 0.6, 480), 560);
 
     // Real state selectors
     const properties = useSelector(state => state.property.shortlistedProperties || []);
@@ -71,17 +77,18 @@ export default function PropertyType() {
     }, [typeId]);
 
     const handleOpenFilter = useCallback(() => {
-        bottomSheetRef.current?.expand();
+        setFilterModalVisible(true);
     }, []);
 
     const handleCloseFilter = useCallback(() => {
-        bottomSheetRef.current?.close();
+        setBudgetDragging(false);
+        setFilterModalVisible(false);
     }, []);
 
     const handleApplyFilters = useCallback(() => {
         setPriceRange(tempPriceRange);
-        bottomSheetRef.current?.close();
-    }, [tempPriceRange]);
+        handleCloseFilter();
+    }, [tempPriceRange, handleCloseFilter]);
 
     const handleResetFilters = useCallback(() => {
         setTempPriceRange({ min: BUDGET_MIN, max: BUDGET_MAX });
@@ -148,8 +155,6 @@ export default function PropertyType() {
         setPropertyDetailError(null);
     }, []);
 
-    const bottomSheetRef = useRef(null);
-    const snapPoints = useMemo(() => ["65%"], []);
     const [selectedProperty, setSelectedProperty] = useState(null);
     const [propertySheetVisible, setPropertySheetVisible] = useState(false);
     const [propertyDetailLoading, setPropertyDetailLoading] = useState(false);
@@ -179,13 +184,6 @@ export default function PropertyType() {
             return matchSearch && matchPrice;
         });
     }, [properties, searchQuery, priceRange]);
-
-    const renderBackdrop = useCallback(
-        (props) => (
-            <BottomSheetBackdrop {...props} disappearsAt={-1} appearsAt={0.5} opacity={0.5} />
-        ),
-        []
-    );
 
     if (view === "list") {
         return (
@@ -253,53 +251,74 @@ export default function PropertyType() {
                     )}
                 </ScrollView>
 
-                <BottomSheet
-                    ref={bottomSheetRef}
-                    index={-1}
-                    snapPoints={snapPoints}
-                    enablePanDownToClose
-                    backdropComponent={renderBackdrop}
-                    backgroundStyle={{ borderRadius: 40 }}
+                <Modal
+                    visible={filterModalVisible}
+                    transparent
+                    animationType="fade"
+                    onRequestClose={handleCloseFilter}
+                    statusBarTranslucent
                 >
-                    <BottomSheetView style={{ flex: 1 }}>
-                        <BottomSheetScrollView
-                            style={{ flex: 1 }}
-                            contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 16 }}
-                            scrollEnabled={!budgetDragging}
+                    <Pressable
+                        style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'flex-end' }}
+                        onPress={handleCloseFilter}
+                    >
+                        <Pressable
+                            onPress={() => {}}
+                            style={{
+                                width: '100%',
+                                height: filterSheetHeight,
+                                backgroundColor: '#FFFFFF',
+                                borderTopLeftRadius: 24,
+                                borderTopRightRadius: 24,
+                                overflow: 'hidden',
+                            }}
                         >
-                            <Text className="text-[18px] font-lato-bold text-center mb-6">Filter</Text>
-
-                            <View className="flex-row justify-between items-center mb-6">
-                                <Text className="text-[16px] font-lato-bold">Price Range</Text>
-                                <Pressable onPress={handleResetFilters}>
-                                    <Text className="text-[13px] font-lato-bold text-[#4A43EC]">Clear All</Text>
+                            <View style={{ height: 52, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#EEF0F4' }}>
+                                <Text style={{ fontSize: 18, fontWeight: '700', color: '#111827' }}>Filter</Text>
+                                <Pressable
+                                    onPress={handleCloseFilter}
+                                    hitSlop={12}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Close filters"
+                                    style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}
+                                >
+                                    <Ionicons name="close" size={20} color="#111827" />
                                 </Pressable>
                             </View>
 
-                            <BudgetRangePicker
-                                values={[tempPriceRange.min, tempPriceRange.max]}
-                                onChange={([min, max]) => setTempPriceRange({ min, max })}
-                                onDragStart={() => setBudgetDragging(true)}
-                                onDragEnd={() => setBudgetDragging(false)}
-                            />
-                        </BottomSheetScrollView>
+                            <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 16 }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                                    <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827' }}>Price Range</Text>
+                                    <Pressable onPress={handleResetFilters} hitSlop={8}>
+                                        <Text style={{ fontSize: 13, fontWeight: '700', color: '#4A43EC' }}>Clear All</Text>
+                                    </Pressable>
+                                </View>
 
-                        <View className="flex-row gap-4 px-6 pt-3 pb-6">
-                            <Pressable
-                                onPress={handleCloseFilter}
-                                className="flex-1 h-12 rounded-xl border border-dashed border-gray-400 items-center justify-center"
-                            >
-                                <Text className="text-[14px] font-lato-bold text-black">Back</Text>
-                            </Pressable>
-                            <Pressable
-                                onPress={handleApplyFilters}
-                                className="flex-1 h-12 rounded-xl bg-[#4A43EC] items-center justify-center"
-                            >
-                                <Text className="text-[14px] font-lato-bold text-white">Apply</Text>
-                            </Pressable>
-                        </View>
-                    </BottomSheetView>
-                </BottomSheet>
+                                <BudgetRangePicker
+                                    values={[tempPriceRange.min, tempPriceRange.max]}
+                                    onChange={([min, max]) => setTempPriceRange({ min, max })}
+                                    onDragStart={() => setBudgetDragging(true)}
+                                    onDragEnd={() => setBudgetDragging(false)}
+                                />
+                            </View>
+
+                            <View style={{ paddingHorizontal: 16, paddingTop: 9, paddingBottom: Math.max(insets.bottom, 12), flexDirection: 'row', gap: 10, borderTopWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' }}>
+                                <Pressable
+                                    onPress={handleCloseFilter}
+                                    style={{ flex: 1, height: 48, borderRadius: 10, borderWidth: 1.5, borderColor: '#4A43EC', alignItems: 'center', justifyContent: 'center' }}
+                                >
+                                    <Text style={{ color: '#4A43EC', fontWeight: '700' }}>Back</Text>
+                                </Pressable>
+                                <Pressable
+                                    onPress={handleApplyFilters}
+                                    style={{ flex: 1, height: 48, borderRadius: 10, backgroundColor: '#4A43EC', alignItems: 'center', justifyContent: 'center' }}
+                                >
+                                    <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>Apply</Text>
+                                </Pressable>
+                            </View>
+                        </Pressable>
+                    </Pressable>
+                </Modal>
 
                 <PropertyDetailSheet 
                     visible={propertySheetVisible}

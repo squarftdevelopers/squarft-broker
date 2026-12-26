@@ -1,6 +1,20 @@
 import api from './projectApi';
 
 export const visitService = {
+  // Get the authenticated broker's visits for one of their customer requirements.
+  listCustomerVisits: async (requirementId, { signal } = {}) => {
+    try {
+      const response = await api.get(`/api/v1/broker/customer/${requirementId}/site-visits`, { signal });
+      return response.data;
+    } catch (error) {
+      throw {
+        message: error.response?.data?.message || error.message || 'Failed to fetch customer site visits',
+        status: error.response?.status,
+        details: error.response?.data,
+      };
+    }
+  },
+
   // Get visit statistics for a project
   getVisitStats: async (projectId) => {
     try {
