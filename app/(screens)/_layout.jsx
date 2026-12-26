@@ -6,6 +6,7 @@ export default function ScreensLayout() {
       <Stack.Screen name="customer-requirement" />
       <Stack.Screen name="add-customer-requirement" options={{ gestureEnabled: false }} />
       <Stack.Screen name="customer-details" />
+      <Stack.Screen name="my-added-property-details" />
       <Stack.Screen name="notifications" />
       <Stack.Screen name="wallet" />
       <Stack.Screen name="transactions" />

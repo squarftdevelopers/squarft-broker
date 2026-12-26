@@ -3,9 +3,8 @@ import { useSelector, useDispatch } from "react-redux";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons, Feather } from "@expo/vector-icons";
-import { useState, useEffect, useCallback, useRef, memo } from "react";
+import { useState, useEffect, useCallback, memo } from "react";
 import { fetchMyAddedProperties, deleteProperty, fetchPropertyDetails } from "../../store/slices/myAddedSlice";
-import PropertyDetailSheet from "../../components/property/PropertyDetailSheet";
 import DynamicPropertyImage from "../../components/property/DynamicPropertyImage";
 import FilterModal from "../../components/FilterModal";
 
@@ -259,14 +258,9 @@ export default function Favourite() {
     const unwatchedCount = useSelector(state => state.notifications?.list?.filter(n => !n.watched && !n.is_read).length || 0);
     const [search, setSearch] = useState("");
     const [deleteId, setDeleteId] = useState(null);
-    const [selectedProperty, setSelectedProperty] = useState(null);
-    const [propertySheetVisible, setPropertySheetVisible] = useState(false);
-    const [propertyDetailLoading, setPropertyDetailLoading] = useState(false);
-    const [propertyDetailError, setPropertyDetailError] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [filterModalVisible, setFilterModalVisible] = useState(false);
     const [activeFilters, setActiveFilters] = useState(null);
-    const detailRequestRef = useRef(0);
 
     // Fetch properties on mount (no filters initially)
     useEffect(() => {
@@ -335,42 +329,11 @@ export default function Favourite() {
 
     const handlePropertyPress = useCallback((item) => {
         if (!item?.id) return;
-
-        const requestId = detailRequestRef.current + 1;
-        detailRequestRef.current = requestId;
-        setSelectedProperty(item);
-        setPropertySheetVisible(true);
-        setPropertyDetailLoading(true);
-        setPropertyDetailError(null);
-
-        dispatch(fetchPropertyDetails(item.id))
-            .unwrap()
-            .then((details) => {
-                if (detailRequestRef.current !== requestId) return;
-                setSelectedProperty({
-                    ...item,
-                    ...details,
-                    item_type: details?.item_type || item.item_type,
-                });
-            })
-            .catch((error) => {
-                if (detailRequestRef.current !== requestId) return;
-                const message = typeof error === 'string' ? error : error?.message || 'Failed to load property details';
-                setPropertyDetailError(message);
-            })
-            .finally(() => {
-                if (detailRequestRef.current === requestId) {
-                    setPropertyDetailLoading(false);
-                }
-            });
-    }, [dispatch]);
-
-    const handleClosePropertySheet = useCallback(() => {
-        detailRequestRef.current += 1;
-        setPropertySheetVisible(false);
-        setPropertyDetailLoading(false);
-        setPropertyDetailError(null);
-    }, []);
+        router.push({
+            pathname: "/(screens)/my-added-property-details",
+            params: { id: String(item.id) },
+        });
+    }, [router]);
 
     const keyExtractor = useCallback((item) => item.id.toString(), []);
 
@@ -492,14 +455,6 @@ export default function Favourite() {
                     </View>
                 </View>
             </Modal>
-
-            <PropertyDetailSheet 
-                visible={propertySheetVisible}
-                item={selectedProperty}
-                loading={propertyDetailLoading}
-                error={propertyDetailError}
-                onClose={handleClosePropertySheet}
-            />
 
             <FilterModal 
                 visible={filterModalVisible}

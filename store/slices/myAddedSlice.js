@@ -226,12 +226,13 @@ export const deleteProject = createAsyncThunk(
 // Get single property details for editing
 export const fetchPropertyDetails = createAsyncThunk(
     'myAdded/fetchPropertyDetails',
-    async (propertyId, { getState, rejectWithValue }) => {
+    async (propertyId, { getState, rejectWithValue, signal }) => {
         try {
             const token = getState().auth.token;
             console.log('🔍 [fetchPropertyDetails] Fetching property ID:', propertyId);
             const response = await fetch(`${API_BASE_URL}/api/v1/broker/properties/${propertyId}`, {
                 headers: { Authorization: `Bearer ${token}` },
+                signal,
             });
             const data = await response.json();
             console.log('🔍 [fetchPropertyDetails] Response:', JSON.stringify(data, null, 2));
