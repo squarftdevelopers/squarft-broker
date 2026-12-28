@@ -5,9 +5,9 @@ import fs from 'node:fs';
 const source = fs.readFileSync(new URL('../components/LocationMapPicker.jsx', import.meta.url), 'utf8');
 const start = source.indexOf('export default function LocationMapPicker');
 const end = source.indexOf('    return (\n        <Modal', start);
-const component = source.slice(start, end).replace('export default ', '') + '\nreturn {handleSearchChange, handleClearSearch, searchQuery, region, locating};\n}';
+const component = source.slice(start, end).replace('export default ', '') + '\nreturn {handleRegionComplete, handleSearchChange, handleClearSearch, searchQuery, region, locating};\n}';
 function harness() {
-    const slots = []; let cursor = 0; let effects = []; let deviceCalls = 0; let resolveGps;
+    const slots = []; let cursor = 0; let effects = []; let deviceCalls = 0; let reverseCalls = 0; let resolveGps;
     const gps = new Promise(resolve => { resolveGps = resolve; });
     const memo = (fn, deps, effect = false) => {
         const i = cursor++; const previous = slots[i];
@@ -24,7 +24,7 @@ function harness() {
         DEFAULT_MAP_REGION: {latitude:0,longitude:0},
         Location: {requestForegroundPermissionsAsync:async()=>({status:'granted'})},
         getDeviceCoordinates: () => {deviceCalls++; return gps;},
-        fetchAddressFromCoordinates: async()=>({location:'GPS address'}),
+        fetchAddressFromCoordinates: async()=>{reverseCalls++;return {location:'GPS address'};},
         fetchPlacePredictions:async()=>[], newSessionToken:()=> 'session',
         Alert:{alert(){}}, console, setTimeout, clearTimeout,
     };
@@ -32,6 +32,7 @@ function harness() {
     return {
         render(visible=true) { cursor=0; effects=[]; const value=context.renderPicker({visible,initialAddress:{location:'Initial address'}}); effects.forEach(fn=>fn()); return value; },
         calls:()=>deviceCalls,
+        lookups:()=>reverseCalls,
         resolve:()=>resolveGps({coords:{latitude:22,longitude:75}}),
     };
 }
@@ -52,4 +53,24 @@ test('closing invalidates location results and reopening initializes exactly onc
     assert.equal(h.calls(),2);
     h.render(); assert.equal(h.calls(),2);
     h.render(false);
+});
+
+test('same pin shares pending and completed lookups, a nearby pin and reopening resolve again', async () => {
+    const h=harness();
+    const view=h.render();
+    await settle();
+    h.resolve();
+    await settle();
+    const pin={latitude:22,longitude:75};
+    view.handleRegionComplete(pin);
+    assert.equal(h.lookups(),1);
+    const moved={...pin,longitude:75.000001};
+    view.handleRegionComplete(moved);
+    view.handleRegionComplete(moved);
+    await settle();
+    assert.equal(h.lookups(),2);
+    h.render(false);
+    h.render();
+    await settle();
+    assert.equal(h.lookups(),3);
 });

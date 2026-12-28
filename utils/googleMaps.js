@@ -22,7 +22,16 @@ const mapResult = (result) => ({
     provider: 'google',
 });
 
+const pending = new Map();
 const geocodeRequest = async (params) => {
+    const id = JSON.stringify(params);
+    if (!pending.has(id)) {
+        pending.set(id, fetchGeocode(params).finally(() => pending.delete(id)));
+    }
+    return pending.get(id);
+};
+
+const fetchGeocode = async (params) => {
     const query = new URLSearchParams({ ...params, key: requireApiKey() });
     const response = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${query}`);
     const data = await response.json();

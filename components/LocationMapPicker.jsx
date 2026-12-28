@@ -181,11 +181,28 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
     const [searching, setSearching] = useState(false);
     const [showResults, setShowResults] = useState(false);
 
+    // Keep only the current pin within this opening. Never round across entrances.
+    const pinRef = useRef(null);
+    const lookupPin = useCallback((latitude, longitude) => {
+        const current = pinRef.current;
+        if (current && current.latitude === latitude && current.longitude === longitude) {
+            return current.promise;
+        }
+        const pin = { latitude, longitude };
+        pin.promise = fetchAddressFromCoordinates(latitude, longitude);
+        pinRef.current = pin;
+        const reset = () => {
+            if (pinRef.current === pin) pinRef.current = null;
+        };
+        pin.promise.then(result => { if (!result?.location) reset(); }, reset);
+        return pin.promise;
+    }, []);
+
     const resolveAddress = useCallback(async (nextRegion) => {
         const requestId = ++geocodeRequestRef.current;
         setLoading(true);
         try {
-            const result = await fetchAddressFromCoordinates(nextRegion.latitude, nextRegion.longitude);
+            const result = await lookupPin(nextRegion.latitude, nextRegion.longitude);
             if (mountedRef.current && requestId === geocodeRequestRef.current) setAddress(result);
         } catch (error) {
             console.log('[MAP PICKER] Reverse geocoding failed:', error);
@@ -193,7 +210,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
         } finally {
             if (mountedRef.current && requestId === geocodeRequestRef.current) setLoading(false);
         }
-    }, []);
+    }, [lookupPin]);
 
     const locateDevice = useCallback(async () => {
         try {
@@ -217,6 +234,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
 
     useEffect(() => {
         if (!visible) return;
+        pinRef.current = null;
         mountedRef.current = true;
         setMapReady(false);
         setMode("current");
@@ -254,6 +272,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
     }, [resolveAddress]);
 
     const handleUseCurrentLocation = useCallback(async () => {
+        searchSessionTokenRef.current = null;
         detailsRequestRef.current += 1;
         const locationRequest = ++locationRequestRef.current;
         searchRequestRef.current += 1;
@@ -285,6 +304,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
         if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
         if (!text.trim()) {
+            searchSessionTokenRef.current = null;
             setSearchResults([]);
             setSearching(false);
             return;
@@ -307,6 +327,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
     }, []);
 
     const handleClearSearch = useCallback(() => {
+        searchSessionTokenRef.current = null;
         detailsRequestRef.current += 1;
         setLoading(false);
         searchRequestRef.current += 1;
@@ -331,9 +352,12 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
         setMode("custom");
         setLoading(true);
         try {
-            const details = await fetchPlaceDetails(prediction.place_id, searchSessionTokenRef.current);
+            const token = searchSessionTokenRef.current || newSessionToken();
             searchSessionTokenRef.current = null;
+            const details = await fetchPlaceDetails(prediction.place_id, token);
             if (!mountedRef.current || detailsRequest !== detailsRequestRef.current || !details) return;
+            geocodeRequestRef.current += 1;
+            pinRef.current = null;
             const nextRegion = { ...DEFAULT_MAP_REGION, latitude: details.latitude, longitude: details.longitude };
             setRegion(nextRegion);
             mapRef.current?.animateToRegion(nextRegion, 350);
