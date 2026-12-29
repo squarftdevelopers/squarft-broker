@@ -17,6 +17,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { fetchRequirements, deleteRequirementApi } from "../../store/slices/requirementsSlice";
 import { LinearGradient } from "expo-linear-gradient";
 import SkeletonLoader from "../../components/SkeletonLoader";
+import { getClientInactivityDaysLeft } from "../../utils/clientInactivity";
 
 const formatCurrency = (val) => {
   if (!val) return "N/A";
@@ -142,30 +143,40 @@ export default function CustomerRequirement() {
             </Text>
           </View>
         ) : (
-          filteredRequirements.map((req) => (
-            <View key={req.id} className="bg-white rounded-2xl mb-4 overflow-hidden shadow-sm border border-gray-200" style={{ elevation: 2 }}>
-              {/* Card Header */}
-              <LinearGradient
-                colors={["#4A43EC", "#C4C1FF"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  paddingHorizontal: 16,
-                  paddingVertical: 12
-                }}
-              >
-                <View className="flex-row items-center gap-1.5">
-                  <Text className="text-white text-base font-lato-bold">{req.customer_name}</Text>
-                  <MaterialCommunityIcons name="check-decagram" size={16} color="white" />
-                </View>
+          filteredRequirements.map((req) => {
+            const daysLeft = getClientInactivityDaysLeft(req);
+            return (
+              <View key={req.id} className="bg-white rounded-2xl mb-4 overflow-hidden shadow-sm border border-gray-200" style={{ elevation: 2 }}>
+                {daysLeft !== null && (
+                  <View className="mx-4 mt-4 flex-row items-center rounded-lg bg-amber-50 px-3 py-2">
+                    <Ionicons name="time-outline" size={16} color="#B45309" />
+                    <Text className="ml-2 text-xs font-lato-bold text-amber-800">
+                      {daysLeft === 0 ? "Broker-client link disconnects today" : `${daysLeft} days until broker-client disconnection`}
+                    </Text>
+                  </View>
+                )}
+                {/* Card Header */}
+                <LinearGradient
+                  colors={["#4A43EC", "#C4C1FF"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    paddingHorizontal: 16,
+                    paddingVertical: 12
+                  }}
+                >
+                  <View className="flex-row items-center gap-1.5">
+                    <Text className="text-white text-base font-lato-bold">{req.customer_name}</Text>
+                    <MaterialCommunityIcons name="check-decagram" size={16} color="white" />
+                  </View>
 
-              </LinearGradient>
+                </LinearGradient>
 
-              {/* Card Body */}
-              <View className="p-4">
+                {/* Card Body */}
+                <View className="p-4">
                 {/* Info Row */}
                 <View className="flex-row justify-between mb-3">
                   <View className="flex-row items-center">
@@ -225,9 +236,10 @@ export default function CustomerRequirement() {
                     <Text className="ml-1.5 text-white font-lato-bold">Delete</Text>
                   </Pressable>
                 </View>
+                </View>
               </View>
-            </View>
-          ))
+            );
+          })
         )}
       </ScrollView>
 

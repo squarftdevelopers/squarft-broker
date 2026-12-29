@@ -18,6 +18,7 @@ import SkeletonLoader from "../../components/SkeletonLoader";
 
 import TabTimeline from "../../components/customerDetails/TabTimeline";
 import SiteVisitsTab from "../../components/customerDetails/SiteVisitsTab";
+import { getClientInactivityDaysLeft } from "../../utils/clientInactivity";
 
 const formatCurrency = (val) => {
   if (!val) return "N/A";
@@ -70,6 +71,7 @@ export default function CustomerDetails() {
   const [refreshing, setRefreshing] = useState(false);
   const [timelineRefresh, setTimelineRefresh] = useState(0);
   const [activeTab, setActiveTab] = useState("details");
+  const inactivityDaysLeft = getClientInactivityDaysLeft(requirement);
 
   const onRefresh = useCallback(async () => {
     if (!id) return;
@@ -193,6 +195,16 @@ export default function CustomerDetails() {
                     <Text className="text-white/80 text-xs font-lato-regular mb-3">
                       Added on {formatDate(requirement.created_at)}
                     </Text>
+                    {inactivityDaysLeft !== null && (
+                      <View className="mb-3 flex-row items-center rounded-lg bg-white/15 px-3 py-2">
+                        <Ionicons name="time-outline" size={16} color="white" />
+                        <Text className="ml-2 flex-1 text-xs font-lato-bold text-white">
+                          {inactivityDaysLeft === 0
+                            ? "Broker-client link disconnects today"
+                            : `${inactivityDaysLeft} days until broker-client disconnection`}
+                        </Text>
+                      </View>
+                    )}
                     <View className="flex-row items-center">
                       <Ionicons name="phone-portrait-outline" size={16} color="white" />
                       <Text className="text-white ml-2 text-sm font-lato-bold">{requirement.contact_number}</Text>
