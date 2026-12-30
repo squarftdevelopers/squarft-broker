@@ -17,7 +17,7 @@ import { useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, setName, setOtpFlow, sendOtpApi } from "../../store/slices/authSlice";
 
-const logo = require("../../assets/icons/app-icon.png");
+const logo = require("../../assets/icons/app-icon-internal.png");
 
 export default function Register() {
     const dispatch = useDispatch();

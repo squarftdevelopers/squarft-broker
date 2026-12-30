@@ -2,14 +2,14 @@
   "expo": {
     "name": "SquarFT Broker",
     "slug": "squarft-broker",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icons/app-icon.png",
     "scheme": "squarftbroker",
     "userInterfaceStyle": "automatic",
     "owner": "squarft-team",
     "ios": {
-      "icon": "./assets/icons/app-icon.png",
+      "icon": "./assets/icons/app-icon-ios.png",
       "supportsTablet": false,
       "appleTeamId": "6BX8L77QBJ",
       "bundleIdentifier": "com.squarft.broker",
@@ -19,6 +19,7 @@
     },
     "android": {
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icons/adaptive-icon.png",
         "backgroundColor": "#E6F4FE"
       },
       "predictiveBackGestureEnabled": false,
@@ -32,7 +33,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png",
+      "favicon": "./assets/icons/app-icon.png",
       "bundler": "metro"
     },
     "plugins": [
@@ -46,12 +47,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/icons/icon.png",
+          "image": "./assets/icons/app-icon-internal.png",
           "resizeMode": "contain",
           "imageWidth": 200,
-          "backgroundColor": "#4848ff",
+          "backgroundColor": "#4A43EC",
           "dark": {
-            "backgroundColor": "#4848ff"
+            "backgroundColor": "#4A43EC"
           }
         }
       ],

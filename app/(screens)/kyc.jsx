@@ -16,16 +16,22 @@ import { RefreshControl,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchKyc, uploadKyc, setKycCompleted, fetchUserProfile } from '../../store/slices/authSlice';
+import { fetchKyc, uploadKyc, setKycCompleted, setKycRouteReady, fetchUserProfile, logout } from '../../store/slices/authSlice';
 import { sanitizeS3Url } from '../../utils/s3ImageUrl';
 import ImageLightbox from '../../components/ImageLightbox';
 
 
 const isApprovedStatus = (status) => ['approved', 'verified'].includes(String(status || '').toLowerCase());
 const isReviewStatus = (status) => ['under_review'].includes(String(status || '').toLowerCase());
+const normalizeKycStatus = (kyc) => {
+  const status = String(
+    kyc?.verification_status || kyc?.kyc_status || kyc?.approval_status || kyc?.status || 'missing'
+  ).toLowerCase();
+  return ['pending', 'submitted', 'in_review'].includes(status) ? 'under_review' : status;
+};
 
 const statusMeta = {
   verified: {
@@ -91,26 +97,27 @@ const UploadBox = ({ label, value, existingUrl, icon, onPress, onRemove, onPrevi
 
 export default function KycScreen() {
   const dispatch = useDispatch();
-  const { token, kyc } = useSelector((state) => state.auth);
+  const { required } = useLocalSearchParams();
+  const isRequired = required === '1' || required === 'true';
+  const { token, kyc, kycChecked, kycCheckFailed } = useSelector((state) => state.auth);
+  const useCachedKyc = isRequired && kycChecked && !kycCheckFailed;
   const submittingRef = useRef(false);
   const [remoteKyc, setRemoteKyc] = useState(kyc || null);
-  const [status, setStatus] = useState(remoteKyc?.verification_status || 'missing');
-  const [rejectionReason, setRejectionReason] = useState('');
+  const [status, setStatus] = useState(normalizeKycStatus(kyc));
+  const [rejectionReason, setRejectionReason] = useState(kyc?.rejection_reason || '');
   const [loadError, setLoadError] = useState('');
-  const [fetchingKyc, setFetchingKyc] = useState(true);
+  const [fetchingKyc, setFetchingKyc] = useState(!useCachedKyc);
   const [submitting, setSubmitting] = useState(false);
   const [profilePhoto, setProfilePhoto] = useState(null);
   const [aadharFront, setAadharFront] = useState(null);
   const [panCard, setPanCard] = useState(null);
   const [aadharBack, setAadharBack] = useState(null);
-  const [aadharNumber, setAadharNumber] = useState('');
-  const [panNumber, setPanNumber] = useState('');
+  const [aadharNumber, setAadharNumber] = useState(kyc?.aadhar_number || '');
+  const [panNumber, setPanNumber] = useState(kyc?.pan_number || '');
   const [previewImage, setPreviewImage] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
   const loadKycStatus = useCallback(async (preserveDraft = false) => {
-    if (!preserveDraft) setFetchingKyc(true);
-    setLoadError('');
     try {
       const rawData = token ? await dispatch(fetchKyc()).unwrap() : null;
       const normalized = rawData || { verification_status: 'missing' };
@@ -119,10 +126,8 @@ export default function KycScreen() {
         setAadharNumber(normalized.aadhar_number || '');
         setPanNumber(normalized.pan_number || '');
       }
-      const rawStatus = String(normalized.verification_status || 'missing').toLowerCase();
-      setStatus(
-        rawStatus === 'pending' ? 'under_review' : rawStatus
-      );
+      const rawStatus = normalizeKycStatus(normalized);
+      setStatus(rawStatus);
       setRejectionReason(normalized.rejection_reason || '');
       dispatch(setKycCompleted(isApprovedStatus(rawStatus)));
     } catch (error) {
@@ -139,8 +144,14 @@ export default function KycScreen() {
   };
 
   useEffect(() => {
-    loadKycStatus();
-  }, [loadKycStatus]);
+    if (!useCachedKyc) loadKycStatus();
+  }, [loadKycStatus, useCachedKyc]);
+
+  const markKycRouteReady = useCallback(() => {
+    if (isRequired) {
+      requestAnimationFrame(() => dispatch(setKycRouteReady(true)));
+    }
+  }, [dispatch, isRequired]);
 
   const pickIdentityImage = async (setter) => {
     const result = await pickUpload({ allowsEditing: true, quality: 0.8 });
@@ -231,7 +242,6 @@ export default function KycScreen() {
       setPanCard(null);
       await dispatch(fetchKyc());
       dispatch(fetchUserProfile());
-      router.replace('/(tabs)/home');
     } catch (error) {
       await loadKycStatus();
       const message = typeof error === 'string' ? error : error?.message;
@@ -244,6 +254,11 @@ export default function KycScreen() {
 
   const handleBack = () => {
     if (submittingRef.current) return;
+    if (isRequired || !isApprovedStatus(currentStatus)) {
+      dispatch(logout());
+      router.replace('/(auth)/login');
+      return;
+    }
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)/settings');
   };
@@ -257,7 +272,7 @@ export default function KycScreen() {
 
   if (fetchingKyc) {
     return (
-      <View style={styles.loaderContainer}>
+      <View onLayout={markKycRouteReady} style={styles.loaderContainer}>
         <ActivityIndicator size="large" color="#4A43EC" />
         <Text style={styles.loaderText}>Loading documents...</Text>
       </View>
@@ -266,25 +281,54 @@ export default function KycScreen() {
 
   if (loadError) {
     return (
-      <SafeAreaView style={styles.loadErrorContainer} edges={['top']}>
+      <SafeAreaView onLayout={markKycRouteReady} style={styles.loadErrorContainer} edges={['top']}>
         <StatusBar barStyle="dark-content" />
         <MaterialCommunityIcons name="cloud-alert-outline" size={48} color="#DC2626" />
         <Text style={styles.loadErrorTitle}>Unable to load KYC documents</Text>
         <Text style={styles.loadErrorMessage}>{loadError}</Text>
-        <Pressable onPress={() => loadKycStatus()} style={styles.retryButton}>
+        <Pressable
+          onPress={() => {
+            setFetchingKyc(true);
+            setLoadError('');
+            loadKycStatus();
+          }}
+          style={styles.retryButton}
+        >
           <Text style={styles.primaryButtonText}>Retry</Text>
         </Pressable>
+        {(isRequired || !isApprovedStatus(currentStatus)) && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              dispatch(logout());
+              router.replace('/(auth)/login');
+            }}
+            style={styles.errorLogoutButton}
+          >
+            <Text style={styles.errorLogoutText}>Log out</Text>
+          </Pressable>
+        )}
       </SafeAreaView>
     );
   }
 
   if (showStatusOnly) {
     return (
-      <SafeAreaView style={styles.screen} edges={['top']}>
+      <SafeAreaView onLayout={markKycRouteReady} style={styles.screen} edges={['top']}>
         <StatusBar barStyle="dark-content" />
         <View style={styles.statusNav}>
-          <Pressable onPress={handleBack} style={styles.headerBackButton} hitSlop={12}>
-            <Ionicons name="arrow-back" size={22} color="#111827" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isRequired || !isApprovedStatus(currentStatus) ? 'Log out' : 'Go back'}
+            onPress={handleBack}
+            style={styles.headerBackButton}
+            hitSlop={12}
+          >
+            <Ionicons
+              name={isRequired || !isApprovedStatus(currentStatus) ? 'log-out-outline' : 'arrow-back'}
+              size={22}
+              color="#111827"
+            />
           </Pressable>
         </View>
         <ScrollView
@@ -307,6 +351,11 @@ export default function KycScreen() {
             <UploadBox disabled label="Aadhaar Back" existingUrl={remoteKyc?.aadhar_back_url} onPreview={setPreviewImage} />
             <UploadBox disabled label="PAN Card" existingUrl={remoteKyc?.pan_card_url} onPreview={setPreviewImage} />
           </View>
+          {isApprovedStatus(currentStatus) && (
+            <Pressable onPress={() => router.replace('/(tabs)/home')} style={styles.submitButton}>
+              <Text style={styles.submitText}>{meta.action}</Text>
+            </Pressable>
+          )}
         </ScrollView>
         <ImageLightbox
           visible={Boolean(previewImage)}
@@ -318,11 +367,21 @@ export default function KycScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeAreaView onLayout={markKycRouteReady} style={styles.screen} edges={['top']}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
-        <Pressable disabled={submitting} onPress={handleBack} style={styles.headerBackButton}>
-          <Ionicons name="arrow-back" size={22} color="#111827" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={isRequired || !isApprovedStatus(currentStatus) ? 'Log out' : 'Go back'}
+          disabled={submitting}
+          onPress={handleBack}
+          style={styles.headerBackButton}
+        >
+          <Ionicons
+            name={isRequired || !isApprovedStatus(currentStatus) ? 'log-out-outline' : 'arrow-back'}
+            size={22}
+            color="#111827"
+          />
         </Pressable>
         <Text style={styles.headerTitle}>My Documents</Text>
         <View style={styles.headerSpacer} />
@@ -532,6 +591,15 @@ const styles = StyleSheet.create({
   loadErrorMessage: { color: '#6B7280', fontSize: 14, lineHeight: 21, marginTop: 8, textAlign: 'center' },
   retryButton: { backgroundColor: '#4A43EC', borderRadius: 14, alignItems: 'center', paddingVertical: 15, paddingHorizontal: 34, marginTop: 24 },
   statusNav: { height: 52, paddingHorizontal: 18, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  errorLogoutButton: {
+    marginTop: 12,
+    paddingVertical: 12,
+  },
+  errorLogoutText: {
+    color: '#DC2626',
+    fontSize: 14,
+    fontWeight: '700',
+  },
   statusContainer: { flexGrow: 1, backgroundColor: '#FFFFFF', paddingHorizontal: 22, paddingTop: 18, paddingBottom: 36 },
   statusHeader: { alignItems: 'center', paddingHorizontal: 8 },
   statusDocuments: { width: '100%', marginTop: 28 },

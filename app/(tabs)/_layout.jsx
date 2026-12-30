@@ -7,7 +7,6 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import { clearCurrentItem } from "../../store/slices/myAddedSlice";
-import KycModal from "../../components/KycModal";
 
 const TAB_COLOR = "#4A43EC";
 const MUTED_TAB_COLOR = "#62676B";
@@ -174,7 +173,6 @@ export default function TabsLayout() {
                     }}
                 />
             </Tabs>
-            <KycModal insets={insets} />
         </>
     );
 }

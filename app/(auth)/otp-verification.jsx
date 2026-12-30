@@ -3,9 +3,9 @@ import { StatusBar } from "expo-status-bar";
 import { Redirect, router } from "expo-router";
 import { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { clearError, clearOtp, loginUser, registerUser, sendOtpApi, setOtpDigit, verifyOtpApi, fetchUserProfile, fetchKyc } from "../../store/slices/authSlice";
+import { clearError, clearOtp, loginUser, registerUser, sendOtpApi, setOtpDigit, verifyOtpApi, fetchUserProfile } from "../../store/slices/authSlice";
 
-const logo = require("../../assets/icons/app-icon.png");
+const logo = require("../../assets/icons/app-icon-internal.png");
 
 export default function OtpVerification() {
     const dispatch = useDispatch();
@@ -52,7 +52,6 @@ export default function OtpVerification() {
             if ((loginUser.fulfilled.match(result) || registerUser.fulfilled.match(result)) && result.payload.token) {
                 dispatch(clearOtp());
                 dispatch(fetchUserProfile());
-                dispatch(fetchKyc());
                 router.replace("/(tabs)/home");
             }
         }

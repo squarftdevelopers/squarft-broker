@@ -355,6 +355,9 @@ const authSlice = createSlice({
         kycLoading: false,
         kycChecked: false,
         kycCheckFailed: false,
+        kycAccessChecking: false,
+        kycAccessChecked: false,
+        kycRouteReady: false,
     },
     reducers: {
         setName: (state, action) => { state.name = action.payload; },
@@ -373,6 +376,7 @@ const authSlice = createSlice({
         toggleRememberMe: (state) => { state.rememberMe = !state.rememberMe; },
         setLoggedIn: (state, action) => { state.isLoggedIn = action.payload; },
         setKycCompleted: (state, action) => { state.isKycCompleted = action.payload; },
+        setKycRouteReady: (state, action) => { state.kycRouteReady = action.payload; },
         clearError: (state) => { state.error = null; },
         logout: (state) => {
             state.mobile = '';
@@ -386,6 +390,9 @@ const authSlice = createSlice({
             state.kycLoading = false;
             state.kycChecked = false;
             state.kycCheckFailed = false;
+            state.kycAccessChecking = false;
+            state.kycAccessChecked = false;
+            state.kycRouteReady = false;
             state.authChecked = true;
             AsyncStorage.removeItem('auth_token');
             AsyncStorage.removeItem('auth_user');
@@ -400,6 +407,9 @@ const authSlice = createSlice({
                 state.kyc = null;
                 state.kycChecked = false;
                 state.kycCheckFailed = false;
+                state.kycAccessChecking = false;
+                state.kycAccessChecked = false;
+                state.kycRouteReady = false;
             })
             .addCase(startLogin.pending, (state) => { state.loading = true; state.error = null; })
             .addCase(startLogin.fulfilled, (state, action) => {
@@ -432,6 +442,9 @@ const authSlice = createSlice({
             .addCase(registerUser.pending, (state) => {
                 state.loading = true;
                 state.error = null;
+                state.kycAccessChecking = false;
+                state.kycAccessChecked = false;
+                state.kycRouteReady = false;
             })
             .addCase(registerUser.fulfilled, (state, action) => {
                 state.loading = false;
@@ -440,6 +453,9 @@ const authSlice = createSlice({
                 state.kyc = null;
                 state.kycChecked = false;
                 state.kycCheckFailed = false;
+                state.kycAccessChecking = false;
+                state.kycAccessChecked = false;
+                state.kycRouteReady = false;
                 state.token = action.payload.token;
                 state.user = action.payload.user;
                 AsyncStorage.setItem('auth_token', action.payload.token);
@@ -493,6 +509,9 @@ const authSlice = createSlice({
                     }
                     state.kycChecked = false;
                     state.kycCheckFailed = false;
+                    state.kycAccessChecking = false;
+                    state.kycAccessChecked = false;
+                    state.kycRouteReady = false;
                 }
             })
             .addCase(loadToken.rejected, (state) => {
@@ -508,11 +527,14 @@ const authSlice = createSlice({
             })
             .addCase(uploadKyc.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
             // Fetch KYC
-            .addCase(fetchKyc.pending, (state) => {
+            .addCase(fetchKyc.pending, (state, action) => {
                 state.kycLoading = true;
                 state.kycChecked = false;
                 state.kycCheckFailed = false;
                 state.error = null;
+                if (action.meta.arg?.purpose === 'access') {
+                    state.kycAccessChecking = true;
+                }
             })
             .addCase(fetchKyc.fulfilled, (state, action) => {
                 state.kycLoading = false;
@@ -520,6 +542,10 @@ const authSlice = createSlice({
                 state.kycCheckFailed = false;
                 state.kyc = action.payload;
                 state.isKycCompleted = isKycSubmittedOrApproved(action.payload);
+                if (action.meta.arg?.purpose === 'access') {
+                    state.kycAccessChecking = false;
+                    state.kycAccessChecked = true;
+                }
                 // Update in-memory signed URL only — never persist to AsyncStorage (expires in 1h).
                 const signedPhoto = action.payload?.profile_photo_url;
                 if (state.user && isHttpUrl(signedPhoto) && !isHttpUrl(state.user.profilePictureUrl)) {
@@ -532,6 +558,10 @@ const authSlice = createSlice({
                 state.kycChecked = true;
                 state.kycCheckFailed = true;
                 state.error = action.payload;
+                if (action.meta.arg?.purpose === 'access') {
+                    state.kycAccessChecking = false;
+                    state.kycAccessChecked = true;
+                }
             })
             // Fetch Profile
             .addCase(fetchUserProfile.pending, (state) => { state.loading = true; })
@@ -589,11 +619,11 @@ const authSlice = createSlice({
     },
 });
 
-export const { 
+export const {
     setName, setMobile, setPassword, setNewPassword, 
     setConfirmPassword, setProfileImage, clearProfileImage, 
     setOtpDigit, clearOtp, setOtpFlow, toggleRememberMe, 
-    setLoggedIn, setKycCompleted, logout, clearError 
+    setLoggedIn, setKycCompleted, setKycRouteReady, logout, clearError
 } = authSlice.actions;
 
 export default authSlice.reducer;

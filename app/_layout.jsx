@@ -1,5 +1,5 @@
 import AppActivityTracker from '../components/AppActivityTracker';
-import { Stack, usePathname, useRouter } from "expo-router";
+import { Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
@@ -8,7 +8,7 @@ import { Provider, useDispatch, useSelector } from 'react-redux';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../global.css";
 import { store } from '../store/store';
-import { loadToken, logout } from '../store/slices/authSlice';
+import { fetchKyc, loadToken, logout, setKycRouteReady } from '../store/slices/authSlice';
 import { getJwtExpiryMs, isJwtExpired } from '../utils/tokenExpiry';
 import {
     useFonts,
@@ -26,7 +26,7 @@ import {
 } from "@expo-google-fonts/manrope";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import PushNotificationRegistrar from "../components/PushNotificationRegistrar";
-import AnimatedSplashScreen from "../components/AnimatedSplashScreen";
+import AppLoadingScreen from "../components/AppLoadingScreen";
 import AppUpdateChecker from "../components/AppUpdateChecker";
 import { AppModalProvider } from "../components/AppModal";
 import {
@@ -120,8 +120,68 @@ function SessionExpiryGuard() {
     return null;
 }
 
+function KycAccessGate({ children }) {
+    const dispatch = useDispatch();
+    const router = useRouter();
+    const segments = useSegments();
+    const {
+        authChecked,
+        isLoggedIn,
+        token,
+        kyc,
+        kycAccessChecking,
+        kycAccessChecked,
+        kycRouteReady,
+        isKycCompleted,
+    } = useSelector((state) => state.auth);
+    const isKycRoute = segments.includes('kyc');
+    const isAuthRoute = segments[0] === '(auth)';
+    const status = String(
+        kyc?.status || kyc?.kyc_status || kyc?.verification_status || kyc?.approval_status || ''
+    ).toLowerCase();
+    const isKycApproved = ['approved', 'verified'].includes(status) || isKycCompleted;
+    const shouldCheckKyc = authChecked && isLoggedIn && Boolean(token) && !isAuthRoute && !isKycRoute;
+    const isWaitingForKyc = shouldCheckKyc && !kycAccessChecked;
+    const mustCompleteKyc = shouldCheckKyc && kycAccessChecked && !isKycApproved;
+    const shouldShowRequiredKyc = authChecked && isLoggedIn && Boolean(token) && kycAccessChecked && !isKycApproved;
+    const isWaitingForKycRoute = shouldShowRequiredKyc && isKycRoute && !kycRouteReady;
+    const isCheckingAccess = !authChecked || isWaitingForKyc || mustCompleteKyc || isWaitingForKycRoute;
+
+    useEffect(() => {
+        if (shouldCheckKyc && !kycAccessChecked && !kycAccessChecking) {
+            dispatch(fetchKyc({ purpose: 'access' }));
+        }
+    }, [dispatch, kycAccessChecked, kycAccessChecking, shouldCheckKyc]);
+
+    useEffect(() => {
+        if (mustCompleteKyc) {
+            dispatch(setKycRouteReady(false));
+            router.replace({ pathname: '/(screens)/kyc', params: { required: '1' } });
+        }
+    }, [dispatch, mustCompleteKyc, router]);
+
+    return (
+        <>
+            {children}
+            {isCheckingAccess && (
+                <AppLoadingScreen
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
+                        zIndex: 10000,
+                        elevation: 10000,
+                    }}
+                />
+            )}
+            <AppUpdateChecker enabled={!isCheckingAccess && !isKycRoute} />
+        </>
+    );
+}
+
 export default function AuthLayout() {
-    const [showAnimatedSplash, setShowAnimatedSplash] = useState(true);
     const [fontLoadTimedOut, setFontLoadTimedOut] = useState(false);
     const [fontsLoaded, fontError] = useFonts({
         'Lato-Regular': Lato_400Regular,
@@ -153,18 +213,12 @@ export default function AuthLayout() {
     }, [fontsLoaded, fontError]);
 
     useEffect(() => {
-        if (!fontsLoaded && !fontError && !fontLoadTimedOut) return undefined;
+        SplashScreen.hideAsync().catch((error) => {
+            console.warn("SplashScreen.hideAsync error:", error);
+        });
+    }, []);
 
-        const timer = setTimeout(() => {
-            SplashScreen.hideAsync().catch((error) => {
-                console.warn("SplashScreen.hideAsync error:", error);
-            });
-        }, 180);
-
-        return () => clearTimeout(timer);
-    }, [fontLoadTimedOut, fontsLoaded, fontError]);
-
-    if (!fontsLoaded && !fontError && !fontLoadTimedOut) return null;
+    if (!fontsLoaded && !fontError && !fontLoadTimedOut) return <AppLoadingScreen />;
 
     return (
         <Provider store={store}>
@@ -177,16 +231,14 @@ export default function AuthLayout() {
                                 <SessionExpiryGuard />
                                 <PushNotificationRegistrar />
                                 <AppActivityTracker />
-                                <Stack>
-                                    <Stack.Screen name="index" options={{ headerShown: false }} />
-                                    <Stack.Screen name="(auth)" options={{ headerShown: false, animation: "none" }} />
-                                    <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "none" }} />
-                                    <Stack.Screen name="(screens)" options={{ headerShown: false }} />
-                                </Stack>
-                                <AppUpdateChecker enabled={!showAnimatedSplash} />
-                                {showAnimatedSplash && (
-                                    <AnimatedSplashScreen onFinish={() => setShowAnimatedSplash(false)} />
-                                )}
+                                <KycAccessGate>
+                                    <Stack>
+                                        <Stack.Screen name="index" options={{ headerShown: false }} />
+                                        <Stack.Screen name="(auth)" options={{ headerShown: false, animation: "none" }} />
+                                        <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "none" }} />
+                                        <Stack.Screen name="(screens)" options={{ headerShown: false, animation: "none" }} />
+                                    </Stack>
+                                </KycAccessGate>
                             </AppInit>
                         </BottomSheetModalProvider>
                     </AppModalProvider>

@@ -1,10 +1,8 @@
 import { Redirect, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { DynamicColorIOS } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import { clearCurrentItem } from "../../store/slices/myAddedSlice";
-import KycModal from "../../components/KycModal";
 
 const TAB_COLOR = "#4A43EC";
 
@@ -12,7 +10,6 @@ export default function TabsLayout() {
     const router = useRouter();
     const dispatch = useDispatch();
     const { isLoggedIn, authChecked } = useSelector((state) => state.auth);
-    const insets = useSafeAreaInsets();
     const openFreshAddProperty = () => {
         dispatch(clearCurrentItem());
         router.replace(`/(tabs)/addProperty?fresh=${Date.now()}`);
@@ -54,7 +51,6 @@ export default function TabsLayout() {
                     <NativeTabs.Trigger.Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} />
                 </NativeTabs.Trigger>
             </NativeTabs>
-            <KycModal insets={insets} />
         </>
     );
 }

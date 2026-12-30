@@ -22,6 +22,7 @@ export default function ScreensLayout() {
       <Stack.Screen name="faqs" />
       <Stack.Screen name="property-type" />
       <Stack.Screen name="coming-soon" />
+      <Stack.Screen name="kyc" options={{ gestureEnabled: false, animation: "none" }} />
     </Stack>
   );
 }
