@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SquarFT Broker",
+    "name": "Channel Partner",
     "slug": "squarft-broker",
     "version": "1.0.2",
     "orientation": "portrait",
@@ -14,7 +14,7 @@
       "appleTeamId": "6BX8L77QBJ",
       "bundleIdentifier": "com.squarft.broker",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Allow squarFT Broker to use your location for selecting property and owner addresses."
+        "NSLocationWhenInUseUsageDescription": "Allow Channel Partner to use your location for selecting property and owner addresses."
       }
     },
     "android": {
@@ -41,7 +41,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow squarFT Broker to use your location for selecting property and owner addresses."
+          "locationWhenInUsePermission": "Allow Channel Partner to use your location for selecting property and owner addresses."
         }
       ],
       [
