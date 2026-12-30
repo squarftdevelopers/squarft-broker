@@ -359,7 +359,7 @@ export default function KycScreen() {
           <View style={[styles.sheet, styles.reviewSheet]}>
             <KycSheetHero
               title="KYC Submitted"
-              description="Your KYC is submitted for admin review. Access will unlock after approval."
+              description="Your KYC is submitted for admin review and will be approved within 24 hours. App access unlocks after approval."
             />
             <View style={[styles.submitFooter, { paddingBottom: Math.max(insets.bottom, 14) }]}>
               <Pressable
