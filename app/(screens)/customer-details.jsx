@@ -200,8 +200,8 @@ export default function CustomerDetails() {
                         <Ionicons name="time-outline" size={16} color="white" />
                         <Text className="ml-2 flex-1 text-xs font-lato-bold text-white">
                           {inactivityDaysLeft === 0
-                            ? "Broker-client link disconnects today"
-                            : `${inactivityDaysLeft} days until broker-client disconnection`}
+                            ? "Channel Partner connection ends today"
+                            : `${inactivityDaysLeft} days until the Channel Partner connection ends`}
                         </Text>
                       </View>
                     )}

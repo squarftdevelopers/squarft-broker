@@ -39,7 +39,7 @@ const statusMeta = {
     color: '#4A43EC',
     bg: '#EEECFF',
     title: 'Documents Approved',
-    message: 'Your documents have been approved. You can continue using the broker dashboard.',
+    message: 'Your documents have been approved. You can continue using the Channel Partner dashboard.',
   },
   under_review: {
     icon: 'clock-outline',

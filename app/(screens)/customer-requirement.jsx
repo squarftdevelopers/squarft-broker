@@ -151,7 +151,7 @@ export default function CustomerRequirement() {
                   <View className="mx-4 mt-4 flex-row items-center rounded-lg bg-amber-50 px-3 py-2">
                     <Ionicons name="time-outline" size={16} color="#B45309" />
                     <Text className="ml-2 text-xs font-lato-bold text-amber-800">
-                      {daysLeft === 0 ? "Broker-client link disconnects today" : `${daysLeft} days until broker-client disconnection`}
+                      {daysLeft === 0 ? "Channel Partner connection ends today" : `${daysLeft} days until the Channel Partner connection ends`}
                     </Text>
                   </View>
                 )}

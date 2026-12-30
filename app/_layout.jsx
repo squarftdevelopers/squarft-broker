@@ -2,6 +2,7 @@ import AppActivityTracker from '../components/AppActivityTracker';
 import { Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import * as SplashScreen from "expo-splash-screen";
+import * as Updates from "expo-updates";
 import { useEffect, useState } from "react";
 import { Alert, AppState, BackHandler, Platform } from "react-native";
 import { Provider, useDispatch, useSelector } from 'react-redux';
@@ -182,6 +183,11 @@ function KycAccessGate({ children }) {
 }
 
 export default function AuthLayout() {
+    const canCheckForUpdates = !__DEV__
+        && ["android", "ios"].includes(Platform.OS)
+        && Updates.isEnabled;
+    const [otaCheckFinished, setOtaCheckFinished] = useState(!canCheckForUpdates);
+    const [otaUpdateStatus, setOtaUpdateStatus] = useState(canCheckForUpdates ? "checking" : null);
     const [fontLoadTimedOut, setFontLoadTimedOut] = useState(false);
     const [fontsLoaded, fontError] = useFonts({
         'Lato-Regular': Lato_400Regular,
@@ -203,6 +209,50 @@ export default function AuthLayout() {
     });
 
     useEffect(() => {
+        if (!canCheckForUpdates) return undefined;
+
+        let isMounted = true;
+        const checkAndApplyUpdate = async () => {
+            try {
+                const update = await Updates.checkForUpdateAsync();
+                if (!isMounted) return;
+                if (!update.isAvailable) {
+                    setOtaUpdateStatus(null);
+                    setOtaCheckFinished(true);
+                    return;
+                }
+
+                setOtaUpdateStatus("downloading");
+                const result = await Updates.fetchUpdateAsync();
+                if (!isMounted) return;
+                if (!result.isNew && !result.isRollBackToEmbedded) {
+                    setOtaUpdateStatus(null);
+                    setOtaCheckFinished(true);
+                    return;
+                }
+
+                setOtaUpdateStatus("applying");
+                await Updates.reloadAsync();
+                if (isMounted) {
+                    setOtaUpdateStatus(null);
+                    setOtaCheckFinished(true);
+                }
+            } catch (error) {
+                console.warn("OTA update check/apply failed; continuing with the installed update:", error);
+                if (isMounted) {
+                    setOtaUpdateStatus(null);
+                    setOtaCheckFinished(true);
+                }
+            }
+        };
+
+        void checkAndApplyUpdate();
+        return () => {
+            isMounted = false;
+        };
+    }, [canCheckForUpdates]);
+
+    useEffect(() => {
         if (fontsLoaded || fontError) return undefined;
 
         const timeout = setTimeout(() => {
@@ -218,7 +268,9 @@ export default function AuthLayout() {
         });
     }, []);
 
-    if (!fontsLoaded && !fontError && !fontLoadTimedOut) return <AppLoadingScreen />;
+    if ((!fontsLoaded && !fontError && !fontLoadTimedOut) || !otaCheckFinished) {
+        return <AppLoadingScreen updateStatus={otaUpdateStatus} />;
+    }
 
     return (
         <Provider store={store}>
