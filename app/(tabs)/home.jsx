@@ -301,12 +301,12 @@ export default function Home() {
       >
         
         {/* 🔵 COHESIVE NATIVE BLUE DECK BLOCK (Houses top profile element layers perfectly) */}
-        <View style={{ backgroundColor: '#362ddc', position: 'relative' }}>
+        <View style={{ backgroundColor: '#362ddc', position: 'relative', zIndex: 1 }}>
           
           {/* User Profile Info Layer */}
           <View
             style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 14 : 58 }}
-            className="px-6 pb-[42px]"
+            className="px-6 pb-[75px]"
           >
             <View className="flex-row justify-between items-center">
               <View className="flex-row items-center gap-3">
@@ -364,35 +364,36 @@ export default function Home() {
               </View>
             </View>
           </View>
-        </View>
 
-        {/* 🎞️ COMPACT KPI DECK + FULL-VISIBILITY MARKETING BANNER SLIDER */}
-        <View style={{ backgroundColor: '#3d34e5ff', paddingBottom: 14, position: 'relative' }}>
-          {/* Compact KPI Cards sitting cleanly above the banner */}
+          {/* Floating broker statistics */}
           <View
-            className="bg-white rounded-[20px] p-2 mx-4 shadow-xl shadow-black/10"
+            className="bg-white rounded-[24px] p-[12px] mx-[16px] shadow-xl shadow-black/10"
             style={{
-              marginTop: -28,
-              marginBottom: 10,
+              position: 'absolute',
+              bottom: -40,
+              left: 0,
+              right: 0,
               zIndex: 10,
-              elevation: 8,
+              elevation: 8
             }}
           >
-            <View className="flex-row justify-between gap-2">
+            <View className="flex-row justify-between gap-2.5">
               {brokerLoading || !brokerStats ? stats.map((_, i) => (
-                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-2 px-1 items-center justify-center border border-[#EDF2F7]" style={{ height: 46 }}>
-                  <SkeletonBlock style={{ width: 26, height: 13, borderRadius: 4, marginBottom: 5 }} />
-                  <SkeletonBlock style={{ width: 42, height: 7, borderRadius: 4 }} />
+                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-3.5 items-center justify-center border border-[#EDF2F7]" style={{ height: 58 }}>
+                  <SkeletonBlock style={{ width: 32, height: 16, borderRadius: 4, marginBottom: 6 }} />
+                  <SkeletonBlock style={{ width: 48, height: 8, borderRadius: 4 }} />
                 </View>
               )) : stats.map((s, i) => (
-                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-2 px-1 items-center justify-center border border-[#EDF2F7]">
-                  <Text className="text-[15px] leading-tight text-[#1A1A1A] font-manrope-bold">{s.count}</Text>
-                  <Text className="text-[8.5px] leading-tight mt-0.5 text-gray-500 text-center font-manrope-semibold" numberOfLines={1} adjustsFontSizeToFit>{s.label}</Text>
+                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-3.5 items-center justify-center border border-[#EDF2F7]">
+                  <Text className="text-base text-[#1A1A1A] font-manrope-bold">{s.count}</Text>
+                  <Text className="text-[9px] mt-0.5 text-gray-500 text-center font-manrope-semibold">{s.label}</Text>
                 </View>
               ))}
             </View>
           </View>
+        </View>
 
+        <View style={{ backgroundColor: '#3d34e5ff', paddingTop: 40, paddingBottom: 14, position: 'relative' }}>
           <View style={{ position: 'relative' }}>
             <ScrollView
               ref={bannerScrollRef}
