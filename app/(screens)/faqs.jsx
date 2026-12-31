@@ -54,7 +54,7 @@ const FAQS_DATA = [
   {
     id: "10",
     question: "Why can't I withdraw my full total?",
-    answer: "Withdrawal requests cannot exceed your 'Available Balance'. Funds in 'Pending' or 'Held' states are awaiting milestone reconciliation and cannot be withdrawn yet."
+    answer: "You can submit one withdrawal request every 24 hours, even if it is approved or rejected sooner. If it is still pending after 24 hours, wait for it to be resolved. Withdrawal requests cannot exceed your 'Available Balance'. Funds in 'Pending' or 'Held' states are awaiting milestone reconciliation and cannot be withdrawn yet."
   },
   {
     id: "11",

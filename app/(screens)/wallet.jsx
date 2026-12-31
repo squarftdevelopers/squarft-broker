@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { View, Text, Pressable, ScrollView, TextInput, Alert, RefreshControl, ActivityIndicator, Animated } from 'react-native';
+import { AppState, View, Text, Pressable, ScrollView, TextInput, Alert, RefreshControl, ActivityIndicator, Animated } from 'react-native';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,7 +12,7 @@ import SuccessNotice from '../../components/SuccessNotice';
 
 // Skeleton pulse component for loading states
 const SkeletonBox = ({ width, height, borderRadius = 8, style }) => {
-    const opacity = useRef(new Animated.Value(0.4)).current;
+    const [opacity] = useState(() => new Animated.Value(0.4));
     useEffect(() => {
         const anim = Animated.loop(
             Animated.sequence([
@@ -51,8 +51,26 @@ const WalletScreen = () => {
     const [txLoading, setTxLoading] = useState(true);
 
     // States for view toggle and withdraw form
-    const [isWithdrawMode, setIsWithdrawMode] = useState(false);
+    const [isWithdrawMode, setIsWithdrawMode] = useState(withdraw === 'true');
     const [isWithdrawing, setIsWithdrawing] = useState(false);
+
+    const limit = useSelector(state => state.wallet?.withdrawalLimit);
+    const withdrawalBlocked = Boolean(limit?.pending || limit?.remainingMs > 0);
+
+    useEffect(() => {
+        if (!isWithdrawMode) return;
+        const refreshLimit = () => dispatch(fetchWalletOverview());
+        const subscription = AppState.addEventListener('change', state => {
+            if (state === 'active') refreshLimit();
+        });
+        return () => subscription.remove();
+    }, [dispatch, isWithdrawMode]);
+
+    useEffect(() => {
+        if (!isWithdrawMode || !limit?.remainingMs) return;
+        const timer = setTimeout(() => dispatch(fetchWalletOverview()), limit.remainingMs + 100);
+        return () => clearTimeout(timer);
+    }, [dispatch, isWithdrawMode, limit]);
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
@@ -68,24 +86,16 @@ const WalletScreen = () => {
     }, [dispatch]);
 
     useEffect(() => {
-        setOverviewLoading(true);
-        setTxLoading(true);
         Promise.allSettled([
             dispatch(fetchWalletOverview()),
             dispatch(fetchBankAccounts()),
         ]).finally(() => setOverviewLoading(false));
         dispatch(fetchTransactions({ limit: 5 })).finally(() => setTxLoading(false));
-        if (withdraw === 'true') {
-            setIsWithdrawMode(true);
-        }
-    }, [withdraw, dispatch]);
+    }, [dispatch]);
     const [amount, setAmount] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
-    const [selectedBankId, setSelectedBankId] = useState(null);
-
-    useEffect(() => {
-        if (bankAccounts.length === 1) setSelectedBankId(bankAccounts[0].id);
-    }, [bankAccounts]);
+    const [chosenBankId, setSelectedBankId] = useState(null);
+    const selectedBankId = bankAccounts.length === 1 ? bankAccounts[0].id : chosenBankId;
 
     const bottomSheetModalRef = useRef(null);
     const [selectedTransaction, setSelectedTransaction] = useState(null);
@@ -112,7 +122,7 @@ const WalletScreen = () => {
     );
 
     const handleWithdraw = useCallback(async () => {
-        if (isWithdrawing) return;
+        if (isWithdrawing || withdrawalBlocked || overviewLoading) return;
         if (!amount || isNaN(parseFloat(amount))) return;
         if (parseFloat(amount) > balance) {
             Alert.alert("Error", "Insufficient balance");
@@ -136,11 +146,12 @@ const WalletScreen = () => {
             dispatch(fetchTransactions({ limit: 5 }));
             setSuccessMessage(`₹${amount} withdrawal initiated successfully`);
         } catch (err) {
+            dispatch(fetchWalletOverview());
             Alert.alert("Error", err || "Withdrawal failed");
         } finally {
             setIsWithdrawing(false);
         }
-    }, [isWithdrawing, amount, balance, selectedBankId, bankAccounts, dispatch]);
+    }, [isWithdrawing, withdrawalBlocked, overviewLoading, amount, balance, selectedBankId, bankAccounts, dispatch]);
 
     const handleBack = useCallback(() => {
         if (isWithdrawMode) {
@@ -196,7 +207,11 @@ const WalletScreen = () => {
                     {!isWithdrawMode && (
                         <View className="flex-row justify-between items-center px-4">
                             <Pressable 
-                                onPress={() => setIsWithdrawMode(true)}
+                                onPress={() => {
+                                    setIsWithdrawMode(true);
+                                    setOverviewLoading(true);
+                                    dispatch(fetchWalletOverview()).finally(() => setOverviewLoading(false));
+                                }}
                                 className="items-center flex-1"
                             >
                                 <View className="mb-1">
@@ -305,6 +320,23 @@ const WalletScreen = () => {
                         />
                     }
                 >
+                    <View className="mb-4 rounded-xl bg-indigo-50 p-4">
+                        <Text className="text-[13px] font-manrope-bold text-indigo-900">
+                            One withdrawal request every 24 hours
+                        </Text>
+                        {limit?.nextAt && (
+                            <Text className="mt-1 text-[13px] font-manrope-medium text-indigo-900">
+                                24-hour limit ends {new Date(limit.nextAt).toLocaleString('en-IN', {
+                                    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', second: '2-digit',
+                                })}.
+                            </Text>
+                        )}
+                        {limit?.pending && (
+                            <Text className="mt-1 text-[13px] font-manrope-medium text-indigo-900">
+                                Your previous request is pending. It must be resolved before you can withdraw again. Pull down to refresh.
+                            </Text>
+                        )}
+                    </View>
                     <Text className="text-[14px] font-manrope-bold text-[#272727] mb-3">Enter amount</Text>
                     <View className="flex-row items-center border border-gray-100 rounded-xl px-4 py-3.5 mb-8">
                         <Text className="text-gray-400 text-[15px] font-manrope-medium mr-2">₹</Text>
@@ -357,8 +389,8 @@ const WalletScreen = () => {
                     {amount !== '' && (
                         <Pressable
                             onPress={handleWithdraw}
-                            disabled={isWithdrawing}
-                            className={`bg-[#4A43EC] py-4 rounded-xl items-center justify-center mt-8 mb-10 flex-row ${isWithdrawing ? 'opacity-70' : ''}`}
+                            disabled={isWithdrawing || withdrawalBlocked || overviewLoading}
+                            className={`bg-[#4A43EC] py-4 rounded-xl items-center justify-center mt-8 mb-10 flex-row ${isWithdrawing || withdrawalBlocked || overviewLoading ? 'opacity-50' : ''}`}
                         >
                             {isWithdrawing ? (
                                 <ActivityIndicator size="small" color="#FFFFFF" />

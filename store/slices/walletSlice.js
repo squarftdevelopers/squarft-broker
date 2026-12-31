@@ -45,6 +45,7 @@ const normalizeTransactionList = (transactions = []) =>
     Array.isArray(transactions) ? transactions.map(normalizeTransaction) : [];
 
 const normalizeOverview = (overview = {}) => ({
+    withdrawalLimit: overview.withdrawalLimit ?? null,
     balance: toNumber(overview.balance ?? overview.mainBalance ?? overview.main_balance),
     totalEarned: toNumber(overview.totalEarned ?? overview.total_earned),
     totalWithdrawn: toNumber(overview.totalWithdrawn ?? overview.total_withdrawn),
@@ -229,6 +230,7 @@ const walletSlice = createSlice({
         balance: 0,
         totalEarned: 0,
         totalWithdrawn: 0,
+        withdrawalLimit: null,
         bankAccounts: [],
         transactions: [],
         commissions: [],
@@ -253,6 +255,7 @@ const walletSlice = createSlice({
             .addCase(fetchWalletOverview.fulfilled, (state, action) => {
                 state.loading = false;
                 state.balance = action.payload.balance;
+                state.withdrawalLimit = action.payload.withdrawalLimit;
                 state.totalEarned = action.payload.totalEarned;
                 state.totalWithdrawn = action.payload.totalWithdrawn;
                 if (action.payload.recentTransactions.length > 0 && state.transactions.length === 0) {
