@@ -367,7 +367,7 @@ export default function Home() {
         </View>
 
         {/* 🎞️ COMPACT KPI DECK + FULL-VISIBILITY MARKETING BANNER SLIDER */}
-        <View style={{ backgroundColor: '#3d34e5ff', paddingBottom: 24, position: 'relative' }}>
+        <View style={{ backgroundColor: '#3d34e5ff', paddingBottom: 14, position: 'relative' }}>
           {/* Compact KPI Cards sitting cleanly above the banner */}
           <View
             className="bg-white rounded-[20px] p-2 mx-4 shadow-xl shadow-black/10"
@@ -439,7 +439,7 @@ export default function Home() {
             backgroundColor: '#ffffff', 
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
-            marginTop: -14,
+            marginTop: -18,
             zIndex: 100,
           }}
           className="px-4"
