@@ -15,6 +15,7 @@ import {
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchBrokerStats, fetchMyProjects } from "../../store/slices/brokerSlice";
 import { fetchUserProfile } from "../../store/slices/authSlice";
@@ -33,6 +34,7 @@ const marketingBanners = [
   require("../../assets/images/banner1.jpeg"),
   require("../../assets/images/banner3.jpeg"),
 ];
+const brokerFooterImage = require("../../assets/images/broker-footer.png");
 const loopingMarketingBanners = [...marketingBanners, marketingBanners[0]];
 
 const EMPTY_PROPERTIES = [];
@@ -98,6 +100,8 @@ export default function Home() {
   const bannerIndexRef = useRef(0);
   
   const dispatch = useDispatch();
+  const insets = useSafeAreaInsets();
+  const footerBottomMargin = Platform.OS === "ios" ? 56 : Math.round((66 + Math.max(insets.bottom, 0)) * 0.75);
   const unwatchedCount = useSelector(state => state.notifications?.list?.filter(n => !n.watched && !n.is_read).length || 0);
   const brokerStats = useSelector(state => state.broker?.stats);
   const brokerLoading = useSelector(state => state.broker?.loading);
@@ -282,7 +286,7 @@ export default function Home() {
       <ExpoStatusBar style="light" />
       <ScrollView 
         showsVerticalScrollIndicator={false} 
-        contentContainerStyle={{ paddingBottom: 160 }} 
+        contentContainerStyle={{ paddingBottom: 0 }} 
         alwaysBounceVertical={true}
         refreshControl={
           <RefreshControl
@@ -301,8 +305,8 @@ export default function Home() {
           
           {/* User Profile Info Layer */}
           <View
-            style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 20 : 70 }}
-            className="px-6 pb-[75px]"
+            style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 14 : 58 }}
+            className="px-6 pb-[42px]"
           >
             <View className="flex-row justify-between items-center">
               <View className="flex-row items-center gap-3">
@@ -360,82 +364,82 @@ export default function Home() {
               </View>
             </View>
           </View>
+        </View>
 
-          {/* 📊 FLOATING MATRIX SUB-DECK BAR (Overlayed via calculated margin offsets natively) */}
+        {/* 🎞️ COMPACT KPI DECK + FULL-VISIBILITY MARKETING BANNER SLIDER */}
+        <View style={{ backgroundColor: '#3d34e5ff', paddingBottom: 24, position: 'relative' }}>
+          {/* Compact KPI Cards sitting cleanly above the banner */}
           <View
-            className="bg-white rounded-[24px] p-[12px] mx-[16px] shadow-xl shadow-black/10"
-            style={{ 
-              position: 'absolute',
-              bottom: -40, // Standard anchor pushes exactly half the element below the blue background barrier
-              left: 0,
-              right: 0,
+            className="bg-white rounded-[20px] p-2 mx-4 shadow-xl shadow-black/10"
+            style={{
+              marginTop: -28,
+              marginBottom: 10,
               zIndex: 10,
-              elevation: 8 
+              elevation: 8,
             }}
           >
-            <View className="flex-row justify-between gap-2.5">
+            <View className="flex-row justify-between gap-2">
               {brokerLoading || !brokerStats ? stats.map((_, i) => (
-                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-3.5 items-center justify-center border border-[#EDF2F7]" style={{ height: 58 }}>
-                  <SkeletonBlock style={{ width: 32, height: 16, borderRadius: 4, marginBottom: 6 }} />
-                  <SkeletonBlock style={{ width: 48, height: 8, borderRadius: 4 }} />
+                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-2 px-1 items-center justify-center border border-[#EDF2F7]" style={{ height: 46 }}>
+                  <SkeletonBlock style={{ width: 26, height: 13, borderRadius: 4, marginBottom: 5 }} />
+                  <SkeletonBlock style={{ width: 42, height: 7, borderRadius: 4 }} />
                 </View>
               )) : stats.map((s, i) => (
-                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-3.5 items-center justify-center border border-[#EDF2F7]">
-                  <Text className="text-base text-[#1A1A1A] font-manrope-bold">{s.count}</Text>
-                  <Text className="text-[9px] mt-0.5 text-gray-500 text-center font-manrope-semibold">{s.label}</Text>
+                <View key={i} className="flex-1 bg-[#F4F7FF] rounded-xl py-2 px-1 items-center justify-center border border-[#EDF2F7]">
+                  <Text className="text-[15px] leading-tight text-[#1A1A1A] font-manrope-bold">{s.count}</Text>
+                  <Text className="text-[8.5px] leading-tight mt-0.5 text-gray-500 text-center font-manrope-semibold" numberOfLines={1} adjustsFontSizeToFit>{s.label}</Text>
                 </View>
               ))}
             </View>
           </View>
-        </View>
 
-        {/* 🎞️ NATIVE GRAPHIC MARKETING BANNER SLIDER (Rendered inside natural linear stream to eliminate grey rendering traps) */}
-        <View style={{ backgroundColor: '#3d34e5ff', paddingTop: 40, paddingBottom: 9, position: 'relative' }}>
-          <ScrollView
-            ref={bannerScrollRef}
-            horizontal
-            pagingEnabled
-            bounces={false}
-            decelerationRate="fast"
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={handleBannerMomentumEnd}
-            scrollEventThrottle={16}
-          >
-            {loopingMarketingBanners.map((banner, index) => (
-              <Image
-                key={`marketing-banner-${index}`}
-                source={banner}
-                style={{ width, height: 150 }}
-                resizeMode="cover"
-              />
-            ))}
-          </ScrollView>
-          <View
-            pointerEvents="none"
-            style={{ position: 'absolute', bottom: 28, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 }}
-          >
-            {marketingBanners.map((_, index) => (
-              <View
-                key={`banner-indicator-${index}`}
-                style={{
-                  width: activeBanner === index ? 18 : 6,
-                  height: 6,
-                  borderRadius: 999,
-                  backgroundColor: activeBanner === index ? '#FFFFFF' : 'rgba(255,255,255,0.5)',
-                }}
-              />
-            ))}
+          <View style={{ position: 'relative' }}>
+            <ScrollView
+              ref={bannerScrollRef}
+              horizontal
+              pagingEnabled
+              bounces={false}
+              decelerationRate="fast"
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={handleBannerMomentumEnd}
+              scrollEventThrottle={16}
+            >
+              {loopingMarketingBanners.map((banner, index) => (
+                <Image
+                  key={`marketing-banner-${index}`}
+                  source={banner}
+                  style={{ width, height: 160 }}
+                  resizeMode="cover"
+                />
+              ))}
+            </ScrollView>
+            <View
+              pointerEvents="none"
+              style={{ position: 'absolute', bottom: 12, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 }}
+            >
+              {marketingBanners.map((_, index) => (
+                <View
+                  key={`banner-indicator-${index}`}
+                  style={{
+                    width: activeBanner === index ? 18 : 6,
+                    height: 6,
+                    borderRadius: 999,
+                    backgroundColor: activeBanner === index ? '#FFFFFF' : 'rgba(255,255,255,0.5)',
+                  }}
+                />
+              ))}
+            </View>
           </View>
         </View>
 
         {/* 🏛️ CLEAN LOWER MAIN WHITE CONTENT SECTION */}
         <View 
           style={{ 
-            paddingTop: 20, 
+            paddingTop: 18, 
             backgroundColor: '#ffffff', 
-            borderTopLeftRadius: 32,
-            borderTopRightRadius: 32,
-            marginTop: -20, // Clean overlap style match with the image above
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            marginTop: -14,
             zIndex: 100,
           }}
           className="px-4"
@@ -512,7 +516,7 @@ export default function Home() {
           </View>
 
           {/* Property Type Grid Section Container */}
-          <View className="mb-6">
+          <View className="mb-2">
             <View className="mb-4">
               <Text className="text-[14px] text-gray-800 font-lato-bold tracking-wider uppercase">Property Type</Text>
             </View>
@@ -620,6 +624,27 @@ export default function Home() {
               </View>
             )}
           </View>
+        </View>
+
+        <View
+          style={{
+            width,
+            height: Math.round(width * 0.86),
+            marginTop: 110,
+            marginBottom: footerBottomMargin,
+            overflow: "hidden",
+            backgroundColor: "#FFFFFF",
+          }}
+        >
+          <Image
+            source={brokerFooterImage}
+            style={{
+              width,
+              height: Math.round(width * (4574 / 4096)),
+              marginTop: -Math.round(width * 0.06),
+            }}
+            resizeMode="cover"
+          />
         </View>
 
       </ScrollView>
