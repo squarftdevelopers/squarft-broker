@@ -19,7 +19,7 @@ export default function Onboarding() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="light" backgroundColor="#4848FF" />
-            
+
             <Image
                 source={onboardingImage}
                 style={StyleSheet.absoluteFill}
@@ -27,16 +27,16 @@ export default function Onboarding() {
             />
 
             {/* Next Button Overlay */}
-            <View 
+            <View
                 style={{ bottom: Math.max(insets.bottom, 24), right: 24 }}
                 className="absolute z-50"
             >
-                <TouchableOpacity 
+                <TouchableOpacity
                     onPress={handleNext}
                     activeOpacity={0.8}
                     className="bg-[#4848FF] px-6 py-2.5 rounded-full shadow-lg flex-row items-center justify-center"
                 >
-                    <Text className="text-white text-[14px] font-bold tracking-widest">
+                    <Text className="shrink text-white text-body font-bold tracking-widest">
                         NEXT
                     </Text>
                 </TouchableOpacity>

@@ -25,14 +25,7 @@ export const registerPushToken = async ({
     platform,
     deviceId,
 }) => {
-    console.log('[NotificationApi] Request started', {
-        url: `${API_BASE_URL}/api/v1/push-tokens/register`,
-        appKey: BROKER_APP_KEY,
-        platform,
-        deviceId: deviceId ? 'present' : 'missing',
-        expoPushToken: maskPushToken(expoPushToken),
-        hasAuthToken: Boolean(authToken),
-    });
+
 
     const response = await fetch(`${API_BASE_URL}/api/v1/push-tokens/register`, {
         method: 'POST',
@@ -50,10 +43,7 @@ export const registerPushToken = async ({
 
     const data = await parseResponseBody(response);
 
-    console.log('[NotificationApi] Response received', {
-        status: response.status,
-        message: data?.message || response.statusText,
-    });
+
 
     if (!response.ok) {
         throw new Error(data?.message || 'Push token registration failed');

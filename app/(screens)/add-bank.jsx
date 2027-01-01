@@ -1,5 +1,8 @@
+import FormViewport from "../../components/FormViewport";
+import FormInput from "../../components/FormInput";
+import { useLayout } from "../../utils/useLayout";
 import React, { useState, useCallback } from 'react';
-import { View, Text, Pressable, TextInput, StatusBar, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, StatusBar, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useDispatch } from 'react-redux';
@@ -7,10 +10,10 @@ import { addBankAccountApi } from '../../store/slices/walletSlice';
 
 const InputField = React.memo(({ label, placeholder, value, onChangeText, keyboardType = "default", autoCapitalize = "none" }) => (
     <View className="mb-5">
-        <Text className="text-[14px] font-manrope-bold text-[#272727] mb-2">{label}</Text>
+        <Text className="text-body font-manrope-bold text-[#272727] mb-2">{label}</Text>
         <View className="border border-gray-100 rounded-xl px-4 py-3.5">
-            <TextInput
-                className="text-[14px] font-manrope-medium text-[#272727]"
+            <FormInput
+                className="text-body font-manrope-medium text-[#272727]"
                 placeholder={placeholder}
                 placeholderTextColor="#9CA3AF"
                 value={value}
@@ -25,6 +28,7 @@ const InputField = React.memo(({ label, placeholder, value, onChangeText, keyboa
 InputField.displayName = 'InputField';
 
 const AddBankScreen = () => {
+    const { insets } = useLayout();
     const router = useRouter();
     const dispatch = useDispatch();
 
@@ -66,19 +70,19 @@ const AddBankScreen = () => {
     }, [submitting, bankName, accountNumber, reAccountNumber, ifsc, dispatch, router]);
 
     return (
-        <View className="flex-1 bg-white">
+        <FormViewport><View className="flex-1 bg-white">
             <StatusBar barStyle="dark-content" />
 
             {/* Header */}
-            <View className="pt-[55px] pb-4 px-6 flex-row items-center justify-between border-b border-gray-50">
+            <View style={{ paddingTop: insets.top + 16 }} className="pb-4 px-6 flex-row items-center justify-between border-b border-gray-50">
                 <Pressable onPress={handleBack} className="p-1">
                     <Ionicons name="arrow-back" size={22} color="black" />
                 </Pressable>
-                <Text className="text-black text-[18px] font-manrope-bold">Add Bank</Text>
+                <Text className="shrink text-black text-section font-manrope-bold">Add Bank</Text>
                 <View style={{ width: 28 }} />
             </View>
 
-            <ScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
+            <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
                 <InputField
                     label="Bank Name"
                     placeholder="enter bank name"
@@ -115,11 +119,11 @@ const AddBankScreen = () => {
                     {submitting ? (
                         <ActivityIndicator size="small" color="#FFFFFF" />
                     ) : (
-                        <Text className="text-white text-[16px] font-manrope-bold">Add Bank Account</Text>
+                        <Text className="shrink text-white text-body-lg font-manrope-bold">Add Bank Account</Text>
                     )}
                 </Pressable>
             </ScrollView>
-        </View>
+        </View></FormViewport>
     );
 };
 

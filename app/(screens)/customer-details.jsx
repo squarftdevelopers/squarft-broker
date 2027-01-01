@@ -53,7 +53,7 @@ const RequirementRow = memo(function RequirementRow({ icon, label, value, isMCI 
             <Ionicons name={icon} size={18} color="#4A43EC" />
           )}
         </View>
-        <Text className="text-gray-400 text-sm font-lato-regular ml-1">{label}</Text>
+        <Text className="shrink text-gray-400 text-sm font-lato-regular ml-1">{label}</Text>
       </View>
       <Text className="text-black text-sm font-lato-regular text-right flex-1 ml-4" numberOfLines={1}>
         {value}
@@ -149,9 +149,9 @@ export default function CustomerDetails() {
                   selected ? "bg-[#4A43EC]" : "bg-[#F3F4F8]"
                 }`}
               >
-                <Text
+                <Text maxFontSizeMultiplier={1.3}
                   numberOfLines={1}
-                  className={`text-center text-[11px] font-lato-bold ${
+                  className={`text-center text-fine font-lato-bold ${
                     selected ? "text-white" : "text-gray-600"
                   }`}
                 >
@@ -189,7 +189,7 @@ export default function CustomerDetails() {
                 <View className="flex-row justify-between items-start">
                   <View className="flex-1">
                     <View className="flex-row items-center gap-2 mb-1">
-                      <Text className="text-white text-2xl font-lato-bold">{requirement.customer_name}</Text>
+                      <Text className="shrink text-white text-2xl font-lato-bold">{requirement.customer_name}</Text>
                       <MaterialCommunityIcons name="check-decagram" size={20} color="white" />
                     </View>
                     <Text className="text-white/80 text-xs font-lato-regular mb-3">
@@ -207,7 +207,7 @@ export default function CustomerDetails() {
                     )}
                     <View className="flex-row items-center">
                       <Ionicons name="phone-portrait-outline" size={16} color="white" />
-                      <Text className="text-white ml-2 text-sm font-lato-bold">{requirement.contact_number}</Text>
+                      <Text className="shrink text-white ml-2 text-sm font-lato-bold">{requirement.contact_number}</Text>
                     </View>
                   </View>
                   <Pressable
@@ -233,7 +233,7 @@ export default function CustomerDetails() {
                   {requirement.preferred_locations?.map((loc, index) => (
                     <View key={index} className="border border-[#4A43EC]/20 rounded-2xl px-4 py-2 flex-row items-center self-start max-w-full">
                       <Ionicons name="location" size={16} color="#4A43EC" />
-                      <Text className="text-[#4A43EC] text-[11px] font-lato-regular ml-2 flex-shrink">
+                      <Text className="text-[#4A43EC] text-fine font-lato-regular ml-2 flex-shrink">
                         {loc}
                       </Text>
                     </View>

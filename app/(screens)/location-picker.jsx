@@ -1,3 +1,4 @@
+import FormInput from "../../components/FormInput";
 import MapWithLayers from "../../components/MapWithLayers";
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import {
@@ -9,7 +10,6 @@ import {
     Pressable,
     StatusBar,
     Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from "react-native";
@@ -145,19 +145,19 @@ export default function LocationPicker() {
     const handleBack = useCallback(() => {
         router.back();
     }, []);
-    
+
     useEffect(() => {
         dispatch(clearLocationResults());
-        
+
         // Request location permission on mount to enable "showsUserLocation"
         (async () => {
             try {
-                console.log('📍 Requesting location permission...');
+
                 const { status } = await Location.requestForegroundPermissionsAsync();
                 if (status === 'granted') {
-                    console.log('✅ Location permission granted');
+
                 } else {
-                    console.log('❌ Location permission denied');
+
                 }
             } catch (permError) {
                 console.error('❌ Error requesting location permission:', permError);
@@ -195,14 +195,14 @@ export default function LocationPicker() {
     const handleLocateMe = useCallback(async () => {
         try {
             setLocating(true);
-            console.log('📍 Starting location fetch...');
-            
+
+
             const permission = await Location.requestForegroundPermissionsAsync();
-            console.log('📍 Permission status:', permission.status);
-            
+
+
             if (permission.status !== "granted") {
                 Alert.alert(
-                    "Location Permission Required", 
+                    "Location Permission Required",
                     "Please enable location permission in your device settings to use this feature.",
                     [
                         { text: "Cancel", style: "cancel" },
@@ -217,15 +217,15 @@ export default function LocationPicker() {
                 return;
             }
 
-            console.log('📍 Fetching current position...');
+
             const currentPosition = await Location.getCurrentPositionAsync({
                 accuracy: Location.Accuracy.Balanced,
                 timeInterval: 5000,
                 distanceInterval: 10,
             });
-            
-            console.log('✅ Current position:', currentPosition.coords);
-            
+
+
+
             const nextRegion = {
                 ...mapRegion,
                 latitude: currentPosition.coords.latitude,
@@ -240,7 +240,7 @@ export default function LocationPicker() {
         } catch (locateError) {
             console.error('❌ Location error:', locateError);
             Alert.alert(
-                "Location Error", 
+                "Location Error",
                 "Unable to fetch your current location. Please ensure:\n\n1. Location is enabled in device settings\n2. You have granted location permission\n3. You are not in airplane mode"
             );
         } finally {
@@ -394,7 +394,7 @@ export default function LocationPicker() {
                 <Pressable onPress={handleBack} className="p-1">
                     <Ionicons name="arrow-back" size={21} color="#111" />
                 </Pressable>
-                <Text className="text-base font-lato-bold text-black">{title}</Text>
+                <Text className="shrink text-base font-lato-bold text-black">{title}</Text>
                 <View style={{ width: 24 }} />
             </View>
 
@@ -418,7 +418,7 @@ export default function LocationPicker() {
                         onRegionChangeComplete={handleRegionChangeComplete}
                         onPanDrag={handlePanDrag}
                         onMapReady={() => {
-                            console.log('✅ Map is ready');
+
                         }}
                         onError={(mapErr) => {
                             console.error('❌ Map error:', mapErr);
@@ -444,7 +444,7 @@ export default function LocationPicker() {
 
                 <View className="flex-row bg-white border border-gray-200 rounded-xl px-4 py-2 items-center">
                     <Ionicons name="search" size={18} color="#4A43EC" />
-                    <TextInput
+                    <FormInput
                         className="flex-1 text-sm text-gray-800 font-lato-medium ml-2"
                         placeholder="Search address, landmark, city"
                         placeholderTextColor="#A0A0A0"
@@ -486,7 +486,7 @@ export default function LocationPicker() {
                             ? <ActivityIndicator size="small" color="white" />
                             : <Ionicons name="checkmark" size={17} color="white" />
                         }
-                        <Text className="text-xs font-lato-bold text-white ml-2">
+                        <Text className="shrink text-xs font-lato-bold text-white ml-2">
                             Use Map Center
                         </Text>
                     </TouchableOpacity>

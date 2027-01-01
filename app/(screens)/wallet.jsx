@@ -1,10 +1,12 @@
+import FormViewport from "../../components/FormViewport";
+import FormInput from "../../components/FormInput";
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { AppState, View, Text, Pressable, ScrollView, TextInput, Alert, RefreshControl, ActivityIndicator, Animated } from 'react-native';
+import { AppState, View, Text, Pressable, ScrollView, Alert, RefreshControl, ActivityIndicator, Animated } from 'react-native';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetScrollView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fetchWalletOverview, fetchBankAccounts, fetchTransactions, requestWithdrawalApi } from '../../store/slices/walletSlice';
 import * as Clipboard from 'expo-clipboard';
@@ -162,17 +164,17 @@ const WalletScreen = () => {
     }, [isWithdrawMode, router]);
 
     return (
-        <View className="flex-1 bg-white">
+        <FormViewport><View className="flex-1 bg-white">
             <SuccessNotice message={successMessage} onHide={() => setSuccessMessage('')} />
             <ExpoStatusBar style="light" />
 
             {/* Header Area */}
-            <View className={`bg-[#4A43EC] pt-[55px] ${isWithdrawMode ? 'pb-10' : 'pb-12'} px-6`}>
+            <View style={{ paddingTop: insets.top + 16 }} className={`bg-[#4A43EC] ${isWithdrawMode ? 'pb-10' : 'pb-12'} px-6`}>
                 <View className="flex-row items-center justify-between">
                     <Pressable onPress={handleBack} className="p-1">
                         <Ionicons name="arrow-back" size={24} color="white" />
                     </Pressable>
-                    <Text className="text-white text-[18px] font-lato-bold">
+                    <Text className="shrink text-white text-section font-lato-bold">
                         {isWithdrawMode ? 'Withdraw' : 'My Wallet'}
                     </Text>
                     <View style={{ width: 32 }} />
@@ -191,7 +193,7 @@ const WalletScreen = () => {
                         shadowRadius: 20,
                     }}
                 >
-                    <Text className="text-blue-100 text-center text-[11px] font-manrope-medium mb-0.5">Main balance</Text>
+                    <Text className="text-blue-100 text-center text-fine font-manrope-medium mb-0.5">Main balance</Text>
 
                     {/* Balance amount — skeleton while loading, real value once ready */}
                     {overviewLoading ? (
@@ -199,14 +201,14 @@ const WalletScreen = () => {
                             <SkeletonBox width={140} height={34} borderRadius={10} style={{ marginBottom: 0 }} />
                         </View>
                     ) : (
-                        <Text className="text-white text-center text-[26px] font-manrope-extrabold mb-5">
+                        <Text className="text-white text-center text-display font-manrope-extrabold mb-5">
                             ₹{balance?.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                         </Text>
                     )}
 
                     {!isWithdrawMode && (
                         <View className="flex-row justify-between items-center px-4">
-                            <Pressable 
+                            <Pressable
                                 onPress={() => {
                                     setIsWithdrawMode(true);
                                     setOverviewLoading(true);
@@ -252,9 +254,9 @@ const WalletScreen = () => {
             {!isWithdrawMode ? (
                 <View className="flex-1 px-6 pt-6">
                     <View className="flex-row items-center justify-between mb-3">
-                        <Text className="text-[14px] font-manrope-extrabold text-[#272727]">Latest Transactions</Text>
+                        <Text className="shrink text-body font-manrope-extrabold text-[#272727]">Latest Transactions</Text>
                         <Pressable onPress={() => router.push("/(screens)/transactions")}>
-                            <Text className="text-[10px] text-gray-400 font-manrope-medium">View all</Text>
+                            <Text className="text-micro text-gray-400 font-manrope-medium">View all</Text>
                         </Pressable>
                     </View>
 
@@ -275,12 +277,12 @@ const WalletScreen = () => {
                         {txLoading ? (
                             <View className="items-center justify-center py-10">
                                 <ActivityIndicator size="small" color="#4A43EC" />
-                                <Text className="text-gray-400 text-[11px] font-manrope-medium mt-2">Loading transactions…</Text>
+                                <Text className="text-gray-400 text-fine font-manrope-medium mt-2">Loading transactions…</Text>
                             </View>
                         ) : transactions.length === 0 ? (
                             <View className="items-center justify-center py-10">
                                 <MaterialCommunityIcons name="receipt" size={32} color="#D1D5DB" />
-                                <Text className="text-gray-400 text-[12px] font-manrope-medium mt-2">No transactions yet</Text>
+                                <Text className="text-gray-400 text-caption font-manrope-medium mt-2">No transactions yet</Text>
                             </View>
                         ) : (
                             transactions.map((item) => (
@@ -290,13 +292,13 @@ const WalletScreen = () => {
                                     className="flex-row items-center justify-between py-3 border-b border-gray-100"
                                 >
                                     <View>
-                                        <Text className="text-[13px] font-manrope-bold text-[#272727]">
+                                        <Text className="text-secondary font-manrope-bold text-[#272727]">
                                             {item.property_name || (item.type === 'debit' ? 'Bank Withdrawal' : 'Commission Earned')}
                                         </Text>
                                         <Text className="text-[9px] text-gray-400 font-manrope-medium mt-1">{formatDate(item.created_at)}</Text>
                                     </View>
                                     <View className="flex-row items-center">
-                                        <Text className={`${item.type === 'credit' ? 'text-[#22C55E]' : 'text-[#EF4444]'} text-[13px] font-manrope-bold mr-2`}>
+                                        <Text className={`${item.type === 'credit' ? 'text-[#22C55E]' : 'text-[#EF4444]'} text-secondary font-manrope-bold mr-2`}>
                                             {item.type === 'credit' ? '+' : '-'}₹{Number(item.amount).toLocaleString('en-IN')}
                                         </Text>
                                         <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
@@ -307,7 +309,7 @@ const WalletScreen = () => {
                     </ScrollView>
                 </View>
             ) : (
-                <ScrollView
+                <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
                     className="flex-1 px-6 pt-8"
                     showsVerticalScrollIndicator={false}
                     alwaysBounceVertical={true}
@@ -321,27 +323,27 @@ const WalletScreen = () => {
                     }
                 >
                     <View className="mb-4 rounded-xl bg-indigo-50 p-4">
-                        <Text className="text-[13px] font-manrope-bold text-indigo-900">
+                        <Text className="text-secondary font-manrope-bold text-indigo-900">
                             One withdrawal request every 24 hours
                         </Text>
                         {limit?.nextAt && (
-                            <Text className="mt-1 text-[13px] font-manrope-medium text-indigo-900">
+                            <Text className="mt-1 text-secondary font-manrope-medium text-indigo-900">
                                 24-hour limit ends {new Date(limit.nextAt).toLocaleString('en-IN', {
                                     day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', second: '2-digit',
                                 })}.
                             </Text>
                         )}
                         {limit?.pending && (
-                            <Text className="mt-1 text-[13px] font-manrope-medium text-indigo-900">
+                            <Text className="mt-1 text-secondary font-manrope-medium text-indigo-900">
                                 Your previous request is pending. It must be resolved before you can withdraw again. Pull down to refresh.
                             </Text>
                         )}
                     </View>
-                    <Text className="text-[14px] font-manrope-bold text-[#272727] mb-3">Enter amount</Text>
+                    <Text className="text-body font-manrope-bold text-[#272727] mb-3">Enter amount</Text>
                     <View className="flex-row items-center border border-gray-100 rounded-xl px-4 py-3.5 mb-8">
-                        <Text className="text-gray-400 text-[15px] font-manrope-medium mr-2">₹</Text>
-                        <TextInput
-                            className="flex-1 text-[15px] font-manrope-bold text-[#272727]"
+                        <Text className="shrink text-gray-400 text-body-md font-manrope-medium mr-2">₹</Text>
+                        <FormInput
+                            className="flex-1 text-input font-manrope-bold text-[#272727]"
                             placeholder="00.00"
                             placeholderTextColor="#9CA3AF"
                             keyboardType="numeric"
@@ -350,8 +352,8 @@ const WalletScreen = () => {
                         />
                     </View>
 
-                    <Text className="text-[14px] font-manrope-bold text-[#272727] mb-3">Send wallet amount to</Text>
-                    
+                    <Text className="text-body font-manrope-bold text-[#272727] mb-3">Send wallet amount to</Text>
+
                     {bankAccounts.length > 0 ? (
                         bankAccounts.map((bank) => (
                             <Pressable
@@ -363,8 +365,8 @@ const WalletScreen = () => {
                                     <MaterialCommunityIcons name="bank" size={20} color="#4A43EC" />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="text-[13px] font-manrope-bold text-[#272727]">{bank.bankName}</Text>
-                                    <Text className="text-[10px] text-gray-400 font-manrope-medium mt-0.5">{bank.accountNumberMasked}</Text>
+                                    <Text className="text-secondary font-manrope-bold text-[#272727]">{bank.bankName}</Text>
+                                    <Text className="text-micro text-gray-400 font-manrope-medium mt-0.5">{bank.accountNumberMasked}</Text>
                                 </View>
                                 <View className={`w-5 h-5 rounded-full border items-center justify-center ${selectedBankId === bank.id ? 'border-[#4A43EC]' : 'border-gray-300'}`}>
                                     {selectedBankId === bank.id && <View className="w-2.5 h-2.5 rounded-full bg-[#4A43EC]" />}
@@ -373,7 +375,7 @@ const WalletScreen = () => {
                         ))
                     ) : (
                         <View className="bg-gray-50 rounded-xl p-8 items-center justify-center mb-6 border border-dashed border-gray-200">
-                            <Text className="text-gray-400 text-[12px] font-manrope-medium">No bank account added yet</Text>
+                            <Text className="text-gray-400 text-caption font-manrope-medium">No bank account added yet</Text>
                         </View>
                     )}
 
@@ -382,10 +384,10 @@ const WalletScreen = () => {
                             onPress={() => router.push("/(screens)/add-bank")}
                             className="bg-[#EBF1FF] py-4 rounded-xl items-center justify-center"
                         >
-                            <Text className="text-[#4A43EC] text-[14px] font-manrope-bold">+ Add Bank Account</Text>
+                            <Text className="text-[#4A43EC] text-body font-manrope-bold">+ Add Bank Account</Text>
                         </Pressable>
                     )}
-                    
+
                     {amount !== '' && (
                         <Pressable
                             onPress={handleWithdraw}
@@ -395,7 +397,7 @@ const WalletScreen = () => {
                             {isWithdrawing ? (
                                 <ActivityIndicator size="small" color="#FFFFFF" />
                             ) : (
-                                <Text className="text-white text-[16px] font-manrope-bold">Withdraw Now</Text>
+                                <Text className="shrink text-white text-body-lg font-manrope-bold">Withdraw Now</Text>
                             )}
                         </Pressable>
                     )}
@@ -418,13 +420,13 @@ const WalletScreen = () => {
                     elevation: 20,
                 }}
             >
-                <BottomSheetView className="flex-1 px-6 pt-5">
+                <BottomSheetScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 20 }}>
                     <View className="flex-row items-center justify-between mb-1">
-                        <Text className="text-[15px] font-manrope-extrabold text-[#272727]">
+                        <Text className="shrink text-body-md font-manrope-extrabold text-[#272727]">
                             {selectedTransaction?.property_name || (selectedTransaction?.type === 'debit' ? 'Bank Withdrawal' : 'Commission Earned')}
                         </Text>
                     </View>
-                    <Text className="text-gray-400 font-manrope-medium mb-5 text-[11px]">
+                    <Text className="text-gray-400 font-manrope-medium mb-5 text-fine">
                         {selectedTransaction?.location || (selectedTransaction?.type === 'credit' ? 'Earned from property deal' : 'Withdrawal to bank')}
                     </Text>
 
@@ -438,7 +440,7 @@ const WalletScreen = () => {
                         <Text className="text-gray-400 text-[9px] font-manrope-medium mb-1 uppercase tracking-wider">
                             {selectedTransaction?.type === 'debit' ? 'Transferred to' : 'Details'}
                         </Text>
-                        <Text className="text-[#272727] text-[13px] font-manrope-bold">
+                        <Text className="text-[#272727] text-secondary font-manrope-bold">
                             {selectedTransaction?.bank_name || selectedTransaction?.transfer_to_details || selectedTransaction?.property_address || (selectedTransaction?.type === 'debit' ? 'Bank Account' : 'Wallet Main Balance')}
                         </Text>
                     </View>
@@ -448,7 +450,7 @@ const WalletScreen = () => {
                             <Text className="text-gray-400 text-[9px] font-manrope-medium mb-1 uppercase tracking-wider">
                                 {selectedTransaction?.utr ? 'UTR / Ref No.' : 'Transaction no.'}
                             </Text>
-                            <Text className="text-[#272727] text-[13px] font-manrope-bold">
+                            <Text className="text-[#272727] text-secondary font-manrope-bold">
                                 {selectedTransaction?.utr || selectedTransaction?.transactionNo || (selectedTransaction?.id ? selectedTransaction.id.toString().slice(0, 8) + '...' : 'N/A')}
                             </Text>
                         </View>
@@ -461,9 +463,9 @@ const WalletScreen = () => {
                             <Ionicons name="copy-outline" size={20} color="#4D45ED" />
                         </Pressable>
                     </View>
-                </BottomSheetView>
+                </BottomSheetScrollView>
             </BottomSheetModal>
-        </View>
+        </View></FormViewport>
     );
 };
 

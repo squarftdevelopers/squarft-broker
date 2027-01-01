@@ -1,4 +1,5 @@
-import { View, Text, Pressable, StatusBar, Platform, ScrollView, Image, ActivityIndicator, RefreshControl } from "react-native";
+import { useLayout } from "../../utils/useLayout";
+import { View, Text, Pressable, StatusBar, ScrollView, Image, ActivityIndicator, RefreshControl } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter, Stack } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
@@ -44,6 +45,7 @@ const renderNotificationIcon = (type) => {
 };
 
 export default function Notifications() {
+    const { insets } = useLayout();
   const router = useRouter();
   const dispatch = useDispatch();
   const notifications = useSelector((state) => state.notifications?.list) ?? EMPTY_NOTIFICATIONS;
@@ -92,7 +94,7 @@ export default function Notifications() {
 
       <View
         className="flex-row items-center justify-between px-5 pb-3 mt-2"
-        style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 8 : 45 }}
+        style={{ paddingTop: insets.top + 8 }}
       >
         <Pressable onPress={() => {
           if (router.canGoBack()) router.back();
@@ -100,12 +102,12 @@ export default function Notifications() {
         }} className="p-1">
           <Ionicons name="arrow-back" size={22} color="black" />
         </Pressable>
-        <Text className="text-[17px] text-[#1F2937] font-lato-bold">Notifications</Text>
-        <Pressable 
+        <Text className="shrink text-[17px] text-[#1F2937] font-lato-bold">Notifications</Text>
+        <Pressable
           onPress={handleMarkAllRead}
           className="bg-[#4A43EC]/10 px-3 py-1.5 rounded-lg"
         >
-          <Text className="text-[#4A43EC] text-[11px] font-manrope-bold">Mark all read</Text>
+          <Text className="text-[#4A43EC] text-fine font-manrope-bold">Mark all read</Text>
         </Pressable>
       </View>
 
@@ -119,7 +121,7 @@ export default function Notifications() {
             source={require("../../assets/images/Ilustration mailbox.png")}
             style={{ width: 180, height: 180, resizeMode: 'contain' }}
           />
-          <Text className="text-[16px] font-manrope-bold text-[#1F2937] mt-5 text-center">
+          <Text className="text-body-lg font-manrope-bold text-[#1F2937] mt-5 text-center">
             No notification yet
           </Text>
           <Text className="text-[12px] font-manrope-medium text-[#9CA3AF] mt-2.5 text-center leading-5">
@@ -148,14 +150,14 @@ export default function Notifications() {
             >
               {renderNotificationIcon(item.type)}
               <View className="ml-4 flex-1">
-                <Text className={`text-[15px] ${item.watched ? 'text-[#6B7280]' : 'text-[#1F2937]'} font-manrope-bold mb-0.5`}>
+                <Text className={`text-body-md ${item.watched ? 'text-[#6B7280]' : 'text-[#1F2937]'} font-manrope-bold mb-0.5`}>
                   {item.title}
                 </Text>
                 <Text className="text-[13px] text-[#9CA3AF] font-manrope-medium leading-5">
                   {item.description}
                 </Text>
                 {item.time ? (
-                  <Text className="text-[10px] text-[#9CA3AF] font-manrope-medium italic self-end mt-1">
+                  <Text className="text-micro text-[#9CA3AF] font-manrope-medium italic self-end mt-1">
                     {item.time}
                   </Text>
                 ) : null}

@@ -1,5 +1,6 @@
+import { useLayout } from "../../utils/useLayout";
 import React from "react";
-import { Modal, View, TouchableOpacity, Dimensions, StatusBar, StyleSheet } from "react-native";
+import { Modal, View, TouchableOpacity, StatusBar, StyleSheet } from "react-native";
 import { GestureHandlerRootView, GestureDetector, Gesture } from "react-native-gesture-handler";
 import Animated, {
     useSharedValue,
@@ -8,9 +9,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-const { width, height } = Dimensions.get("window");
 
 export default function ZoomableImage({ visible, onClose, source }) {
+    const { insets } = useLayout();
     const scale = useSharedValue(1);
     const savedScale = useSharedValue(1);
     const translateX = useSharedValue(0);
@@ -44,7 +45,7 @@ export default function ZoomableImage({ visible, onClose, source }) {
 
     // PAN GESTURE
     const panGesture = Gesture.Pan()
-        .minPointers(1) 
+        .minPointers(1)
         .onUpdate((e) => {
             if (scale.value > 1) {
                 translateX.value = savedTranslateX.value + e.translationX;
@@ -73,16 +74,16 @@ export default function ZoomableImage({ visible, onClose, source }) {
     };
 
     return (
-        <Modal 
-            visible={visible} 
-            transparent={true} 
-            animationType="fade" 
+        <Modal
+            visible={visible}
+            transparent={true}
+            animationType="fade"
             onRequestClose={handleClose}
         >
             <StatusBar hidden />
             <GestureHandlerRootView style={{ flex: 1, backgroundColor: 'black' }}>
                 <View style={styles.container}>
-                    
+
                     <GestureDetector gesture={composed}>
                         <Animated.View style={styles.imageWrapper}>
                             <Animated.Image
@@ -93,7 +94,7 @@ export default function ZoomableImage({ visible, onClose, source }) {
                         </Animated.View>
                     </GestureDetector>
 
-                    <TouchableOpacity onPress={handleClose} style={styles.closeBtn}>
+                    <TouchableOpacity onPress={handleClose} accessibilityLabel="Close image" style={[styles.closeBtn, { top: insets.top + 8 }]}>
                         <MaterialCommunityIcons name="close" size={28} color="white" />
                     </TouchableOpacity>
 
@@ -110,18 +111,18 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     imageWrapper: {
-        width: width,
-        height: height,
+        width: "100%",
+        height: "100%",
         justifyContent: 'center',
         alignItems: 'center',
     },
     image: {
-        width: width,
-        height: height * 0.8,
+        width: "100%",
+        height: "80%",
     },
     closeBtn: {
         position: 'absolute',
-        top: 40,
+
         right: 20,
         padding: 10,
         backgroundColor: 'rgba(0,0,0,0.5)',

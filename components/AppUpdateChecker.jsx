@@ -1,6 +1,8 @@
+import { useLayout } from "../utils/useLayout";
 import Constants from "expo-constants";
 import { useEffect, useState } from "react";
 import {
+    ScrollView,
     ActivityIndicator,
     Alert,
     Linking,
@@ -16,6 +18,7 @@ import { checkAppVersion } from "../services/appVersionApi";
 const ANDROID_MARKET_URL = "market://details?id=com.squarft.broker";
 
 export default function AppUpdateChecker({ enabled }) {
+    const { dialogHeight } = useLayout();
     const [update, setUpdate] = useState(null);
     const [visible, setVisible] = useState(false);
     const [openingStore, setOpeningStore] = useState(false);
@@ -81,25 +84,27 @@ export default function AppUpdateChecker({ enabled }) {
             onRequestClose={() => {}}
         >
             <View style={styles.overlay}>
-                <View style={styles.card}>
-                    <Text style={styles.title}>Update available</Text>
-                    <Text style={styles.description}>
-                        A newer version of SquarFT is ready. Update now for the latest improvements.
-                    </Text>
-                    {!!update?.latestVersion && (
-                        <Text style={styles.version}>Version {update.latestVersion}</Text>
-                    )}
-                    <Pressable
-                        accessibilityRole="button"
-                        onPress={openStore}
-                        disabled={openingStore}
-                        style={styles.updateButton}
-                    >
-                        {openingStore
-                            ? <ActivityIndicator size="small" color="#FFFFFF" />
-                            : <Text style={styles.updateButtonText}>Update Now</Text>}
-                    </Pressable>
-                </View>
+                <View style={[styles.card, { maxHeight: dialogHeight }]}>
+                    <ScrollView style={{ flexGrow: 0 }}>
+                        <Text style={styles.title}>Update available</Text>
+                        <Text style={styles.description}>
+                            A newer version of SquarFT is ready. Update now for the latest improvements.
+                        </Text>
+                        {!!update?.latestVersion && (
+                            <Text style={styles.version}>Version {update.latestVersion}</Text>
+                        )}
+                        <Pressable
+                            accessibilityRole="button"
+                            onPress={openStore}
+                            disabled={openingStore}
+                            style={styles.updateButton}
+                        >
+                            {openingStore
+                                ? <ActivityIndicator size="small" color="#FFFFFF" />
+                                : <Text style={styles.updateButtonText}>Update Now</Text>}
+                        </Pressable>
+                    </ScrollView>
+                    </View>
             </View>
         </Modal>
     );

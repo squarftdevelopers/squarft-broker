@@ -10,7 +10,7 @@ export const createBasicDetails = createAsyncThunk(
     async ({ category, property_type, kind_of_property, description, listing_type }, { getState, rejectWithValue }) => {
         try {
             const token = getState().auth.token;
-            
+
             const payload = {
                 property_type: category,                           // residential/commercial
                 property_subtype: property_type,                   // shop/showroom/office/plot/villa/apartment/rowhouse
@@ -18,7 +18,7 @@ export const createBasicDetails = createAsyncThunk(
                 kind_of_property: kind_of_property,
                 description: description || null
             };
-            
+
             // Add bedrooms for residential properties
             const res = await fetch(`${API_BASE_URL}/api/v1/broker/properties/basic-details`, {
                 method: 'POST',
@@ -26,9 +26,9 @@ export const createBasicDetails = createAsyncThunk(
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
-            
+
             if (!res.ok) return rejectWithValue(data.message);
-            return { 
+            return {
                 id: data.data.id,
                 // Store these for later use in Step 2/3
                 property_type,
@@ -47,7 +47,7 @@ export const updateOwnerDetails = createAsyncThunk(
         try {
             const token = getState().auth.token;
             const listingTitle = (title || owner_name || '').trim();
-            
+
             // BACKEND NOW ACCEPTS: { title, description, contact_no, contact_email }
             const payload = {
                 title: listingTitle || 'Property Listing',
@@ -55,22 +55,22 @@ export const updateOwnerDetails = createAsyncThunk(
                 contact_no: owner_contact || null,
                 contact_email: owner_email || null
             };
-            
-            console.log('=== updateOwnerDetails DEBUG ===');
-            console.log('Input:', { projectId, owner_name, owner_contact, owner_email, owner_address });
-            console.log('Mapped payload:', JSON.stringify(payload));
-            console.log('API: PUT /api/v1/broker/properties/:propertyId/owner-details');
-            console.log('================================');
-            
+
+
+
+
+
+
+
             const res = await fetch(`${API_BASE_URL}/api/v1/broker/properties/${projectId}/owner-details`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', ...authHeader(token) },
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
-            
-            console.log('Response:', res.status, JSON.stringify(data));
-            
+
+
+
             if (!res.ok) return rejectWithValue(data.message);
             return data;
         } catch (err) {
@@ -88,7 +88,7 @@ export const updatePropertyDetails = createAsyncThunk(
             const token = getState().auth.token;
             const resolvedContactNo = owner_contact || contact_no || null;
             const resolvedContactEmail = owner_email || contact_email || null;
-            
+
             // BACKEND NOW ACCEPTS: {
             //   bedrooms, bathrooms, floors, latitude, longitude, rera_id,
             //   city, total_area, pincode, contact_no, contact_email,
@@ -111,22 +111,22 @@ export const updatePropertyDetails = createAsyncThunk(
                 khasra_no: khasra_number || null,                  // ✅ NOW SUPPORTED
                 property_age: property_age ? Number(property_age) : null  // ✅ NOW SUPPORTED
             };
-            
-            console.log('=== updatePropertyDetails DEBUG ===');
-            console.log('Input:', { projectId, name, tower_number, flat_number, location, city, area, state, pincode, khasra_number, property_age, latitude, longitude });
-            console.log('Mapped payload:', JSON.stringify(payload));
-            console.log('API: PUT /api/v1/broker/properties/:propertyId/property-details');
-            console.log('===================================');
-            
+
+
+
+
+
+
+
             const res = await fetch(`${API_BASE_URL}/api/v1/broker/properties/${projectId}/property-details`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', ...authHeader(token) },
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
-            
-            console.log('Response:', res.status, JSON.stringify(data));
-            
+
+
+
             if (!res.ok) return rejectWithValue(data.message);
             return data;
         } catch (err) {
@@ -142,27 +142,27 @@ export const updateAreaDetails = createAsyncThunk(
     async ({ projectId, total_area, carpet_area, area_unit }, { getState, rejectWithValue }) => {
         try {
             const token = getState().auth.token;
-            
+
             // NEW API EXPECTS: { total_area_sqft }
             const payload = {
                 total_area_sqft: total_area ? Number(total_area) : null
             };
-            
-            console.log('=== updateAreaDetails DEBUG ===');
-            console.log('Input:', { projectId, total_area, carpet_area, area_unit });
-            console.log('Mapped payload:', JSON.stringify(payload));
-            console.log('API: PUT /api/v1/broker/properties/:propertyId/area-details');
-            console.log('===============================');
-            
+
+
+
+
+
+
+
             const res = await fetch(`${API_BASE_URL}/api/v1/broker/properties/${projectId}/area-details`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', ...authHeader(token) },
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
-            
-            console.log('Response:', res.status, JSON.stringify(data));
-            
+
+
+
             if (!res.ok) return rejectWithValue(data.message);
             return data;
         } catch (err) {
@@ -178,24 +178,24 @@ export const updatePricingDetails = createAsyncThunk(
     async ({ projectId, selling_price, is_negotiable, tax_included, payment_mode }, { getState, rejectWithValue }) => {
         try {
             const token = getState().auth.token;
-            
+
             const payload = { selling_price, is_negotiable, tax_included, payment_mode };
-            
-            console.log('=== updatePricingDetails DEBUG ===');
-            console.log('Property ID:', projectId);
-            console.log('Payload:', JSON.stringify(payload));
-            console.log('API: PUT /api/v1/broker/properties/:propertyId/pricing-details');
-            console.log('==================================');
-            
+
+
+
+
+
+
+
             const res = await fetch(`${API_BASE_URL}/api/v1/broker/properties/${projectId}/pricing-details`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', ...authHeader(token) },
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
-            
-            console.log('Response:', res.status, JSON.stringify(data));
-            
+
+
+
             if (!res.ok) return rejectWithValue(data.message);
             return data;
         } catch (err) {
@@ -217,29 +217,29 @@ export const uploadProjectMedia = createAsyncThunk(
                 name: asset.fileName || `${name}.jpg`,
                 type: asset.mimeType || 'image/jpeg',
             });
-            
-            console.log('=== uploadProjectMedia DEBUG ===');
-            console.log('Property ID:', projectId);
-            console.log('Images count:', images.length);
-            console.log('Documents count:', documents.length);
-            
+
+
+
+
+
+
             images.forEach((img, i) => formData.append('images', toFile(img, `image_${i}`)));
             documents.forEach((doc, i) => formData.append('documents', toFile(doc, `doc_${i}`)));
-            
+
             // ✅ FIXED: Changed from /api/v1/project/:projectId/add-images to new endpoint
             const endpoint = `${API_BASE_URL}/api/v1/broker/properties/${projectId}/add-media`;
-            console.log('API Endpoint:', endpoint);
-            console.log('================================');
-            
+
+
+
             const res = await fetch(endpoint, {
                 method: 'POST',
                 headers: { Authorization: `Bearer ${token}` },
                 body: formData,
             });
             const data = await res.json();
-            
-            console.log('Response:', res.status, JSON.stringify(data));
-            
+
+
+
             if (!res.ok) return rejectWithValue(data.message);
             return data;
         } catch (err) {

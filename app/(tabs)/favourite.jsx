@@ -1,4 +1,5 @@
-import { View, Text, FlatList, TextInput, TouchableOpacity, Modal, StatusBar, ActivityIndicator, Alert } from "react-native";
+import FormInput from "../../components/FormInput";
+import { View, Text, FlatList, TouchableOpacity, Modal, StatusBar, ActivityIndicator, Alert } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -93,18 +94,18 @@ const getStatusBadge = (status) => {
 
 const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPress, onPress }) {
     const [menuOpen, setMenuOpen] = useState(false);
-    
+
     // Status badge configuration
     const statusBadge = getStatusBadge(item.status || item.approval_status);
 
     // Get cover image from media array
-    const coverImage = item.media?.find(m => m.is_cover && m.media_type === 'image')?.url || 
+    const coverImage = item.media?.find(m => m.is_cover && m.media_type === 'image')?.url ||
                        item.media?.find(m => m.media_type === 'image')?.url ||
                        item.cover_image_url;
-    
+
     // Format location - show city only (area field contains "TBD" or locality name)
     const location = item.city || 'Location not set';
-    
+
     // Format price - show exact value without conversion or units
     const rawPrice = item.selling_price ?? item.price ?? item.base_price ?? item.price_from ?? item.min_price;
     const priceFrom = item.price_from || item.min_price;
@@ -126,32 +127,32 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
 
     // Property name - backend normalizes projects to have 'title' field, properties have 'title' natively
     const propertyName = item.name || item.title || 'Untitled Property';
-    
+
     // Category - backend returns 'type' field for properties, projects have 'category'
     const category = item.type || item.category || 'Property';
-    
+
     // Total area - use total_area_sqft field, not 'area' (which is locality name)
     const totalArea = item.total_area_sqft || item.total_area;
 
     const handleEdit = useCallback(() => {
-        console.log('[PropertyCard] Edit button pressed for item:', item.id);
+
         setMenuOpen(false);
         onEditPress?.(item);
     }, [item, onEditPress]);
 
     const handleDelete = useCallback(() => {
-        console.log('[PropertyCard] Delete button pressed for item:', item.id);
+
         setMenuOpen(false);
         onDeletePress?.(item.id);
     }, [item.id, onDeletePress]);
 
     const toggleMenu = useCallback(() => {
-        console.log('≡ƒöÿ [PropertyCard] Toggling menu, current:', menuOpen);
+
         setMenuOpen(prev => !prev);
     }, [menuOpen]);
 
     return (
-        <TouchableOpacity 
+        <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => !menuOpen && onPress?.(item)}
             className="flex-row bg-white border border-[#E5E7EB] rounded-[20px] mb-4 p-3 items-start"
@@ -161,51 +162,51 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
                 <View className="flex-row items-center justify-between mb-1 pr-1">
                     <View className="flex-row items-center flex-1 mr-1">
                         <View className="w-[6px] h-[6px] rounded-full bg-[#4A43EC] mr-1" />
-                        <Text className="text-[10px] text-[#4A43EC] italic capitalize" numberOfLines={1}>{category}</Text>
+                        <Text className="shrink text-micro text-[#4A43EC] italic capitalize" numberOfLines={1}>{category}</Text>
                     </View>
-                    <View 
+                    <View
                         style={{ backgroundColor: statusBadge.bg, borderColor: statusBadge.border, borderWidth: 1 }}
                         className="flex-row items-center px-2 py-0.5 rounded-full"
                     >
                         <View style={{ backgroundColor: statusBadge.dot }} className="w-[5px] h-[5px] rounded-full mr-1" />
-                        <Text style={{ color: statusBadge.text }} className="text-[9px] font-roboto-medium">{statusBadge.label}</Text>
+                        <Text style={{ color: statusBadge.text }} className="shrink text-[9px] font-roboto-medium">{statusBadge.label}</Text>
                     </View>
                 </View>
-                <Text className="text-[14px] font-roboto-medium text-[#1a1a1a] mb-0.5" numberOfLines={1}>
+                <Text className="text-body font-roboto-medium text-[#1a1a1a] mb-0.5" numberOfLines={1}>
                     {propertyName}
                 </Text>
                 {String(item.status || '').toLowerCase() === 'rejected' && Boolean(item.rejection_reason) && (
-                    <Text className="text-[10px] text-[#DC2626] italic mb-0.5" numberOfLines={1}>
+                    <Text className="text-micro text-[#DC2626] italic mb-0.5" numberOfLines={1}>
                         Reason: {item.rejection_reason}
                     </Text>
                 )}
                 <View className="flex-row items-center mb-0.5">
                     <Ionicons name="location" size={13} color="#FE8A71" />
-                    <Text className="text-[10px] tracking-wide font-roboto text-gray-500 ml-1" numberOfLines={1}>{location}</Text>
+                    <Text className="shrink text-micro tracking-wide font-roboto text-gray-500 ml-1" numberOfLines={1}>{location}</Text>
                 </View>
                 <View className="flex-row gap-2.5 mb-1">
                     {totalArea && (
                         <View className="flex-row items-center gap-1.5">
                             <MaterialCommunityIcons name="floor-plan" size={13} color="#FE8A71" />
-                            <Text className="text-[10px] italic text-gray-500">{totalArea} {item.area_unit || 'sqft'}</Text>
+                            <Text className="shrink text-micro italic text-gray-500">{totalArea} {item.area_unit || 'sqft'}</Text>
                         </View>
                     )}
                     {(item.sub_type || item.property_subtype) && (
                         <View className="flex-row items-center gap-1.5">
                             <MaterialCommunityIcons name="bed" size={13} color="#FE8A71" />
-                            <Text className="text-[10px] italic text-gray-500">{item.sub_type || item.property_subtype}</Text>
+                            <Text className="shrink text-micro italic text-gray-500">{item.sub_type || item.property_subtype}</Text>
                         </View>
                     )}
                 </View>
-                <Text className="text-[16px] font-bold text-[#4F46E5]">
+                <Text className="text-body-lg font-bold text-[#4F46E5]">
                     {priceDisplay}
                 </Text>
             </View>
 
             {/* 3-dot menu */}
             <View className="items-end">
-                <TouchableOpacity 
-                    className="p-2.5" 
+                <TouchableOpacity
+                    className="p-2.5"
                     onPress={toggleMenu}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     activeOpacity={0.6}
@@ -213,10 +214,10 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
                     <Feather name="more-vertical" size={18} color="#333" />
                 </TouchableOpacity>
                 {menuOpen && (
-                    <View 
-                        className="absolute top-10 right-0 bg-[#4F46E5] rounded-xl overflow-hidden shadow-2xl" 
-                        style={{ 
-                            elevation: 30, 
+                    <View
+                        className="absolute top-10 right-0 bg-[#4F46E5] rounded-xl overflow-hidden shadow-2xl"
+                        style={{
+                            elevation: 30,
                             minWidth: 130,
                             shadowColor: '#000',
                             shadowOffset: { width: 0, height: 10 },
@@ -231,7 +232,7 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
                             style={{ backgroundColor: '#4F46E5' }}
                         >
                             <Feather name="edit-2" size={16} color="#fff" />
-                            <Text className="text-white text-[14px] font-roboto-medium">Edit</Text>
+                            <Text className="shrink text-white text-body font-roboto-medium">Edit</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             className="flex-row items-center gap-2.5 px-4 py-3.5"
@@ -240,7 +241,7 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
                             style={{ backgroundColor: '#4F46E5' }}
                         >
                             <Feather name="trash-2" size={16} color="#fff" />
-                            <Text className="text-white text-[14px] font-roboto-medium">Delete</Text>
+                            <Text className="shrink text-white text-body font-roboto-medium">Delete</Text>
                         </TouchableOpacity>
                     </View>
                 )}
@@ -271,7 +272,7 @@ export default function Favourite() {
     // AND reset filters to show all properties
     useFocusEffect(
         useCallback(() => {
-            console.log('≡ƒöä [favourite.jsx] Tab focused - refreshing current filters');
+
             dispatch(fetchMyAddedProperties(buildMyAddedFilters({ search, filters: activeFilters })));
         }, [dispatch, search, activeFilters])
     );
@@ -286,21 +287,21 @@ export default function Favourite() {
     }, [search, dispatch, activeFilters]);
 
     const handleApplyFilters = useCallback((filters) => {
-        console.log('≡ƒöì [favourite.jsx] Filters received from modal:', filters);
+
         const nextActiveFilters = hasSelectedFilters(filters) ? filters : null;
         const backendFilters = buildMyAddedFilters({ search, filters: nextActiveFilters });
-        
+
         setActiveFilters(nextActiveFilters);
-        console.log('≡ƒöì [favourite.jsx] Backend filters being sent:', backendFilters);
+
         dispatch(fetchMyAddedProperties(backendFilters));
     }, [search, dispatch]);
 
     const handleConfirmDelete = useCallback(async () => {
-        console.log('[favourite.jsx] handleConfirmDelete called with deleteId:', deleteId);
+
         setDeleting(true);
         try {
             await dispatch(deleteProperty(deleteId)).unwrap();
-            console.log('[favourite.jsx] Delete successful');
+
             setDeleteId(null);
         } catch (error) {
             console.error('[favourite.jsx] Delete failed:', error);
@@ -311,11 +312,11 @@ export default function Favourite() {
     }, [deleteId, dispatch]);
 
     const handleEditPress = useCallback((item) => {
-        console.log('[favourite.jsx] handleEditPress called with item:', item);
+
         dispatch(fetchPropertyDetails(item.id))
             .unwrap()
             .then(() => {
-                console.log('[favourite.jsx] Details fetched, navigating to edit form');
+
                 router.push({
                     pathname: '/(tabs)/addProperty',
                     params: { itemId: item.id, mode: 'edit' }
@@ -339,8 +340,8 @@ export default function Favourite() {
 
     const renderItem = useCallback(
         ({ item }) => (
-            <PropertyCard 
-                item={item} 
+            <PropertyCard
+                item={item}
                 onDeletePress={setDeleteId}
                 onEditPress={handleEditPress}
                 onPress={handlePropertyPress}
@@ -364,7 +365,7 @@ export default function Favourite() {
             {/* Header */}
             <View className="flex-row items-center justify-between px-5 pb-3" style={{ paddingTop: insets.top + 8 }}>
                 <View />
-                <Text className="text-[16px] text-black font-lato-bold ml-8">My Added</Text>
+                <Text className="shrink text-body-lg text-black font-lato-bold ml-8">My Added</Text>
                 <TouchableOpacity
                     className="p-1 relative"
                     onPress={() => router.push("/(screens)/notifications")}
@@ -380,17 +381,17 @@ export default function Favourite() {
 
             {/* Search */}
             <View className="flex-row px-5 mt-3 gap-2.5 mb-5">
-                <View className="flex-1 flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 h-[44px]">
+                <View className="flex-1 flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 min-h-[44px]">
                     <Ionicons name="search" size={18} color="#9CA3AF" />
-                    <TextInput
-                        className="flex-1 text-[13px] text-black ml-2 font-lato-regular"
+                    <FormInput
+                        className="flex-1 text-secondary text-black ml-2 font-lato-regular"
                         placeholder="Search"
                         placeholderTextColor="#9CA3AF"
                         value={search}
                         onChangeText={setSearch}
                     />
                 </View>
-                <TouchableOpacity 
+                <TouchableOpacity
                     className="w-[44px] h-[44px] bg-[#EBF1FF] rounded-xl items-center justify-center relative"
                     onPress={() => setFilterModalVisible(true)}
                 >
@@ -429,7 +430,7 @@ export default function Favourite() {
             <Modal visible={deleteId !== null} transparent animationType="fade">
                 <View className="flex-1 justify-center items-center" style={{ backgroundColor: "rgba(0,0,0,0.4)" }}>
                     <View className="bg-white rounded-3xl mx-6 px-6 py-8 w-[85%]" style={{ elevation: 10 }}>
-                        <Text className="text-[18px] font-roboto-bold text-[#1a1a1a] text-center mb-8">
+                        <Text className="text-section font-roboto-bold text-[#1a1a1a] text-center mb-8">
                             Are you sure you want to{"\n"}delete this property?
                         </Text>
                         <View className="flex-row gap-4">
@@ -438,7 +439,7 @@ export default function Favourite() {
                                 onPress={() => setDeleteId(null)}
                                 disabled={deleting}
                             >
-                                <Text className="text-[#4F46E5] text-[15px] font-roboto-bold">Cancel</Text>
+                                <Text className="text-[#4F46E5] text-button font-roboto-bold">Cancel</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 className="flex-1 py-3.5 rounded-2xl items-center justify-center bg-[#E53935]"
@@ -448,7 +449,7 @@ export default function Favourite() {
                                 {deleting ? (
                                     <ActivityIndicator size="small" color="#fff" />
                                 ) : (
-                                    <Text className="text-white text-[15px] font-roboto-bold">Delete</Text>
+                                    <Text className="text-white text-button font-roboto-bold">Delete</Text>
                                 )}
                             </TouchableOpacity>
                         </View>
@@ -456,7 +457,7 @@ export default function Favourite() {
                 </View>
             </Modal>
 
-            <FilterModal 
+            <FilterModal
                 visible={filterModalVisible}
                 onClose={() => setFilterModalVisible(false)}
                 onApplyFilters={handleApplyFilters}

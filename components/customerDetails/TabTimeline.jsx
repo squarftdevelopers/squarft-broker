@@ -41,7 +41,7 @@ export default function TabTimeline({ requirementId, refreshVersion = 0 }) {
 
     return <View className="mb-4">
         <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-[14px] font-manrope-bold text-[#111827]">{selectedDeal ? 'Deal timeline' : 'Customer deals'}</Text>
+            <Text className="shrink text-body font-manrope-bold text-[#111827]">{selectedDeal ? 'Deal timeline' : 'Customer deals'}</Text>
             {selectedDeal && <Pressable accessibilityRole="button" onPress={() => setSelection(null)} hitSlop={8}><Text className="text-xs font-manrope-bold text-[#4F48ED]">← All deals</Text></Pressable>}
         </View>
         {loading ? <View accessibilityLabel="Loading customer deals" className="py-8"><ActivityIndicator color="#6231FF" /></View> : error ? <View className="rounded-xl bg-white p-4"><Text className="text-xs text-red-600">{error}</Text><Pressable onPress={() => setRetry(value => value + 1)} className="mt-3"><Text className="text-sm font-manrope-bold text-[#6231FF]">Try again</Text></Pressable></View> : selectedDeal ? <View className="bg-white rounded-2xl p-5 border border-gray-100">

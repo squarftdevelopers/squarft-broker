@@ -1,5 +1,6 @@
+import { useLayout } from "../../utils/useLayout";
 import React, { useEffect, useCallback } from 'react';
-import { View, Text, Pressable, StatusBar, BackHandler } from 'react-native';
+import { ScrollView, View, Text, Pressable, StatusBar, BackHandler } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
@@ -27,6 +28,7 @@ const BUTTON_STYLE = {
 };
 
 const BankSuccessScreen = () => {
+    const { insets } = useLayout();
     const router = useRouter();
 
     const handleGoBack = useCallback(() => {
@@ -48,7 +50,7 @@ const BankSuccessScreen = () => {
     }, []);
 
     return (
-        <View className="flex-1 bg-white items-center justify-center px-6">
+        <ScrollView className="bg-white" contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingTop: insets.top, paddingBottom: insets.bottom }}>
             <StatusBar barStyle="dark-content" />
 
             <View className="items-center">
@@ -57,7 +59,7 @@ const BankSuccessScreen = () => {
                     <Ionicons name="checkmark" size={70} color="white" />
                 </View>
 
-                <Text className="text-[15px] font-manrope-bold text-black mt-8 text-center text-opacity-80">
+                <Text className="text-body-md font-manrope-bold text-black mt-8 text-center text-opacity-80">
                     Account detail added successfully
                 </Text>
 
@@ -66,10 +68,10 @@ const BankSuccessScreen = () => {
                     className="mt-8 px-12 py-3.5 rounded-xl"
                     style={BUTTON_STYLE}
                 >
-                    <Text className="text-white text-[14px] font-manrope-bold">Go back</Text>
+                    <Text className="text-white text-body font-manrope-bold">Go back</Text>
                 </Pressable>
             </View>
-        </View>
+        </ScrollView>
     );
 };
 

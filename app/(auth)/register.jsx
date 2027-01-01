@@ -1,7 +1,8 @@
+import FormInput from "../../components/FormInput";
+import { useLayout } from "../../utils/useLayout";
 import {
     Text,
     View,
-    TextInput,
     TouchableOpacity,
     Image,
     KeyboardAvoidingView,
@@ -20,6 +21,7 @@ import { clearError, setName, setOtpFlow, sendOtpApi } from "../../store/slices/
 const logo = require("../../assets/icons/app-icon-internal.png");
 
 export default function Register() {
+    const { insets, gutter } = useLayout();
     const dispatch = useDispatch();
     const name = useSelector((s) => s.auth?.name || "");
     const mobile = useSelector((s) => s.auth?.mobile || "");
@@ -50,14 +52,14 @@ export default function Register() {
     return (
         <KeyboardAvoidingView
             className="flex-1"
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            behavior="padding"
         >
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-                <View className="flex-1">
+                <ScrollView className="flex-1 bg-white" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
                     <StatusBar style="light" backgroundColor="#4A43EC" />
                     <View
                         style={{
-                            paddingTop: 64,
+                            paddingTop: insets.top + gutter,
                             paddingBottom: 40,
                             paddingHorizontal: 24,
                             backgroundColor: "#4A43EC",
@@ -70,51 +72,47 @@ export default function Register() {
                                 resizeMode="contain"
                             />
                         </View>
-                        <Text className="text-white text-[26px] font-manrope-bold mb-5">
+                        <Text className="text-white text-display font-manrope-bold mb-5">
                             Complete Login
                         </Text>
-                        <Text className="text-white/80 text-[14px]">
+                        <Text className="text-white/80 text-body">
                             Tell us a little about yourself
                         </Text>
                         <TouchableOpacity onPress={() => router.replace("/(auth)/login")}>
-                            <Text className="text-white text-[14px] mt-3 underline">
+                            <Text className="text-white text-body mt-3 underline">
                                 {mobile} · Change number
                             </Text>
                         </TouchableOpacity>
                     </View>
-                    <ScrollView
-                        className="flex-1 bg-white"
-                        contentContainerStyle={{ padding: 24, paddingTop: 32 }}
-                        keyboardShouldPersistTaps="handled"
-                    >
-                        <Text className="text-gray-500 text-[13px] mb-1.5">Full Name</Text>
+                    <View style={{ padding: gutter, paddingTop: 32, paddingBottom: gutter + insets.bottom }}>
+                        <Text className="text-gray-500 text-label mb-1.5">Full Name</Text>
                         <View
                             className="border border-gray-200 rounded-xl px-4 mb-5"
                             style={{ paddingVertical: Platform.OS === "ios" ? 14 : 8 }}
                         >
-                            <TextInput
+                            <FormInput
                                 value={name}
                                 onChangeText={(v) => dispatch(setName(v.slice(0, 24)))}
                                 placeholder="Full Name"
                                 placeholderTextColor="#aaa"
                                 autoCapitalize="words"
                                 maxLength={24}
-                                className="text-[15px] text-black"
+                                className="text-input text-black"
                                 autoFocus
                             />
                         </View>
                         {nameLength > 0 && nameLength < 3 && (
-                            <Text className="text-red-500 text-[12px] mb-3">
+                            <Text className="text-red-500 text-caption mb-3">
                                 Full name must be at least 3 characters.
                             </Text>
                         )}
                         {nameLength === 24 && (
-                            <Text className="text-gray-400 text-[12px] mb-3">
+                            <Text className="text-gray-400 text-caption mb-3">
                                 Maximum 24 characters.
                             </Text>
                         )}
                         {error && (
-                            <Text className="text-red-500 text-[13px] mb-4 text-center">
+                            <Text className="text-red-500 text-secondary mb-4 text-center">
                                 {error}
                             </Text>
                         )}
@@ -127,13 +125,13 @@ export default function Register() {
                             {loading ? (
                                 <ActivityIndicator color="#fff" />
                             ) : (
-                                <Text className="text-white text-[16px] font-semibold">
+                                <Text className="text-white text-body-lg font-semibold">
                                     Continue
                                 </Text>
                             )}
                         </TouchableOpacity>
-                    </ScrollView>
-                </View>
+                    </View>
+                </ScrollView>
             </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
     );

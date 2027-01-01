@@ -72,7 +72,7 @@ const TimelineItem = ({ status, title, time, badge, iconName, children, index = 
             {/* Content */}
             <View className="flex-1">
                 <View className="flex-row items-center gap-2">
-                    <Text className={`text-[13px] font-inter-bold ${
+                    <Text className={`text-secondary font-inter-bold ${
                         status === 'current' ? 'text-[#6231FF]'
                         : status === 'pending' ? 'text-[#9CA3AF]'
                         : 'text-[#1F2937]'
@@ -86,7 +86,7 @@ const TimelineItem = ({ status, title, time, badge, iconName, children, index = 
                     )}
                 </View>
                 {time && (
-                    <Text className={`text-[10px] mt-0.5 font-inter-medium ${
+                    <Text className={`text-micro mt-0.5 font-inter-medium ${
                         status === 'pending' ? 'text-[#D1D5DB]' : 'text-[#6B7280]'
                     }`}>
                         {time}

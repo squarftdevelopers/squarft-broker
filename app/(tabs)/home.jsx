@@ -6,11 +6,10 @@ import {
   Platform,
   Pressable,
   RefreshControl,
+  useWindowDimensions,
   ScrollView,
-  StatusBar,
   Text,
   View,
-  Dimensions,
 } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -27,7 +26,6 @@ const SkeletonBlock = ({ style }) => (
   <View style={[{ backgroundColor: "#E5E7EB", overflow: "hidden" }, style]} />
 );
 
-const { width } = Dimensions.get("window");
 
 const marketingBanners = [
   require("../../assets/images/banner2.png"),
@@ -91,6 +89,7 @@ const propertyCategories = [
 ];
 
 export default function Home() {
+  const { width } = useWindowDimensions();
   const [selectedCategory, setSelectedCategory] = useState("residential");
   const [selectedPropertyType, setSelectedPropertyType] = useState(null);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
@@ -98,10 +97,10 @@ export default function Home() {
   const [activeBanner, setActiveBanner] = useState(0);
   const bannerScrollRef = useRef(null);
   const bannerIndexRef = useRef(0);
-  
+
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
-  const footerBottomMargin = Platform.OS === "ios" ? 56 : Math.round((66 + Math.max(insets.bottom, 0)) * 0.75);
+  const footerBottomMargin = Platform.OS === "ios" ? 56 : 66 + insets.bottom;
   const unwatchedCount = useSelector(state => state.notifications?.list?.filter(n => !n.watched && !n.is_read).length || 0);
   const brokerStats = useSelector(state => state.broker?.stats);
   const brokerLoading = useSelector(state => state.broker?.loading);
@@ -162,7 +161,7 @@ export default function Home() {
     const category = propertyCategories.find(c => c.id === selectedCategory);
     return category?.subTypes || [];
   }, [selectedCategory]);
-  
+
   const shortlistedCount = useMemo(() => {
     return shortlistedProperties.length;
   }, [shortlistedProperties]);
@@ -206,22 +205,22 @@ export default function Home() {
       router.push("/(screens)/customer-requirement");
     }
   }, []);
-  
+
   const handleCategoryPress = useCallback((categoryId) => {
     setSelectedCategory(prev => prev === categoryId ? null : categoryId);
     setSelectedPropertyType(null);
   }, []);
-  
+
   const handlePropertyTypePress = useCallback((typeId) => {
     setSelectedPropertyType(typeId);
-    
+
     if (selectedCategory && typeId) {
       dispatch(fetchShortlistedProperties({
         category: selectedCategory,
         property_type: typeId
       }));
     }
-    
+
     router.push({ pathname: "/(screens)/property-type", params: { typeId, category: selectedCategory } });
   }, [selectedCategory, dispatch]);
 
@@ -256,6 +255,7 @@ export default function Home() {
   );
 
   useEffect(() => {
+    bannerScrollRef.current?.scrollTo({ x: bannerIndexRef.current * width, animated: false });
     const interval = setInterval(() => {
       const nextIndex = bannerIndexRef.current + 1;
       bannerIndexRef.current = nextIndex;
@@ -263,7 +263,7 @@ export default function Home() {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [width]);
 
   const handleBannerMomentumEnd = useCallback((event) => {
     const pageIndex = Math.round(event.nativeEvent.contentOffset.x / width);
@@ -279,14 +279,14 @@ export default function Home() {
 
     bannerIndexRef.current = pageIndex;
     setActiveBanner(pageIndex);
-  }, []);
+  }, [width]);
 
   return (
     <View className="flex-1 bg-white">
       <ExpoStatusBar style="light" />
-      <ScrollView 
-        showsVerticalScrollIndicator={false} 
-        contentContainerStyle={{ paddingBottom: 0 }} 
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 0 }}
         alwaysBounceVertical={true}
         refreshControl={
           <RefreshControl
@@ -294,22 +294,22 @@ export default function Home() {
             onRefresh={onRefresh}
             colors={["#4D45ED", "#362ddc"]}
             tintColor="#ffffff"
-            progressViewOffset={Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 10 : 0}
+            progressViewOffset={Platform.OS === "android" ? insets.top + 10 : 0}
           />
         }
         className="bg-white"
       >
-        
+
         {/* 🔵 COHESIVE NATIVE BLUE DECK BLOCK (Houses top profile element layers perfectly) */}
         <View style={{ backgroundColor: '#362ddc', position: 'relative', zIndex: 1 }}>
-          
+
           {/* User Profile Info Layer */}
           <View
-            style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 14 : 58 }}
-            className="px-6 pb-[75px]"
+            style={{ paddingTop: insets.top + 14 }}
+            className="px-6 pb-6"
           >
             <View className="flex-row justify-between items-center">
-              <View className="flex-row items-center gap-3">
+              <View className="flex-1 flex-row items-center gap-3 mr-2">
                 <View
                   style={{ width: 56, height: 56, borderRadius: 28 }}
                   className="bg-white overflow-hidden items-center justify-center border border-white/20 shadow-sm"
@@ -331,16 +331,16 @@ export default function Home() {
                     </Text>
                   )}
                 </View>
-                <View>
+                <View className="flex-1">
                   {!user || authLoading ? (
                     <>
-                      <SkeletonBlock style={{ width: 150, height: 18, borderRadius: 5, backgroundColor: "rgba(255,255,255,0.28)" }} />
-                      <SkeletonBlock style={{ width: 110, height: 10, borderRadius: 4, marginTop: 8, backgroundColor: "rgba(255,255,255,0.22)" }} />
+                      <SkeletonBlock style={{ width: "90%", height: 18, borderRadius: 5, backgroundColor: "rgba(255,255,255,0.28)" }} />
+                      <SkeletonBlock style={{ width: "70%", height: 10, borderRadius: 4, marginTop: 8, backgroundColor: "rgba(255,255,255,0.22)" }} />
                     </>
                   ) : (
                     <>
                       <View className="flex-row items-center gap-1">
-                        <Text className="text-white text-lg font-lato-bold">{displayName}</Text>
+                        <Text numberOfLines={2} className="shrink text-white text-lg font-lato-bold">{displayName}</Text>
                         <MaterialCommunityIcons name="check-circle" size={16} color="#3AFF08" />
                       </View>
                       {!!displayDate && <Text className="text-xs text-white/70 mt-0.5">{displayDate}</Text>}
@@ -348,12 +348,12 @@ export default function Home() {
                   )}
                 </View>
               </View>
-              
+
               <View className="flex-row items-center gap-3">
-                <Pressable className="p-1" onPress={() => router.push("/(screens)/wallet")}>
+                <Pressable accessibilityLabel="Wallet" hitSlop={6} className="p-1" onPress={() => router.push("/(screens)/wallet")}>
                   <Ionicons name="wallet" size={24} color="white" />
                 </Pressable>
-                <Pressable className="p-1 relative" onPress={() => router.push("/(screens)/notifications")}>
+                <Pressable accessibilityLabel="Notifications" hitSlop={6} className="p-1 relative" onPress={() => router.push("/(screens)/notifications")}>
                   <Ionicons name="notifications" size={24} color="white" />
                   {unwatchedCount > 0 ? (
                     <View className="absolute top-0 right-0 bg-[#FF3B30] min-w-[14px] h-[14px] rounded-full items-center justify-center border border-white">
@@ -369,10 +369,7 @@ export default function Home() {
           <View
             className="bg-white rounded-[24px] p-[12px] mx-[16px] shadow-xl shadow-black/10"
             style={{
-              position: 'absolute',
-              bottom: -40,
-              left: 0,
-              right: 0,
+              marginBottom: -40,
               zIndex: 10,
               elevation: 8
             }}
@@ -434,10 +431,10 @@ export default function Home() {
         </View>
 
         {/* 🏛️ CLEAN LOWER MAIN WHITE CONTENT SECTION */}
-        <View 
-          style={{ 
-            paddingTop: 18, 
-            backgroundColor: '#ffffff', 
+        <View
+          style={{
+            paddingTop: 18,
+            backgroundColor: '#ffffff',
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
             marginTop: -18,
@@ -450,24 +447,24 @@ export default function Home() {
           <View className="flex-row gap-3 mb-6">
             <Pressable
               onPress={() => handleFilterPress("SELL")}
-              style={{ flexShrink: 0, minWidth: 132 }}
-              className="h-12 bg-[#4A43EC] rounded-full flex-row justify-center items-center px-5 shadow-sm"
+              style={{ flexShrink: 0, minWidth: "36%" }}
+              className="min-h-12 bg-[#4A43EC] rounded-full flex-row justify-center items-center px-5 shadow-sm"
             >
               <MaterialCommunityIcons
                 name="sale"
                 size={18}
                 color="#FFFFFF"
               />
-              <Text className="text-[13px] text-white font-lato-bold ml-2" numberOfLines={1}>
+              <Text maxFontSizeMultiplier={1.3} className="shrink text-secondary text-white font-lato-bold ml-2" numberOfLines={1}>
                 Resale
               </Text>
             </Pressable>
             <Pressable
               onPress={() => handleFilterPress(buyFilter)}
               style={{ flex: 1 }}
-              className="h-12 bg-white rounded-full flex-row justify-center items-center border border-[#E5E7EB] shadow-xs px-3"
+              className="min-h-12 bg-white rounded-full flex-row justify-center items-center border border-[#E5E7EB] shadow-xs px-3"
             >
-              <Text className="text-[12px] text-gray-700 font-lato-bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              <Text maxFontSizeMultiplier={1.3} className="shrink text-center text-nav text-gray-700 font-lato-bold">
                 Customer Requirement
               </Text>
             </Pressable>
@@ -499,16 +496,16 @@ export default function Home() {
             <View className="w-full overflow-hidden rounded-[20px] bg-white border border-[#E5E7EB] shadow-xs">
               <View className="flex-row items-center py-5 px-4 gap-3">
                 <Image
-                  source={require("../../assets/images/wallet.png")} 
+                  source={require("../../assets/images/wallet.png")}
                   style={{ width: 44, height: 44 }}
                   resizeMode="contain"
                 />
                 <View className="flex-1">
-                  <Text className="text-[14px] font-lato-bold text-[#1F2937]">
+                  <Text className="text-body font-lato-bold text-[#1F2937]">
                     {branchEarningSummary.channelPartnerCount} Channel Partner{Number(branchEarningSummary.channelPartnerCount) === 1 ? "" : "s"} earn upto{" "}
                     <Text className="text-[#11B980] font-lato-black">{branchEarningSummary.monthlyEarningLabel}</Text>
                   </Text>
-                  <Text className="mt-0.5 text-[11px] font-lato-semibold text-gray-400">
+                  <Text className="mt-0.5 text-fine font-lato-semibold text-gray-400">
                     {branchEarningSummary.branchName ? `In ${branchEarningSummary.branchName}` : "In Your Area"}
                   </Text>
                 </View>
@@ -519,7 +516,7 @@ export default function Home() {
           {/* Property Type Grid Section Container */}
           <View className="mb-2">
             <View className="mb-4">
-              <Text className="text-[14px] text-gray-800 font-lato-bold tracking-wider uppercase">Property Type</Text>
+              <Text className="text-body text-gray-800 font-lato-bold tracking-wider uppercase">Property Type</Text>
             </View>
 
             <View className="flex-row gap-3 mb-4">
@@ -529,16 +526,16 @@ export default function Home() {
                   <Pressable
                     key={category.id}
                     onPress={() => handleCategoryPress(category.id)}
-                    style={{ flex: 1, height: 105, overflow: 'hidden' }}
+                    style={{ flex: 1, minHeight: 105, paddingBottom: 68, overflow: 'hidden' }}
                     className={`border-2 rounded-2xl p-3 relative shadow-xs ${
-                      isSelected 
-                        ? 'bg-[#F5F3FF] border-[#7C3AED]' 
+                      isSelected
+                        ? 'bg-[#F5F3FF] border-[#7C3AED]'
                         : 'bg-white border-[#E5E7EB]'
                     }`}
                   >
-                    <Text 
-                      className={`text-[15px] font-lato-bold ${isSelected ? 'text-[#7C3AED]' : 'text-[#1F2937]'}`}
-                      style={{ alignSelf: 'flex-start' }}
+                    <Text maxFontSizeMultiplier={1.3}
+                      className={`text-button font-lato-bold ${isSelected ? 'text-[#7C3AED]' : 'text-[#1F2937]'}`}
+                      style={{ alignSelf: 'flex-start', marginRight: category.cloudImage ? 36 : 0 }}
                     >
                       {category.label}
                     </Text>
@@ -551,16 +548,16 @@ export default function Home() {
                       />
                     )}
 
-                    <Image 
-                      source={category.image} 
-                      style={{ 
-                        position: 'absolute', 
-                        bottom: -8, 
-                        right: -4, 
-                        width: category.id === 'residential' ? 105 : 98, 
+                    <Image
+                      source={category.image}
+                      style={{
+                        position: 'absolute',
+                        bottom: -8,
+                        right: -4,
+                        width: category.id === 'residential' ? 105 : 98,
                         height: category.id === 'residential' ? 72 : 78,
-                      }} 
-                      resizeMode="contain" 
+                      }}
+                      resizeMode="contain"
                     />
                   </Pressable>
                 );
@@ -579,9 +576,10 @@ export default function Home() {
                     <Pressable
                       key={subType.id}
                       onPress={() => handlePropertyTypePress(subType.id)}
-                      style={{ 
-                        width: (width - 48) / 4, 
-                        height: 85, 
+                      style={{
+                        width: "23%",
+                        minHeight: 85,
+                        paddingBottom: 46,
                         marginBottom: 12,
                         overflow: 'hidden',
                         position: 'relative'
@@ -590,24 +588,23 @@ export default function Home() {
                         isSelected ? 'bg-[#F5F3FF] border-[#7C3AED]' : 'bg-white border-[#E5E7EB]'
                       }`}
                     >
-                      <Text 
-                        className={`text-[11px] font-lato-bold ${isSelected ? 'text-[#7C3AED]' : 'text-[#1F2937]'}`}
+                      <Text
+                        className={`text-fine font-lato-bold ${isSelected ? 'text-[#7C3AED]' : 'text-[#1F2937]'}`}
                         style={{ alignSelf: 'flex-start' }}
-                        numberOfLines={1}
                       >
                         {subType.label}
                       </Text>
-                      
-                      <Image 
-                        source={subType.image} 
-                        style={{ 
-                          position: 'absolute', 
-                          bottom: -6, 
-                          right: -2, 
-                          width: 50, 
+
+                      <Image
+                        source={subType.image}
+                        style={{
+                          position: 'absolute',
+                          bottom: -6,
+                          right: -2,
+                          width: 50,
                           height: 50,
-                        }} 
-                        resizeMode="contain" 
+                        }}
+                        resizeMode="contain"
                       />
 
                       {isSelected && shortlistedCount > 0 && (
@@ -615,7 +612,7 @@ export default function Home() {
                           <Text className="text-white text-[8px] font-lato-bold">{shortlistedCount}</Text>
                         </View>
                       )}
-                      
+
                       {isSelected && shortlistedLoading && (
                         <View style={{ position: 'absolute', top: 4, right: 4 }}><Text className="text-[#7C3AED] text-[8px] font-lato-regular">...</Text></View>
                       )}

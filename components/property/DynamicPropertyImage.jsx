@@ -12,7 +12,7 @@ export default function DynamicPropertyImage({ uri, style, imageStyle, label = "
         <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="image-outline" size={22} color="#98A2B3" />
         </View>
-        <Text style={{ color: "#667085", fontSize: 10, marginTop: 7 }}>{label}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={{ maxWidth: "90%", color: "#667085", fontSize: 10, lineHeight: 14, marginTop: 7, textAlign: "center" }}>{label}</Text>
         {children}
       </View>
     );

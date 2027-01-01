@@ -128,29 +128,29 @@ export const sendCustomerOtp = createAsyncThunk(
     async ({ phone }, { rejectWithValue }) => {
         try {
             const formattedPhone = phone?.startsWith('+91') ? phone : `+91${String(phone || '').replace(/\D/g, '')}`;
-            console.log('📤 [sendCustomerOtp] Sending OTP to:', formattedPhone);
-            console.log('📤 [sendCustomerOtp] API URL:', `${API_BASE_URL}/auth/send-otp`);
-            
+
+
+
             const response = await fetch(`${API_BASE_URL}/auth/send-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    phone: formattedPhone, 
+                body: JSON.stringify({
+                    phone: formattedPhone,
                     purpose: 'owner_contact',
                     role: 'broker'
                 }),
             });
-            
+
             const data = await response.json();
-            console.log('📥 [sendCustomerOtp] Response status:', response.status);
-            console.log('📥 [sendCustomerOtp] Response data:', data);
-            
+
+
+
             if (!response.ok) {
                 console.error('❌ [sendCustomerOtp] Error:', data.message);
                 return rejectWithValue(data.message);
             }
-            
-            console.log('✅ [sendCustomerOtp] Success');
+
+
             return data;
         } catch (err) {
             console.error('❌ [sendCustomerOtp] Exception:', err.message);

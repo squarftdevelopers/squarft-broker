@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 const updateStatusLabels = {
@@ -9,6 +9,8 @@ const updateStatusLabels = {
 };
 
 export default function AppLoadingScreen({ style, updateStatus }) {
+    const { width, height } = useWindowDimensions();
+    const compact = width < 360 || height < 620;
     const pulse = useMemo(() => new Animated.Value(1), []);
     const progress = useMemo(() => new Animated.Value(0), []);
     const updateStatusLabel = updateStatusLabels[updateStatus] || null;
@@ -55,7 +57,7 @@ export default function AppLoadingScreen({ style, updateStatus }) {
 
     return (
         <View
-            style={[styles.container, style]}
+            style={[styles.container, style, { paddingHorizontal: 20, paddingVertical: 16 }]}
             accessibilityRole="progressbar"
             accessibilityLabel={updateStatusLabel || 'Loading'}
         >
@@ -63,14 +65,14 @@ export default function AppLoadingScreen({ style, updateStatus }) {
             <Animated.View style={{ transform: [{ scale: pulse }] }}>
                 <Image
                     source={require('../assets/icons/icon.png')}
-                    style={styles.icon}
+                    style={[styles.icon, { width: Math.min(160, width * 0.42), height: Math.min(160, width * 0.42) }]}
                     resizeMode="contain"
                 />
             </Animated.View>
             {updateStatusLabel && (
-                <View style={styles.updateProgressContainer}>
-                    <Text style={styles.updateStatus}>{updateStatusLabel}</Text>
-                    <View style={styles.progressTrack}>
+                <View style={[styles.updateProgressContainer, { width: "100%", marginTop: compact ? 16 : 24 }]}>
+                    <Text style={styles.updateStatus} maxFontSizeMultiplier={1.5}>{updateStatusLabel}</Text>
+                    <View style={[styles.progressTrack, { width: Math.min(220, width - 48) }]}>
                         <Animated.View
                             style={[
                                 styles.progressSegment,

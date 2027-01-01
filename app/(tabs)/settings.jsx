@@ -1,3 +1,4 @@
+import { useLayout } from "../../utils/useLayout";
 import { pickUpload } from "../../utils/pickUpload";
 import {
   Image,
@@ -6,8 +7,6 @@ import {
   ScrollView,
   RefreshControl,
   Pressable,
-  Platform,
-  Dimensions,
   ActivityIndicator,
   Alert,
 } from "react-native";
@@ -20,7 +19,6 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { sanitizeS3Url } from "../../utils/s3ImageUrl";
 import SuccessNotice from "../../components/SuccessNotice";
 
-const { width, height } = Dimensions.get("window");
 
 const MENU_ITEMS = [
   { id: 1, label: "Home", icon: "home-outline", type: "ionicons" },
@@ -37,6 +35,8 @@ const MENU_ITEMS = [
 ];
 
 export default function Settings() {
+  const { width, height, fontScale, insets } = useLayout();
+  const stackActions = width < 320 || width < 210 * fontScale + 96;
   const router = useRouter();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth?.user);
@@ -145,9 +145,9 @@ export default function Settings() {
       >
         <View
           className="flex-row items-center justify-center w-full px-6"
-          style={{ paddingTop: Platform.OS === "ios" ? 60 : 45 }}
+          style={{ paddingTop: insets.top + 14 }}
         >
-          <Text className="text-white text-[18px] font-lato-bold">Profile</Text>
+          <Text className="shrink text-white text-section font-lato-bold">Profile</Text>
         </View>
       </View>
 
@@ -190,7 +190,6 @@ export default function Settings() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        scrollEnabled={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -199,7 +198,8 @@ export default function Settings() {
             tintColor="#4A43EC"
           />
         }
-        contentContainerStyle={{ paddingTop: 112, paddingHorizontal: 20, paddingBottom: 8 }}
+        style={{ marginTop: insets.top + 62 }}
+        contentContainerStyle={{ paddingTop: 20, paddingHorizontal: 20, paddingBottom: 96 + insets.bottom }}
       >
         <View
           className="bg-white rounded-[22px] p-4 mb-4"
@@ -236,27 +236,27 @@ export default function Settings() {
                   <View className="absolute -right-1 -bottom-1 bg-[#4D45ED] rounded-full p-1"><Ionicons name="camera" size={12} color="white" /></View>
                 </Pressable>
                 <View className="ml-6 flex-1">
-                  <Text className="text-[16px] text-[#272727] font-manrope-extrabold tracking-tight">
+                  <Text className="text-body-lg text-[#272727] font-manrope-extrabold tracking-tight">
                     {displayName.toUpperCase()}
                   </Text>
-                  <Text className="text-[12px] text-gray-400 mt-0.5 font-manrope">
+                  <Text className="text-caption text-gray-400 mt-0.5 font-manrope">
                     {displayPhone}
                   </Text>
                   {displayEmail !== "No email" && displayEmail !== "No email provided" && (
-                    <Text className="text-[11px] text-gray-400 mt-0.5 font-manrope">
+                    <Text className="text-fine text-gray-400 mt-0.5 font-manrope">
                       {displayEmail}
                     </Text>
                   )}
                 </View>
               </View>
 
-              <View className="flex-row justify-between">
+              <View style={{ flexDirection: stackActions ? "column" : "row", gap: 16 }}>
                 <Pressable
                   onPress={() => router.push("/(screens)/wallet")}
-                  className="flex-1 bg-[#E1E0FF] rounded-[14px] p-3 flex-row items-center justify-between h-[65px]"
-                  style={{ marginRight: 8 }}
+                  className="bg-[#E1E0FF] rounded-[14px] p-3 flex-row items-center justify-between min-h-[65px]"
+                  style={stackActions ? undefined : { flex: 1 }}
                 >
-                  <Text className="text-[14px] text-[#1E1E1E] font-lato-bold">Wallet</Text>
+                  <Text className="shrink text-body text-[#1E1E1E] font-lato-bold">Wallet</Text>
                   <View className="bg-[#1C1C1C] p-1.5 rounded-[10px] items-center justify-center">
                     <MaterialCommunityIcons name="wallet" size={16} color="white" />
                   </View>
@@ -264,10 +264,10 @@ export default function Settings() {
 
                 <Pressable
                   onPress={() => router.push("/(screens)/kyc")}
-                  className="flex-1 bg-[#E1E0FF] rounded-[14px] p-3 flex-row items-center justify-between h-[65px]"
-                  style={{ marginLeft: 8 }}
+                  className="bg-[#E1E0FF] rounded-[14px] p-3 flex-row items-center justify-between min-h-[65px]"
+                  style={stackActions ? undefined : { flex: 1 }}
                 >
-                  <Text className="text-[14px] text-[#1E1E1E] font-lato-bold">Document</Text>
+                  <Text className="shrink text-body text-[#1E1E1E] font-lato-bold">Document</Text>
                   <View className="bg-[#1C1C1C] p-1.5 rounded-[10px] items-center justify-center">
                     <MaterialCommunityIcons name="file-document" size={16} color="white" />
                   </View>
@@ -309,7 +309,7 @@ export default function Settings() {
                   <MaterialCommunityIcons name={item.icon} size={20} color="#374151" />
                 )}
               </View>
-              <Text className="text-[14px] text-[#333] font-lato-medium">{item.label}</Text>
+              <Text className="shrink text-body text-[#333] font-lato-medium">{item.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -327,7 +327,7 @@ export default function Settings() {
           }}
         >
           <MaterialCommunityIcons name="logout" size={20} color="#FF3B30" style={{ marginRight: 10 }} />
-          <Text className="text-[15px] text-[#4D45ED] font-lato-bold">Logout</Text>
+          <Text maxFontSizeMultiplier={1.3} className="shrink text-button text-[#4D45ED] font-lato-bold">Logout</Text>
         </Pressable>
 
         <Pressable
@@ -347,7 +347,7 @@ export default function Settings() {
           ) : (
             <>
               <Ionicons name="trash-outline" size={19} color="#DC2626" style={{ marginRight: 8 }} />
-              <Text className="text-[15px] text-[#DC2626] font-lato-bold">Delete Account</Text>
+              <Text maxFontSizeMultiplier={1.3} className="shrink text-button text-[#DC2626] font-lato-bold">Delete Account</Text>
             </>
           )}
         </Pressable>

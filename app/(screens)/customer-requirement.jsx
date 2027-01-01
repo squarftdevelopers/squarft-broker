@@ -1,9 +1,9 @@
+import FormInput from "../../components/FormInput";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
   ScrollView,
-  TextInput,
   Pressable,
   StatusBar,
   Platform,
@@ -94,10 +94,10 @@ export default function CustomerRequirement() {
       <View className="px-4 mb-3">
         <View className="flex-row items-center bg-[#F4F7FF] rounded-lg px-3 py-1">
           <Ionicons name="search-outline" size={18} color="#9CA3AF" />
-          <TextInput
+          <FormInput
             placeholder="Search"
             placeholderTextColor="#9CA3AF"
-            className="flex-1 ml-2 text-sm font-lato-regular h-10"
+            className="flex-1 ml-2 text-sm font-lato-regular min-h-10"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -150,7 +150,7 @@ export default function CustomerRequirement() {
                 {daysLeft !== null && (
                   <View className="mx-4 mt-4 flex-row items-center rounded-lg bg-amber-50 px-3 py-2">
                     <Ionicons name="time-outline" size={16} color="#B45309" />
-                    <Text className="ml-2 text-xs font-lato-bold text-amber-800">
+                    <Text className="shrink ml-2 text-xs font-lato-bold text-amber-800">
                       {daysLeft === 0 ? "Channel Partner connection ends today" : `${daysLeft} days until the Channel Partner connection ends`}
                     </Text>
                   </View>
@@ -169,7 +169,7 @@ export default function CustomerRequirement() {
                   }}
                 >
                   <View className="flex-row items-center gap-1.5">
-                    <Text className="text-white text-base font-lato-bold">{req.customer_name}</Text>
+                    <Text className="shrink text-white text-base font-lato-bold">{req.customer_name}</Text>
                     <MaterialCommunityIcons name="check-decagram" size={16} color="white" />
                   </View>
 
@@ -181,11 +181,11 @@ export default function CustomerRequirement() {
                 <View className="flex-row justify-between mb-3">
                   <View className="flex-row items-center">
                     <MaterialCommunityIcons name="office-building-marker-outline" size={16} color="#4A43EC" />
-                    <Text className="flex-1 ml-1 text-[10px] text-[#4A43EC] font-lato-bold">{req.property_type}</Text>
+                    <Text className="flex-1 ml-1 text-micro text-[#4A43EC] font-lato-bold">{req.property_type}</Text>
                   </View>
                   <View className="flex-row items-center">
                     <MaterialCommunityIcons name="map-marker-outline" size={16} color="#4A43EC" />
-                    <Text className="flex-1 ml-1 text-[10px] text-[#4A43EC] font-lato-bold" >{[req.customer_address ? `Customer address: ${req.customer_address}` : null, req.preferred_locations?.join("\n")].filter(Boolean).join("\n") || "N/A"}</Text>
+                    <Text className="flex-1 ml-1 text-micro text-[#4A43EC] font-lato-bold" >{[req.customer_address ? `Customer address: ${req.customer_address}` : null, req.preferred_locations?.join("\n")].filter(Boolean).join("\n") || "N/A"}</Text>
                   </View>
                 </View>
 
@@ -214,7 +214,7 @@ export default function CustomerRequirement() {
                     className="flex-1 flex-row items-center justify-center bg-white border border-gray-200 py-1.5 rounded-lg"
                   >
                     <MaterialCommunityIcons name="pencil" size={14} color="#4A43EC" />
-                    <Text className="ml-1.5 text-[#4A43EC] font-lato-bold">Edit</Text>
+                    <Text className="shrink ml-1.5 text-[#4A43EC] font-lato-bold">Edit</Text>
                   </Pressable>
 
                   <Pressable
@@ -225,7 +225,7 @@ export default function CustomerRequirement() {
                     className="flex-1 flex-row items-center justify-center bg-[#4A43EC] py-1.5 rounded-lg"
                   >
                     <Ionicons name="eye-outline" size={14} color="white" />
-                    <Text className="ml-1.5 text-white font-lato-bold">View</Text>
+                    <Text className="shrink ml-1.5 text-white font-lato-bold">View</Text>
                   </Pressable>
 
                   <Pressable
@@ -233,7 +233,7 @@ export default function CustomerRequirement() {
                     className="flex-1 flex-row items-center justify-center bg-[#EF4444] py-1.5 rounded-lg"
                   >
                     <MaterialCommunityIcons name="trash-can-outline" size={14} color="white" />
-                    <Text className="ml-1.5 text-white font-lato-bold">Delete</Text>
+                    <Text className="shrink ml-1.5 text-white font-lato-bold">Delete</Text>
                   </Pressable>
                 </View>
                 </View>
@@ -282,9 +282,9 @@ export default function CustomerRequirement() {
       {/* Sticky Footer */}
       <View
         className="bg-[#4A43EC] items-center justify-center"
-        style={{ 
-          paddingBottom: Platform.OS === 'android' ? Math.max(insets.bottom + 15, 25) : Math.max(insets.bottom, 12), 
-          paddingTop: 12 
+        style={{
+          paddingBottom: Platform.OS === 'android' ? Math.max(insets.bottom + 15, 25) : Math.max(insets.bottom, 12),
+          paddingTop: 12
         }}
       >
         <Pressable

@@ -1,14 +1,14 @@
 import React, { useRef, useState, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, Animated, PanResponder, Platform } from 'react-native';
-const TRACK_HEIGHT = 6; 
+const TRACK_HEIGHT = 6;
 
 // Redfin Signature Style Palette
-const ACTIVE_COLOR = '#4A43EC'; 
-const INACTIVE_COLOR = '#D1D5DB'; 
-const TEXT_COLOR = '#222222'; 
+const ACTIVE_COLOR = '#4A43EC';
+const INACTIVE_COLOR = '#D1D5DB';
+const TEXT_COLOR = '#222222';
 
 // Redfin Rectangular Handle Metrics
-const THUMB_WIDTH = 24; 
+const THUMB_WIDTH = 24;
 const THUMB_HEIGHT = 24;
 const THUMB_RADIUS = 20;
 
@@ -55,10 +55,10 @@ const PremiumRangeSlider = ({
     React.useEffect(() => {
         const minPos = valueToPosition(initialMinValue);
         const maxPos = valueToPosition(initialMaxValue);
-        
+
         minThumbPosition.setValue(minPos);
         maxThumbPosition.setValue(maxPos);
-        
+
         currentMinValue.current = initialMinValue;
         currentMaxValue.current = initialMaxValue;
     }, [initialMinValue, initialMaxValue, valueToPosition, minThumbPosition, maxThumbPosition]);
@@ -157,10 +157,10 @@ const PremiumRangeSlider = ({
                 <Animated.View
                     pointerEvents="none"
                     style={[
-                        styles.track, 
+                        styles.track,
                         styles.activeTrack,
                         activeTrackStyle
-                    ]} 
+                    ]}
                 />
 
                 {/* Min Thumb Rectangular Pill */}
@@ -171,8 +171,8 @@ const PremiumRangeSlider = ({
                         {
                             transform: [
                                 { translateX: minThumbPosition },
-                                { 
-                                    scale: activeThumb === 'min' ? 1.05 : 1 
+                                {
+                                    scale: activeThumb === 'min' ? 1.05 : 1
                                 },
                             ],
                         },
@@ -187,8 +187,8 @@ const PremiumRangeSlider = ({
                         {
                             transform: [
                                 { translateX: maxThumbPosition },
-                                { 
-                                    scale: activeThumb === 'max' ? 1.05 : 1 
+                                {
+                                    scale: activeThumb === 'max' ? 1.05 : 1
                                 },
                             ],
                         },
@@ -204,6 +204,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 4,
     },
     labelsContainer: {
+        flexWrap: 'wrap',
         flexDirection: 'row',
         alignItems: 'center',
         marginBottom: 20,
@@ -245,8 +246,8 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFFFFF',
         borderWidth: 1,
         borderColor: '#CCCCCC',
-        marginLeft: -THUMB_WIDTH / 2, 
-        marginTop: -(THUMB_HEIGHT - TRACK_HEIGHT) / 2, 
+        marginLeft: -THUMB_WIDTH / 2,
+        marginTop: -(THUMB_HEIGHT - TRACK_HEIGHT) / 2,
         shadowColor: '#000000',
         shadowOffset: {
             width: 0,

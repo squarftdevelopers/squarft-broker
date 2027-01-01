@@ -48,9 +48,7 @@ const ensureAndroidNotificationChannel = async () => {
         });
     }
 
-    console.log('[PushNotifications] Android notification channels ensured', {
-        channelId: BROKER_ANDROID_CHANNEL_ID,
-    });
+
 
     return BROKER_ANDROID_CHANNEL_ID;
 };
@@ -63,11 +61,7 @@ const resolvePermissionStatus = async () => {
         finalPermission = await Notifications.requestPermissionsAsync();
     }
 
-    console.log('[PushNotifications] Permission status resolved', {
-        status: finalPermission.status,
-        granted: finalPermission.status === 'granted',
-        canAskAgain: finalPermission.canAskAgain,
-    });
+
 
     return finalPermission;
 };
@@ -81,11 +75,7 @@ const resolveExpoProjectId = () => {
             ? 'Constants.easConfig.projectId'
             : 'missing';
 
-    console.log('[PushNotifications] Expo project id resolved', {
-        hasProjectId: Boolean(projectId),
-        projectId: projectId ? projectId.substring(0, 8) + '...' : 'missing',
-        source,
-    });
+
 
     return projectId;
 };
@@ -95,9 +85,7 @@ const resolveExpoPushToken = async (projectId) => {
         const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
         const expoPushToken = tokenResponse.data;
 
-        console.log('[PushNotifications] Expo push token resolved', {
-            expoPushToken: maskPushToken(expoPushToken),
-        });
+
 
         return expoPushToken;
     } catch (err) {
@@ -105,35 +93,22 @@ const resolveExpoPushToken = async (projectId) => {
         const isExpoGo = Constants.executionEnvironment === 'storeClient'
             || message.toLowerCase().includes('expo go');
 
-        console.log('[PushNotifications] Expo push token failed', {
-            message,
-            expoGoHint: isExpoGo
-                ? 'Expo push tokens require a development build or production build for this project.'
-                : undefined,
-        });
+
 
         throw err;
     }
 };
 
 export const registerBrokerPushNotifications = async ({ authToken }) => {
-    console.log('[PushNotifications] Registration started', {
-        platform: Platform.OS,
-        hasAuthToken: Boolean(authToken),
-    });
+
 
     if (!authToken) {
-        console.log('[PushNotifications] Registration skipped', {
-            reason: 'Missing auth token',
-        });
+
         return { skipped: true, reason: 'missing-auth-token' };
     }
 
     if (!['android', 'ios'].includes(Platform.OS)) {
-        console.log('[PushNotifications] Registration skipped', {
-            reason: 'Unsupported platform',
-            platform: Platform.OS,
-        });
+
         return { skipped: true, reason: 'unsupported-platform' };
     }
 
@@ -141,18 +116,13 @@ export const registerBrokerPushNotifications = async ({ authToken }) => {
 
     const permission = await resolvePermissionStatus();
     if (permission.status !== 'granted') {
-        console.log('[PushNotifications] Registration skipped', {
-            reason: 'Notification permission denied',
-            status: permission.status,
-        });
+
         return { skipped: true, reason: 'permission-denied' };
     }
 
     const projectId = resolveExpoProjectId();
     if (!projectId) {
-        console.log('[PushNotifications] Registration skipped', {
-            reason: 'Expo project id missing',
-        });
+
         return { skipped: true, reason: 'missing-project-id' };
     }
 
@@ -166,10 +136,7 @@ export const registerBrokerPushNotifications = async ({ authToken }) => {
         deviceId,
     });
 
-    console.log('[PushNotifications] Backend registration completed', {
-        status: backendResult.status,
-        message: backendResult.message,
-    });
+
 
     return {
         skipped: false,

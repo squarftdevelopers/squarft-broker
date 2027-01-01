@@ -1,13 +1,12 @@
+import FormInput from "../../components/FormInput";
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import {
     View,
     Text,
     ScrollView,
     Pressable,
-    TextInput,
     Image,
     StatusBar,
-    Platform,
     ActivityIndicator,
     Modal,
     useWindowDimensions,
@@ -37,7 +36,7 @@ export default function PropertyType() {
     const [selectedTypeId, setSelectedTypeId] = useState(typeId || null);
     const [searchQuery, setSearchQuery] = useState("");
     const [filterModalVisible, setFilterModalVisible] = useState(false);
-    const filterSheetHeight = Math.min(Math.max(windowHeight * 0.6, 480), 560);
+    const filterSheetHeight = Math.min(windowHeight - insets.top, windowHeight * 0.85, 560 + insets.bottom);
 
     // Real state selectors
     const properties = useSelector(state => state.property.shortlistedProperties || []);
@@ -171,16 +170,16 @@ export default function PropertyType() {
     // Local Native Frontend Filter Pipeline
     const filteredProperties = useMemo(() => {
         if (!properties || properties.length === 0) return [];
-        
+
         return properties.filter(p => {
-            const matchSearch = searchQuery ? 
+            const matchSearch = searchQuery ?
                 (p.title?.toLowerCase().includes(searchQuery.toLowerCase()) || false) : true;
-            
+
             const itemPrice = p.base_price || p.min_price || p.price_from || p.max_price || p.price_to || 0;
-            
+
             // ✅ FIXED: Evaluates item values natively by wrapping bounds checking comprehensively inside both limits
             const matchPrice = itemPrice >= priceRange.min && itemPrice <= priceRange.max;
-            
+
             return matchSearch && matchPrice;
         });
     }, [properties, searchQuery, priceRange]);
@@ -191,11 +190,11 @@ export default function PropertyType() {
                 <Stack.Screen options={{ headerShown: false, gestureEnabled: !budgetDragging }} />
                 <StatusBar barStyle="dark-content" />
 
-                <View className="flex-row items-center justify-between px-5 pb-3 mt-2" style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 8 : 45 }}>
+                <View className="flex-row items-center justify-between px-5 pb-3 mt-2" style={{ paddingTop: insets.top + 8 }}>
                     <Pressable onPress={handleBack} className="p-1">
                         <Ionicons name="arrow-back" size={22} color="black" />
                     </Pressable>
-                    <Text className="text-[16px] text-black font-lato-bold">{currentTypeLabel}</Text>
+                    <Text className="shrink text-body-lg text-black font-lato-bold">{currentTypeLabel}</Text>
                     <Pressable
                         className="p-1 relative"
                         onPress={handleNotifications}
@@ -211,10 +210,10 @@ export default function PropertyType() {
 
                 <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
                     <View className="flex-row px-5 mt-3 gap-2.5">
-                        <View className="flex-1 flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 h-[44px]">
+                        <View className="flex-1 flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 min-h-[44px]">
                             <Ionicons name="search" size={18} color="#9CA3AF" />
-                            <TextInput
-                                className="flex-1 text-[13px] text-black ml-2 font-lato-regular"
+                            <FormInput
+                                className="flex-1 text-secondary text-black ml-2 font-lato-regular"
                                 placeholder="Search"
                                 placeholderTextColor="#9CA3AF"
                                 value={searchQuery}
@@ -227,7 +226,7 @@ export default function PropertyType() {
                     </View>
 
                     <View className="flex-row items-center justify-between px-5 mt-8 mb-4">
-                        <Text className="text-sm text-black font-lato-bold">Listing Property ({filteredProperties.length})</Text>
+                        <Text className="shrink text-sm text-black font-lato-bold">Listing Property ({filteredProperties.length})</Text>
                     </View>
 
                     {loading ? (
@@ -274,7 +273,7 @@ export default function PropertyType() {
                             }}
                         >
                             <View style={{ height: 52, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#EEF0F4' }}>
-                                <Text style={{ fontSize: 18, fontWeight: '700', color: '#111827' }}>Filter</Text>
+                                <Text style={{ flexShrink: 1, fontSize: 18, fontWeight: '700', color: '#111827' }}>Filter</Text>
                                 <Pressable
                                     onPress={handleCloseFilter}
                                     hitSlop={12}
@@ -286,9 +285,9 @@ export default function PropertyType() {
                                 </Pressable>
                             </View>
 
-                            <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 16 }}>
+                            <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                                    <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827' }}>Price Range</Text>
+                                    <Text style={{ flexShrink: 1, fontSize: 16, fontWeight: '700', color: '#111827' }}>Price Range</Text>
                                     <Pressable onPress={handleResetFilters} hitSlop={8}>
                                         <Text style={{ fontSize: 13, fontWeight: '700', color: '#4A43EC' }}>Clear All</Text>
                                     </Pressable>
@@ -300,18 +299,18 @@ export default function PropertyType() {
                                     onDragStart={() => setBudgetDragging(true)}
                                     onDragEnd={() => setBudgetDragging(false)}
                                 />
-                            </View>
+                            </ScrollView>
 
                             <View style={{ paddingHorizontal: 16, paddingTop: 9, paddingBottom: Math.max(insets.bottom, 12), flexDirection: 'row', gap: 10, borderTopWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' }}>
                                 <Pressable
                                     onPress={handleCloseFilter}
-                                    style={{ flex: 1, height: 48, borderRadius: 10, borderWidth: 1.5, borderColor: '#4A43EC', alignItems: 'center', justifyContent: 'center' }}
+                                    style={{ flex: 1, minHeight: 48, borderRadius: 10, borderWidth: 1.5, borderColor: '#4A43EC', alignItems: 'center', justifyContent: 'center' }}
                                 >
                                     <Text style={{ color: '#4A43EC', fontWeight: '700' }}>Back</Text>
                                 </Pressable>
                                 <Pressable
                                     onPress={handleApplyFilters}
-                                    style={{ flex: 1, height: 48, borderRadius: 10, backgroundColor: '#4A43EC', alignItems: 'center', justifyContent: 'center' }}
+                                    style={{ flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: '#4A43EC', alignItems: 'center', justifyContent: 'center' }}
                                 >
                                     <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>Apply</Text>
                                 </Pressable>
@@ -320,9 +319,9 @@ export default function PropertyType() {
                     </Pressable>
                 </Modal>
 
-                <PropertyDetailSheet 
+                <PropertyDetailSheet
                     visible={propertySheetVisible}
-                    item={selectedProperty} 
+                    item={selectedProperty}
                     loading={propertyDetailLoading}
                     error={propertyDetailError}
                     onClose={handleClosePropertySheet}
@@ -337,12 +336,12 @@ export default function PropertyType() {
 
             <View
                 className="flex-row items-center justify-between px-5 pb-3 mt-2"
-                style={{ paddingTop: Platform.OS === "android" ? StatusBar.currentHeight + 8 : 45 }}
+                style={{ paddingTop: insets.top + 8 }}
             >
                 <Pressable onPress={() => router.back()} className="p-1">
                     <Ionicons name="arrow-back" size={22} color="black" />
                 </Pressable>
-                <Text className="text-[16px] text-black font-lato-bold">Property type</Text>
+                <Text className="shrink text-body-lg text-black font-lato-bold">Property type</Text>
                 <Pressable
                     className="p-1 relative"
                     onPress={handleNotifications}
@@ -358,10 +357,10 @@ export default function PropertyType() {
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
                 <View className="flex-row px-5 mt-3 gap-2.5">
-                    <View className="flex-1 flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 h-[44px]">
+                    <View className="flex-1 flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 min-h-[44px]">
                         <Ionicons name="search" size={18} color="#9CA3AF" />
-                        <TextInput
-                            className="flex-1 text-[13px] text-black ml-2 font-lato-regular"
+                        <FormInput
+                            className="flex-1 text-secondary text-black ml-2 font-lato-regular"
                             placeholder="Search"
                             placeholderTextColor="#9CA3AF"
                             value={searchQuery}
@@ -371,7 +370,7 @@ export default function PropertyType() {
                 </View>
 
                 <View className="px-5 mt-8 mb-4">
-                    <Text className="text-[15px] text-black font-lato-bold tracking-wider">PROPERTY TYPES</Text>
+                    <Text className="text-body-md text-black font-lato-bold tracking-wider">PROPERTY TYPES</Text>
                 </View>
 
                 <View className="flex-row flex-wrap justify-between mb-[30px] px-5">
@@ -381,7 +380,7 @@ export default function PropertyType() {
                 </View>
 
                 <View className="px-5 mb-4">
-                    <Text className="text-[15px] text-black font-lato-bold tracking-wider">UPCOMING PROJECTS</Text>
+                    <Text className="text-body-md text-black font-lato-bold tracking-wider">UPCOMING PROJECTS</Text>
                 </View>
 
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: 20, paddingRight: 10 }}>
@@ -389,16 +388,16 @@ export default function PropertyType() {
                         <View key={project.id} className="w-[290px] flex-row bg-[#F4F7FF] rounded-lg overflow-hidden mr-[15px] h-[130px]">
                             <Image source={project.image} className="w-[35%] h-full" resizeMode="cover" />
                             <View className="flex-1 p-2.5 justify-center border-2 border-[#4A43EC] border-l-0 rounded-r-lg">
-                                <Text className="text-[15px] text-black font-lato-bold mb-0.5" numberOfLines={1}>
+                                <Text className="text-body-md text-black font-lato-bold mb-0.5" numberOfLines={1}>
                                     {project.title}
                                 </Text>
-                                <Text className="text-[12px] text-gray-400 font-lato-regular mb-3">
+                                <Text className="text-caption text-gray-400 font-lato-regular mb-3">
                                     {project.developer}
                                 </Text>
-                                <Text className="text-[12px] text-gray-500 font-lato-regular mb-3">
+                                <Text className="text-caption text-gray-500 font-lato-regular mb-3">
                                     {project.description}
                                 </Text>
-                                <Text className="text-[15px] text-black font-lato-bold">
+                                <Text className="text-body-md text-black font-lato-bold">
                                     {project.price}
                                 </Text>
                             </View>

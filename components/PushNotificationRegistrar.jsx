@@ -21,10 +21,7 @@ export default function PushNotificationRegistrar() {
     });
 
     useEffect(() => {
-        console.log('[PushNotificationRegistrar] Auth state changed', {
-            isLoggedIn,
-            hasAuthToken: Boolean(token),
-        });
+
 
         if (!isLoggedIn || !token) {
             lastAttemptedTokenRef.current = null;
@@ -32,9 +29,7 @@ export default function PushNotificationRegistrar() {
         }
 
         if (lastAttemptedTokenRef.current === token) {
-            console.log('[PushNotificationRegistrar] Registration flow skipped', {
-                reason: 'Already attempted for current auth token',
-            });
+
             return;
         }
 
@@ -46,16 +41,11 @@ export default function PushNotificationRegistrar() {
             try {
                 await registerBrokerPushNotifications({ authToken: token });
                 if (isActive) {
-                    console.log('[PushNotificationRegistrar] Registration flow completed', {
-                        status: 'completed',
-                    });
+
                 }
             } catch (err) {
                 if (isActive) {
-                    console.log('[PushNotificationRegistrar] Registration flow completed', {
-                        status: 'failed',
-                        message: err?.message || String(err),
-                    });
+
                 }
             }
         };

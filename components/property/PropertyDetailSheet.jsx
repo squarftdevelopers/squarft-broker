@@ -1,10 +1,11 @@
+import { useLayout } from "../../utils/useLayout";
 import {
   View,
   Text,
   Image,
   TouchableOpacity,
-  Dimensions,
   ActivityIndicator,
+  ScrollView,
   Modal,
   Pressable,
 } from "react-native";
@@ -17,7 +18,6 @@ import { formatTextValue, formatReraStatus, firstValue } from "../../utils/prope
 
 const naksha = require("../../assets/images/building_naksha.png");
 
-const { width } = Dimensions.get("window");
 
 const AMENITY_ICONS = {
   Gymnasium: { icon: "dumbbell", color: "#0645A5" },
@@ -216,10 +216,11 @@ export default function PropertyDetailSheet({
   loading = false,
   error = null,
 }) {
+    const { insets } = useLayout();
   const floorPlanVisible = false;
   const [zoomVisible, setZoomVisible] = useState(false);
   const [galleryVisible, setGalleryVisible] = useState(false);
-  const [activeTab, setActiveTab] = useState("detail"); 
+  const [activeTab, setActiveTab] = useState("detail");
 
   if (!item) return null;
 
@@ -232,20 +233,13 @@ export default function PropertyDetailSheet({
   // Get category to determine if residential or commercial
   const category = String(firstValue(item, ["category", "type", "property_category"]) || "").toLowerCase();
   const isResidential = category.includes("residential");
-  
+
   const propertySubType = formatTextValue(firstValue(item, ["sub_type", "property_subtype"]));
 
   const getPropertySubtype = () => {
     // 🔍 DEBUG: Log what data we're working with
-    console.log('🏠 [PropertyDetailSheet] getPropertySubtype DEBUG:', {
-      isResidential,
-      bedrooms: item?.bedrooms,
-      kind_of_property: item?.kind_of_property,
-      property_subtype: item?.property_subtype,
-      sub_type: item?.sub_type,
-      item_keys: Object.keys(item || {})
-    });
-    
+
+
     if (isResidential) {
       const description = firstValue(item, ["description"]);
       if (String(description || "").toLowerCase().includes("bhk")) {
@@ -254,24 +248,24 @@ export default function PropertyDetailSheet({
 
       // Legacy fallback for properties created before BHK moved to description.
       const bedroomsCount = firstValue(item, ["bedrooms"]);
-      
-      console.log('🔍 [PropertyDetailSheet] bedroomsCount from firstValue:', bedroomsCount);
-      
+
+
+
       if (bedroomsCount && !isNaN(bedroomsCount)) {
         const num = parseInt(bedroomsCount);
         const result = num >= 5 ? "5+ BHK" : `${num} BHK`;
-        console.log('✅ [PropertyDetailSheet] Returning BHK from bedrooms:', result);
+
         return [propertySubType, result].filter(Boolean).join(" · ");
       }
-      
+
       // Fallback: Check legacy kind_of_property field for backward compatibility
       const bhkType = firstValue(item, [
         "kind_of_property",
-      
+
       ]);
-      
-      console.log('🔍 [PropertyDetailSheet] bhkType from kind_of_property:', bhkType);
-      
+
+
+
       if (bhkType) {
         const bhkStr = String(bhkType).toLowerCase();
         // If already formatted as "3_bhk" or "3 bhk"
@@ -285,16 +279,16 @@ export default function PropertyDetailSheet({
           return [propertySubType, legacyBhk].filter(Boolean).join(" · ");
         }
       }
-    } 
-    
+    }
+
     // For commercial or if BHK not found, show property type/subtype
     const fallback = propertySubType;
-    console.log('🔍 [PropertyDetailSheet] Returning fallback property_subtype:', fallback);
+
     return fallback;
   };
-  
+
   const propertySubtype = getPropertySubtype();
-  
+
   const reraStatus = formatReraStatus(firstValue(item, [
     "approval_status",      // Primary field - the actual approval status from DB
     "rera_approval_status",
@@ -346,30 +340,31 @@ export default function PropertyDetailSheet({
   return (
     <>
       <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'flex-end' }} onPress={onClose}>
-          <Pressable style={{ height: '82%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' }} onPress={() => {}}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'flex-end' }}>
+          <Pressable accessibilityLabel="Dismiss" onPress={onClose} style={{ flex: 1 }} />
+        <View style={{ height: '82%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' }}>
             <View style={{ height: 52, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderColor: '#EEF0F4' }}>
               <View style={{ width: 48, height: 4, borderRadius: 2, backgroundColor: '#D1D5DB' }} />
               <Pressable onPress={onClose} hitSlop={12} style={{ position: 'absolute', right: 14, width: 34, height: 34, borderRadius: 17, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 20, color: '#111827', lineHeight: 22 }}>×</Text>
+                <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 20, color: '#111827', lineHeight: 22 }}>×</Text>
               </Pressable>
             </View>
-        <View style={{ flex: 1, paddingBottom: 82 }}>
+        <View style={{ flex: 1 }}>
           {activeTab === "followup" && (
             <View className="items-center py-3 ">
-              <Text className="text-[16px] font-manrope-bold text-[#0F172A] mb-6">Follow Up</Text>
+              <Text className="text-body-lg font-manrope-bold text-[#0F172A] mb-6">Follow Up</Text>
             </View>
           )}
 
           {activeTab === "detail" ? (
-            <View
+            <ScrollView style={{ flex: 1 }}
               showsVerticalScrollIndicator={false}
               className="mx-5 mb-2"
             >
               {error ? (
                 <View className="mx-4 mt-4 rounded-2xl bg-[#FFF1EF] border border-[#FFD7CF] px-4 py-3">
-                  <Text className="text-[12px] font-manrope-bold text-[#B42318]">Could not load latest details</Text>
-                  <Text className="text-[11px] font-manrope-medium text-[#B42318] mt-1">{error}</Text>
+                  <Text className="text-caption font-manrope-bold text-[#B42318]">Could not load latest details</Text>
+                  <Text className="text-fine font-manrope-medium text-[#B42318] mt-1">{error}</Text>
                 </View>
               ) : null}
 
@@ -416,7 +411,7 @@ export default function PropertyDetailSheet({
                   }}
                 >
                   <MaterialCommunityIcons name="check-decagram" size={16} color="#0052CC" />
-                  <Text style={{ fontSize: 10, fontWeight: "700", color: "#0052CC", letterSpacing: 0.2 }}>SQUARFT VERIFIED</Text>
+                  <Text style={{ flexShrink: 1, fontSize: 10, fontWeight: "700", color: "#0052CC", letterSpacing: 0.2 }}>SQUARFT VERIFIED</Text>
                 </View>
 
                 <TouchableOpacity
@@ -429,14 +424,14 @@ export default function PropertyDetailSheet({
                     padding: 6,
                   }}
                 >
-            
+
                 </TouchableOpacity>
               </TouchableOpacity>
 
               {/* Header Details */}
-              <View className="flex-row items-center gap-5 mx-5 mt-3 mb-3.5">
-                <Text className="text-[12px] font-manrope-regular text-gray-500" numberOfLines={1}>{locationLabel || "Location not provided"}</Text>
-                <Text className="text-[12px] font-manrope-regular text-gray-500">• Status: {item.status || "Active"}</Text>
+              <View className="flex-row items-center flex-wrap gap-2 mx-5 mt-3 mb-3.5">
+                <Text className="shrink text-caption font-manrope-regular text-gray-500" numberOfLines={1}>{locationLabel || "Location not provided"}</Text>
+                <Text className="shrink text-caption font-manrope-regular text-gray-500">• Status: {item.status || "Active"}</Text>
               </View>
 
               <View style={{ marginHorizontal: 20, marginBottom: 9, borderBottomWidth: 1, borderBottomColor: "#D1D5DB", borderStyle: "dashed" }} />
@@ -445,22 +440,22 @@ export default function PropertyDetailSheet({
               <View className="mx-5 mb-2">
                 <View className="flex-row items-center justify-between mb-2">
                   <View>
-                    <Text className="text-[12px] font-manrope-bold text-gray-500 uppercase">{propertySubtype || item.category || "Property"}</Text>
-                    <Text className="text-[16px] font-manrope-extrabold text-[#0F172A]">{item.title || item.name || 'Property'}</Text>
-                    <Text className="text-[15px] font-manrope-bold text-[#4A43EC] mt-0.5">{priceFormatted}</Text>
+                    <Text className="text-caption font-manrope-bold text-gray-500 uppercase">{propertySubtype || item.category || "Property"}</Text>
+                    <Text className="text-body-lg font-manrope-extrabold text-[#0F172A]">{item.title || item.name || 'Property'}</Text>
+                    <Text className="text-body-md font-manrope-bold text-[#4A43EC] mt-0.5">{priceFormatted}</Text>
                   </View>
-              
+
                 </View>
 
                 {floorPlanVisible && (
                   <View className="mt-2 rounded-2xl overflow-hidden bg-[#F8FAFC] items-center py-5" style={{ borderWidth: 1, borderColor: "#E0E8FF" }}>
-                    <TouchableOpacity onPress={() => setZoomVisible(true)} activeOpacity={0.85}>
-                      <Image source={naksha} style={{ width: width * 0.75, height: 200 }} resizeMode="contain" />
+                    <TouchableOpacity style={{ width: "100%" }} onPress={() => setZoomVisible(true)} activeOpacity={0.85}>
+                      <Image source={naksha} style={{ width: "100%", height: 200 }} resizeMode="contain" />
                       <View style={{ position: "absolute", bottom: 6, right: 6, backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 12, padding: 5 }}>
                         <MaterialCommunityIcons name="magnify-plus-outline" size={16} color="#fff" />
                       </View>
                     </TouchableOpacity>
-                    <Text className="text-[11px] font-manrope-regular text-gray-400 mt-2">{propertySubtype} · {item.areaSqft || item.area} sq.ft.</Text>
+                    <Text className="text-fine font-manrope-regular text-gray-400 mt-2">{propertySubtype} · {item.areaSqft || item.area} sq.ft.</Text>
                   </View>
                 )}
               </View>
@@ -476,10 +471,10 @@ export default function PropertyDetailSheet({
                   <View
                     key={stat.label}
                     className="bg-[#F1F3FF] border border-[#E0E8FF] rounded-2xl p-4 py-4 mb-4"
-                    style={{ width: (width - 68) / 2 - 6 }}
+                    style={{ width: "48%" }}
                   >
-                    <Text className="text-[10px] font-manrope-bold text-gray-400 tracking-widest">{stat.label}</Text>
-                    <Text className="text-[16px] font-manrope-bold text-[#041B3C]">{stat.value}</Text>
+                    <Text className="text-micro font-manrope-bold text-gray-400 tracking-widest">{stat.label}</Text>
+                    <Text className="text-body-lg font-manrope-bold text-[#041B3C]">{stat.value}</Text>
                   </View>
                 ))}
               </View>
@@ -487,7 +482,7 @@ export default function PropertyDetailSheet({
               {/* Amenities Section */}
               {!loading && amenitiesList.length > 0 ? (
               <View className="mx-4 bg-white border border-[#E0E8FF] rounded-2xl p-4 px-4.5 mb-3">
-                <Text className="text-[15px] font-manrope-bold text-[#0B2855] mb-3.5">World-Class Amenities</Text>
+                <Text className="text-body-md font-manrope-bold text-[#0B2855] mb-3.5">World-Class Amenities</Text>
                 <View className="flex-row flex-wrap">
                   {amenitiesList.map((a, i) => (
                     <AmenityItem key={`${a}-${i}`} label={a} />
@@ -495,33 +490,33 @@ export default function PropertyDetailSheet({
                 </View>
               </View>
               ) : null}
-            </View>
+            </ScrollView>
           ) : (
-            <View
+            <ScrollView style={{ flex: 1 }}
               showsVerticalScrollIndicator={false}
               className="mx-5 mb-5"
             >
               {error ? (
                 <View className="py-10 items-center px-6">
                   <Feather name="alert-circle" size={34} color="#FE8A71" />
-                  <Text className="text-[13px] font-manrope-bold text-[#B42318] mt-3 text-center">Could not load follow ups</Text>
-                  <Text className="text-[11px] font-manrope-medium text-[#B42318] mt-1 text-center">{error}</Text>
+                  <Text className="text-secondary font-manrope-bold text-[#B42318] mt-3 text-center">Could not load follow ups</Text>
+                  <Text className="text-fine font-manrope-medium text-[#B42318] mt-1 text-center">{error}</Text>
                 </View>
               ) : loading ? (
                 <View className="py-10 items-center">
                   <ActivityIndicator size="small" color="#4A43EC" />
-                  <Text className="text-[12px] font-manrope-medium text-gray-400 mt-3">Loading...</Text>
+                  <Text className="text-caption font-manrope-medium text-gray-400 mt-3">Loading...</Text>
                 </View>
               ) : (
                 <>
                   {/* ── Visits Section ── */}
                   {visits.length > 0 && (
                     <View className="mb-4">
-                      <Text className="text-[12px] font-manrope-bold text-gray-400 uppercase tracking-widest mb-2.5">Site Visits</Text>
+                      <Text className="text-caption font-manrope-bold text-gray-400 uppercase tracking-widest mb-2.5">Site Visits</Text>
 
                       {upcomingVisits.length > 0 && (
                         <View className="mb-3">
-                          <Text className="text-[10px] font-manrope-bold text-[#027A48] uppercase mb-2">📅 Upcoming</Text>
+                          <Text className="text-micro font-manrope-bold text-[#027A48] uppercase mb-2">📅 Upcoming</Text>
                           {upcomingVisits.map(v => (
                             <View key={v.id} className="bg-white border border-[#D1FAE5] rounded-[16px] p-4 mb-2.5" style={{ elevation: 1, shadowColor: '#027A48', shadowOpacity: 0.05, shadowRadius: 4 }}>
                               <View className="flex-row items-center justify-between mb-2">
@@ -529,14 +524,14 @@ export default function PropertyDetailSheet({
                                   <Text className="text-[9px] font-manrope-bold" style={{ color: v.statusColor }}>{v.statusLabel}</Text>
                                 </View>
                                 {v.leadTemperature === 'hot' && (
-                                  <Text className="text-[9px] font-manrope-bold text-[#B42318]">🔥 Hot Lead</Text>
+                                  <Text className="shrink text-[9px] font-manrope-bold text-[#B42318]">🔥 Hot Lead</Text>
                                 )}
                               </View>
-                              <Text className="text-[14px] font-manrope-extrabold text-[#0F172A]">{v.customerName}</Text>
+                              <Text className="text-body font-manrope-extrabold text-[#0F172A]">{v.customerName}</Text>
                               {v.slotDisplay && (
                                 <View className="flex-row items-center gap-1.5 mt-1">
                                   <MaterialCommunityIcons name="clock-outline" size={12} color="#64748B" />
-                                  <Text className="text-[11px] font-manrope-medium text-gray-500">{v.slotDisplay}</Text>
+                                  <Text className="shrink text-fine font-manrope-medium text-gray-500">{v.slotDisplay}</Text>
                                 </View>
                               )}
                               <View className="h-[1px] bg-gray-100 w-full my-2.5" />
@@ -544,7 +539,7 @@ export default function PropertyDetailSheet({
                                 <View className="w-7 h-7 rounded-full bg-gray-100 items-center justify-center border border-gray-300">
                                   <Text className="text-[9px] font-manrope-bold text-gray-700">{v.officerInitials}</Text>
                                 </View>
-                                <Text className="text-[11px] font-manrope-medium text-gray-600">{v.salesOfficer}</Text>
+                                <Text className="shrink text-fine font-manrope-medium text-gray-600">{v.salesOfficer}</Text>
                               </View>
                             </View>
                           ))}
@@ -553,7 +548,7 @@ export default function PropertyDetailSheet({
 
                       {pastVisits.length > 0 && (
                         <View className="mb-3">
-                          <Text className="text-[10px] font-manrope-bold text-gray-400 uppercase mb-2">🕐 Past Visits</Text>
+                          <Text className="text-micro font-manrope-bold text-gray-400 uppercase mb-2">🕐 Past Visits</Text>
                           {pastVisits.map(v => (
                             <View key={v.id} className="bg-white border border-gray-100 rounded-[16px] p-4 mb-2.5" style={{ elevation: 1, shadowColor: '#000', shadowOpacity: 0.03, shadowRadius: 3 }}>
                               <View className="flex-row items-center justify-between mb-2">
@@ -561,25 +556,25 @@ export default function PropertyDetailSheet({
                                   <Text className="text-[9px] font-manrope-bold" style={{ color: v.statusColor }}>{v.statusLabel}</Text>
                                 </View>
                                 {v.leadTemperature === 'hot' && (
-                                  <Text className="text-[9px] font-manrope-bold text-[#B42318]">🔥 Hot</Text>
+                                  <Text className="shrink text-[9px] font-manrope-bold text-[#B42318]">🔥 Hot</Text>
                                 )}
                               </View>
-                              <Text className="text-[14px] font-manrope-extrabold text-[#0F172A]">{v.customerName}</Text>
+                              <Text className="text-body font-manrope-extrabold text-[#0F172A]">{v.customerName}</Text>
                               {v.slotDisplay && (
                                 <View className="flex-row items-center gap-1.5 mt-1">
                                   <MaterialCommunityIcons name="clock-outline" size={12} color="#94A3B8" />
-                                  <Text className="text-[11px] font-manrope-medium text-gray-400">{v.slotDisplay}</Text>
+                                  <Text className="shrink text-fine font-manrope-medium text-gray-400">{v.slotDisplay}</Text>
                                 </View>
                               )}
                               {v.note && (
-                                <Text className="text-[11px] font-manrope-regular text-gray-400 mt-1.5 italic">{v.note}</Text>
+                                <Text className="text-fine font-manrope-regular text-gray-400 mt-1.5 italic">{v.note}</Text>
                               )}
                               <View className="h-[1px] bg-gray-100 w-full my-2.5" />
                               <View className="flex-row items-center gap-2">
                                 <View className="w-7 h-7 rounded-full bg-gray-100 items-center justify-center border border-gray-300">
                                   <Text className="text-[9px] font-manrope-bold text-gray-700">{v.officerInitials}</Text>
                                 </View>
-                                <Text className="text-[11px] font-manrope-medium text-gray-600">{v.salesOfficer}</Text>
+                                <Text className="shrink text-fine font-manrope-medium text-gray-600">{v.salesOfficer}</Text>
                               </View>
                             </View>
                           ))}
@@ -591,15 +586,15 @@ export default function PropertyDetailSheet({
                   {/* ── Deal Stages Section ── */}
                   {followUps.length > 0 ? (
                     <View>
-                      <Text className="text-[12px] font-manrope-bold text-gray-400 uppercase tracking-widest mb-2.5">Active Deals</Text>
+                      <Text className="text-caption font-manrope-bold text-gray-400 uppercase tracking-widest mb-2.5">Active Deals</Text>
                       {followUps.map(f => (
                         <View key={f.id} className="bg-white border border-gray-100 rounded-[18px] mb-4" style={{ elevation: 2, shadowColor: '#101828', shadowOpacity: 0.06, shadowRadius: 6, overflow: 'hidden' }}>
                           {/* Deal header */}
                           <View className="flex-row items-center justify-between px-4 pt-4 pb-3">
                             <View className="flex-1 mr-2">
-                              <Text className="text-[15px] font-manrope-extrabold text-[#0F172A]">{f.customerName}</Text>
+                              <Text className="text-body-md font-manrope-extrabold text-[#0F172A]">{f.customerName}</Text>
                               {f.nextEvent && (
-                                <Text className="text-[11px] font-manrope-medium text-gray-500 mt-0.5">{f.nextEvent}</Text>
+                                <Text className="text-fine font-manrope-medium text-gray-500 mt-0.5">{f.nextEvent}</Text>
                               )}
                             </View>
                             <View className="px-3 py-1 rounded-full" style={{ backgroundColor: f.statusBg }}>
@@ -635,7 +630,7 @@ export default function PropertyDetailSheet({
                                     )}
                                   </View>
                                   <Text
-                                    className="text-[12px] flex-1"
+                                    className="text-caption flex-1"
                                     style={{
                                       fontFamily: isCurrent ? 'Manrope-Bold' : isDone ? 'Manrope-SemiBold' : 'Manrope-Regular',
                                       color: isCurrent ? '#4A43EC' : isDone ? '#027A48' : '#94A3B8',
@@ -661,9 +656,9 @@ export default function PropertyDetailSheet({
                             <Text className="text-[9px] font-manrope-bold text-gray-400 uppercase mb-1.5">Sales Officer</Text>
                             <View className="flex-row items-center gap-2.5">
                               <View className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center border border-gray-300">
-                                <Text className="text-[10px] font-manrope-bold text-gray-800">{f.officerInitials}</Text>
+                                <Text className="text-micro font-manrope-bold text-gray-800">{f.officerInitials}</Text>
                               </View>
-                              <Text className="text-[12px] font-manrope-bold text-[#333]">{f.salesOfficer}</Text>
+                              <Text className="shrink text-caption font-manrope-bold text-[#333]">{f.salesOfficer}</Text>
                             </View>
                           </View>
                         </View>
@@ -672,45 +667,45 @@ export default function PropertyDetailSheet({
                   ) : visits.length === 0 ? (
                     <View className="py-10 items-center px-6">
                       <Feather name="clipboard" size={34} color="#CBD5E1" />
-                      <Text className="text-[13px] font-manrope-bold text-[#64748B] mt-3 text-center">No activity yet</Text>
-                      <Text className="text-[11px] font-manrope-medium text-gray-400 mt-1 text-center">
+                      <Text className="text-secondary font-manrope-bold text-[#64748B] mt-3 text-center">No activity yet</Text>
+                      <Text className="text-fine font-manrope-medium text-gray-400 mt-1 text-center">
                         Visits and deals for this property will appear here.
                       </Text>
                     </View>
                   ) : null}
                 </>
               )}
-            </View>
+            </ScrollView>
           )}
 
           {/* Footer Tabs */}
-          <View className="px-5 pt-3 flex-row gap-3 border-t border-gray-100 bg-white" style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingBottom: 16, elevation: 8, shadowColor: "#101828", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: -3 } }}>
+          <View className="px-5 pt-3 flex-row gap-3 border-t border-gray-100 bg-white" style={{ paddingBottom: Math.max(16, insets.bottom), elevation: 8, shadowColor: "#101828", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: -3 } }}>
             <TouchableOpacity
               onPress={() => setActiveTab("detail")}
               className="flex-1 rounded-2xl py-4 items-center justify-center"
-              style={{ 
-                backgroundColor: activeTab === "detail" ? "#4A43EC" : "#fff", 
-                borderWidth: 1, 
-                borderColor: activeTab === "detail" ? "#4A43EC" : "#E2E8F0" 
+              style={{
+                backgroundColor: activeTab === "detail" ? "#4A43EC" : "#fff",
+                borderWidth: 1,
+                borderColor: activeTab === "detail" ? "#4A43EC" : "#E2E8F0"
               }}
             >
-              <Text className="text-[14px] font-manrope-bold" style={{ color: activeTab === "detail" ? "#fff" : "#4A43EC" }}>Property Detail</Text>
+              <Text className="text-body font-manrope-bold" style={{ color: activeTab === "detail" ? "#fff" : "#4A43EC" }}>Property Detail</Text>
             </TouchableOpacity>
        <TouchableOpacity
               onPress={() => setActiveTab("followup")}
               className="flex-1 rounded-2xl py-4 items-center justify-center"
-              style={{ 
-                backgroundColor: activeTab === "followup" ? "#4A43EC" : "#fff", 
-                borderWidth: 1, 
-                borderColor: activeTab === "followup" ? "#4A43EC" : "#E2E8F0" 
+              style={{
+                backgroundColor: activeTab === "followup" ? "#4A43EC" : "#fff",
+                borderWidth: 1,
+                borderColor: activeTab === "followup" ? "#4A43EC" : "#E2E8F0"
               }}
             >
-              <Text className="text-[14px] font-manrope-bold" style={{ color: activeTab === "followup" ? "#fff" : "#4A43EC" }}>Follow Ups</Text>
+              <Text className="text-body font-manrope-bold" style={{ color: activeTab === "followup" ? "#fff" : "#4A43EC" }}>Follow Ups</Text>
             </TouchableOpacity>
           </View>
         </View>
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
 
       <ZoomableImage

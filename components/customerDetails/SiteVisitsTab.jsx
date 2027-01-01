@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  ScrollView,
   Modal,
   Pressable,
   Text,
@@ -58,13 +59,13 @@ const getStatusStyle = (status) => {
   }
 };
 
-function Detail({ label, value, multiline = false }) {
+function Detail({ label, value }) {
   const displayValue = cleanText(value);
   if (!displayValue) return null;
   return (
     <View style={{ minHeight: 34, paddingVertical: 6, flexDirection: 'row', alignItems: 'flex-start', borderBottomWidth: 1, borderBottomColor: '#F1F2F6' }}>
       <Text style={{ width: '35%', paddingRight: 6, color: '#8B92A0', fontSize: 10, lineHeight: 15, fontWeight: '700' }}>{label}</Text>
-      <Text numberOfLines={multiline ? 3 : 2} style={{ flex: 1, minWidth: 0, flexShrink: 1, color: '#172033', fontSize: 12, lineHeight: 16 }}>
+      <Text style={{ flex: 1, minWidth: 0, flexShrink: 1, color: '#172033', fontSize: 12, lineHeight: 16 }}>
         {displayValue}
       </Text>
     </View>
@@ -109,22 +110,18 @@ function SiteVisitDetailsSheet({ visit, onClose }) {
     { label: 'OTHER PROPERTIES', value: additionalProperties, multiline: true },
     { label: 'CUSTOMER REVIEW', value: review, multiline: true },
   ].filter((detail) => cleanText(detail.value));
-  const detailsHeight = details.reduce((height, detail) => height + (detail.multiline ? 60 : 36), 0);
-  const sheetHeight = Math.min(
-    windowHeight * 0.86,
-    124 + detailsHeight + Math.max(insets.bottom, 12)
-  );
+  const sheetHeight = Math.min(windowHeight * 0.86, windowHeight - insets.top);
+
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable
+      <View
         style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'flex-end' }}
-        onPress={onClose}
       >
-        <Pressable
-          onPress={() => {}}
+        <Pressable accessibilityLabel="Dismiss" onPress={onClose} style={{ flex: 1 }} />
+        <View
           style={{
-            height: sheetHeight,
+            maxHeight: sheetHeight,
             width: '100%',
             backgroundColor: '#FFFFFF',
             borderTopLeftRadius: 24,
@@ -133,7 +130,7 @@ function SiteVisitDetailsSheet({ visit, onClose }) {
             paddingBottom: Math.max(insets.bottom, 12),
           }}
         >
-          <View style={{ height: 56, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#EEF0F4' }}>
+          <View style={{ minHeight: 56, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#EEF0F4' }}>
             <Text numberOfLines={1} style={{ flex: 1, marginRight: 12, fontSize: 17, fontWeight: '700', color: '#111827' }}>
               Site Visit Details
             </Text>
@@ -148,7 +145,7 @@ function SiteVisitDetailsSheet({ visit, onClose }) {
             </Pressable>
           </View>
 
-          <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 12 }}>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
               <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: '#F1F0FF', alignItems: 'center', justifyContent: 'center', marginRight: 10 }}>
                 <Ionicons name="location" size={20} color="#4A43EC" />
@@ -169,9 +166,9 @@ function SiteVisitDetailsSheet({ visit, onClose }) {
             </View>
 
             {details.map((detail) => <Detail key={detail.label} {...detail} />)}
-          </View>
-        </Pressable>
-      </Pressable>
+          </ScrollView>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -208,7 +205,7 @@ function VisitCard({ visit, onPress }) {
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12 }}>
         <Ionicons name="calendar-outline" size={15} color="#697386" />
-        <Text style={{ color: '#4B5563', fontSize: 12, marginLeft: 6 }}>
+        <Text style={{ flexShrink: 1, color: '#4B5563', fontSize: 12, marginLeft: 6 }}>
           {[visitDate, visitTime].filter(Boolean).join(' • ') || 'Schedule not available'}
         </Text>
       </View>

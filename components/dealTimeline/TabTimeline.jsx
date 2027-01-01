@@ -106,15 +106,15 @@ const TabTimeline = memo(function TabTimeline({ timeline = [], currentStageIndex
     return (
         <View>
             <View className="flex-row justify-between items-center mb-5">
-                <Text className="text-[14px] font-manrope-bold text-[#111827]">Timeline Progress</Text>
+                <Text className="shrink text-body font-manrope-bold text-[#111827]">Timeline Progress</Text>
                 <View className="bg-[#EEEDFF] px-2.5 py-1 rounded-full">
-                    <Text className="text-[10px] font-manrope-bold text-[#4F48ED]">Stage {currentStage} of {items.length || 1}</Text>
+                    <Text className="text-micro font-manrope-bold text-[#4F48ED]">Stage {currentStage} of {items.length || 1}</Text>
                 </View>
             </View>
 
             {items.length === 0 ? (
                 <View className="rounded-xl bg-[#F8F7FF] px-4 py-5">
-                    <Text className="text-[12px] font-inter-medium text-[#6B7280]">Timeline details are not available yet.</Text>
+                    <Text className="text-caption font-inter-medium text-[#6B7280]">Timeline details are not available yet.</Text>
                 </View>
             ) : <View className="relative">
                 {/* Static grey track */}
@@ -165,11 +165,11 @@ const TabTimeline = memo(function TabTimeline({ timeline = [], currentStageIndex
                     >
                         {item.unit && (
                             <View className="mt-2 mb-1 rounded-lg border border-[#EBE5FF] bg-[#FCFAFF] px-3 py-2.5">
-                                <Text className="text-[12px] font-inter-bold text-[#111827]">
+                                <Text className="text-caption font-inter-bold text-[#111827]">
                                     Unit {item.unit.unit_code || item.unit.title}
                                 </Text>
                                 {!![item.unit.configuration, item.unit.tower_name, item.unit.floor_name, item.unit.range_name].filter(Boolean).length && (
-                                    <Text className="mt-1 text-[11px] font-inter-medium text-[#6B7280]">
+                                    <Text className="mt-1 text-fine font-inter-medium text-[#6B7280]">
                                         {[item.unit.configuration, item.unit.tower_name && `Tower ${item.unit.tower_name}`, item.unit.floor_name && `Floor ${item.unit.floor_name}`, item.unit.range_name].filter(Boolean).join(' · ')}
                                     </Text>
                                 )}
@@ -182,7 +182,7 @@ const TabTimeline = memo(function TabTimeline({ timeline = [], currentStageIndex
                                 ))}
                                 {item.extraImagesCount > 0 && (
                                     <View className="w-[36px] h-[36px] bg-[#F3F4F6] rounded-[8px] justify-center items-center">
-                                        <Text className="text-[10px] font-inter-semibold text-[#4B5563]">+{item.extraImagesCount}</Text>
+                                        <Text className="text-micro font-inter-semibold text-[#4B5563]">+{item.extraImagesCount}</Text>
                                     </View>
                                 )}
                             </View>
@@ -190,7 +190,7 @@ const TabTimeline = memo(function TabTimeline({ timeline = [], currentStageIndex
                         {(item.actionText || item.scheduled_at) && item.actionIcon && (
                             <View className="mt-2 flex-row items-center bg-[#F3F4F6] px-2 py-1 rounded-[6px] self-start gap-1.5">
                                 <Feather name={item.actionIcon} size={10} color="#6231FF" />
-                                <Text className="text-[10px] font-inter-semibold text-[#1F2937]">{item.actionText || formatScheduledTime(item.scheduled_at)}</Text>
+                                <Text className="shrink text-micro font-inter-semibold text-[#1F2937]">{item.actionText || formatScheduledTime(item.scheduled_at)}</Text>
                             </View>
                         )}
                         {description && (
@@ -201,12 +201,12 @@ const TabTimeline = memo(function TabTimeline({ timeline = [], currentStageIndex
                                 {item.askingPrice && item.currentOffer && (
                                     <View className="mt-2 bg-[#FCFAFF] border border-[#EBE5FF] rounded-lg p-2.5">
                                         <View className="flex-row justify-between items-center mb-1">
-                                            <Text className="text-[10px] font-inter-medium text-[#6B7280]">Asking Price:</Text>
-                                            <Text className="text-[12px] font-inter-bold text-[#111827]">{item.askingPrice}</Text>
+                                            <Text className="shrink text-micro font-inter-medium text-[#6B7280]">Asking Price:</Text>
+                                            <Text className="shrink text-caption font-inter-bold text-[#111827]">{item.askingPrice}</Text>
                                         </View>
                                         <View className="flex-row justify-between items-center">
-                                            <Text className="text-[10px] font-inter-medium text-[#6B7280]">Current Offer:</Text>
-                                            <Text className="text-[12px] font-inter-bold text-[#6231FF]">{item.currentOffer}</Text>
+                                            <Text className="shrink text-micro font-inter-medium text-[#6B7280]">Current Offer:</Text>
+                                            <Text className="shrink text-caption font-inter-bold text-[#6231FF]">{item.currentOffer}</Text>
                                         </View>
                                     </View>
                                 )}
@@ -219,12 +219,12 @@ const TabTimeline = memo(function TabTimeline({ timeline = [], currentStageIndex
 
             {activityItems.length > 0 && (
                 <View className="mt-2 pt-5 border-t border-[#EEF0F4]">
-                    <Text className="text-[14px] font-manrope-bold text-[#111827] mb-3">Meetings & notes</Text>
+                    <Text className="text-body font-manrope-bold text-[#111827] mb-3">Meetings & notes</Text>
                     {activityItems.map((item) => (
                         <View key={item.id} className="mb-3 rounded-xl border border-[#ECEAF8] bg-[#FCFBFF] px-3.5 py-3">
                             <View className="flex-row justify-between gap-3">
-                                <Text className="flex-1 text-[12px] font-inter-bold text-[#27233A]">{getTimelineTitle(item)}</Text>
-                                <Text className="text-[9px] font-inter-medium text-[#9CA3AF]">{formatTimelineTime(item)}</Text>
+                                <Text className="flex-1 text-caption font-inter-bold text-[#27233A]">{getTimelineTitle(item)}</Text>
+                                <Text className="shrink text-[9px] font-inter-medium text-[#9CA3AF]">{formatTimelineTime(item)}</Text>
                             </View>
                             {!!getTimelineDescription(item) && (
                                 <Text className="text-[11px] font-inter-medium text-[#6B7280] mt-1 leading-[16px]">{getTimelineDescription(item)}</Text>

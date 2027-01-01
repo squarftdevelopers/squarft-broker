@@ -8,17 +8,17 @@ const PropertyCard = ({ item, propertyTypeLabel, onPress }) => {
 
     // Handle title
     const title = item.title || item.name || 'Property';
-    
+
     // Handle location
     const location = item.location || `${item.area || ''}, ${item.city || ''}`.trim().replace(/^,\s*/, '') || 'Location';
-    
+
     // Handle date
     const date = item.date || new Date(item.created_at || Date.now()).toLocaleDateString();
-    
+
     // 🔄 FIXED: Strictly check the 'approval_status' column values exclusively
     const rawApprovalStatus = String(item.approval_status || '').trim().toLowerCase();
     const rawLifecycleStatus = String(item.status || item.listing_status || '').trim().toLowerCase();
-    
+
     let status = 'Pending'; // Default state if it's empty or processing
     if (rawApprovalStatus === 'approved' || ['published', 'live', 'active'].includes(rawLifecycleStatus)) {
         status = 'Approved';
@@ -42,7 +42,7 @@ const PropertyCard = ({ item, propertyTypeLabel, onPress }) => {
                 className="w-full border border-gray-200 rounded-[30px]"
                 style={{
                     backgroundColor: 'white',
-                   
+
                     shadowColor: '#000',
                     shadowOffset: { width: 0, height: 6 },
                     shadowOpacity: 0.1,
@@ -55,28 +55,28 @@ const PropertyCard = ({ item, propertyTypeLabel, onPress }) => {
                 </View>
 
                 <View className="px-1 py-2.5">
-                    <Text className="text-[14px] font-manrope-extrabold text-[#333333] mb-1" numberOfLines={1}>
+                    <Text className="text-body font-manrope-extrabold text-[#333333] mb-1" numberOfLines={2}>
                         {title}
                     </Text>
 
                     <View className="flex-row items-center mb-1">
                         <Ionicons name="location" size={13} color="#FF7B54" />
-                        <Text className="text-[11px] text-[#393030] ml-1 font-lato-medium" numberOfLines={1}>{location}</Text>
+                        <Text className="shrink text-fine text-[#393030] ml-1 font-lato-medium" numberOfLines={1}>{location}</Text>
                     </View>
 
-                    <View className="flex-row items-center justify-between mt-0.5">
+                    <View className="flex-row flex-wrap gap-1 items-center justify-between mt-0.5">
                         <View className="flex-row items-center">
                             <Ionicons name="calendar" size={13} color="#FF7B54" />
-                            <Text className="text-[11px] text-[#393030] ml-1 font-lato-italic">{date}</Text>
+                            <Text className="shrink text-fine text-[#393030] ml-1 font-lato-italic">{date}</Text>
                         </View>
 
                         <View className={`flex-row items-center px-2 py-1 rounded-full ${
                             status === 'Approved' ? 'bg-[#1E9500]' :
-                            status === 'Not Approved' ? 'bg-[#EB5757]' : 
+                            status === 'Not Approved' ? 'bg-[#EB5757]' :
                             'bg-[#F2994A]'
                         }`}>
                             <View className="w-1 h-1 rounded-full bg-white mr-1" />
-                            <Text className="text-[8px] text-white font-lato-bold">{status}</Text>
+                            <Text className="shrink text-[8px] text-white font-lato-bold">{status}</Text>
                         </View>
                     </View>
                 </View>

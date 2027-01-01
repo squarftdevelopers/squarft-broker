@@ -76,6 +76,7 @@ export default function TabsLayout() {
             <Tabs
                 screenOptions={{
                     tabBarShowLabel: false,
+                    tabBarHideOnKeyboard: true,
                     tabBarActiveTintColor: TAB_COLOR,
                     tabBarInactiveTintColor: MUTED_TAB_COLOR,
                     tabBarItemStyle: {
@@ -85,7 +86,7 @@ export default function TabsLayout() {
                         position: "absolute",
                         left: 0,
                         right: 0,
-                        bottom: -1,
+                        bottom: 0,
                         borderTopRightRadius: 38,
                         borderTopLeftRadius: 38,
                         borderTopColor: "transparent",

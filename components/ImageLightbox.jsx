@@ -1,9 +1,9 @@
+import { useLayout } from "../utils/useLayout";
 import React, { useRef, useState, useEffect } from "react";
-import { View, Image, TouchableOpacity, Modal, ScrollView, Dimensions, Text } from "react-native";
+import { View, Image, TouchableOpacity, Modal, ScrollView, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 /**
  * Full-screen image gallery viewer — swipe (or tap the arrows) through every
@@ -12,6 +12,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
  * tapped.
  */
 export default function ImageLightbox({ visible, images = [], startIndex = 0, onClose }) {
+    const { width: SCREEN_WIDTH } = useLayout();
     const scrollRef = useRef(null);
     const [index, setIndex] = useState(startIndex);
 
@@ -24,7 +25,7 @@ export default function ImageLightbox({ visible, images = [], startIndex = 0, on
                 scrollRef.current?.scrollTo({ x: startIndex * SCREEN_WIDTH, animated: false });
             });
         }
-    }, [visible, startIndex]);
+    }, [visible, startIndex, SCREEN_WIDTH]);
 
     const goTo = (nextIndex) => {
         const clamped = Math.max(0, Math.min(images.length - 1, nextIndex));

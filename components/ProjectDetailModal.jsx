@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, Image, TouchableOpacity, Dimensions, ActivityIndicator, Alert } from "react-native";
+import { View, Text, Image, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView, BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -7,7 +7,6 @@ import { dealService } from "../services/dealService";
 import ImageLightbox from "./ImageLightbox";
 import SuccessNotice from "./SuccessNotice";
 
-const { width } = Dimensions.get("window");
 
 const AMENITY_ICONS = {
     "Gymnasium": { icon: "dumbbell", color: "#4A43EC" },
@@ -30,7 +29,7 @@ function AmenityItem({ label }) {
             <View className="w-10 h-10 rounded-[14px] bg-[#F1F3FF] items-center justify-center">
                 <MaterialCommunityIcons name={config.icon} size={18} color={config.color} />
             </View>
-            <Text className="text-[13px] font-lato text-[#101010] flex-1">{label}</Text>
+            <Text className="text-secondary font-lato text-[#101010] flex-1">{label}</Text>
         </View>
     );
 }
@@ -214,15 +213,15 @@ const buildPaymentPlan = (variant) => {
         const source = scheduleMap.get(canonicalMilestoneKey(title));
         if (source) usedScheduleItems.add(source);
         const fallbackAmount = [
-            target?.token_amount || target?.tokenAmount, 
-            target?.booking_amount || target?.bookingAmount, 
-            target?.agreement_amount || target?.agreementAmount, 
+            target?.token_amount || target?.tokenAmount,
+            target?.booking_amount || target?.bookingAmount,
+            target?.agreement_amount || target?.agreementAmount,
             target?.registry_amount || target?.registryAmount
         ][index];
         const fallbackDetail = [
-            target?.booking_date || target?.bookingDate || target?.created_at, 
-            target?.booking_amount_date || target?.bookingAmountDate, 
-            target?.next_due_date || target?.nextDue, 
+            target?.booking_date || target?.bookingDate || target?.created_at,
+            target?.booking_amount_date || target?.bookingAmountDate,
+            target?.next_due_date || target?.nextDue,
             target?.registry_date || target?.registryDue
         ][index];
         return normalizeMilestone(title, source, fallbackAmount, fallbackDetail);
@@ -317,7 +316,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
     const [realPaymentSchedule, setRealPaymentSchedule] = useState(null);
     const [successMessage, setSuccessMessage] = useState("");
     const snapPoints = useMemo(() => ["88%"], []);
-    
+
     const activeDealId = getActiveDealId(variant);
     const variantKey = activeDealId ?? variant?.title ?? "variant";
     const paymentPlanSeedRef = useRef({ key: null, plan: [], schedule: null });
@@ -348,18 +347,18 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
         if (activeDealId && !realPaymentSchedule) {
             try {
                 setLoadingSchedule(true);
-                console.log('🔵 [MODAL] Fetching payment schedule for deal:', activeDealId);
+
                 const response = await dealService.getPaymentSchedule(activeDealId);
-                
+
                 const extractedSchedule = extractPaymentSchedule(response);
                 if (extractedSchedule.length) {
                     const nextPlan = buildPaymentPlan({ ...getDealPayload(variant), payment_schedule: extractedSchedule });
                     setRealPaymentSchedule(extractedSchedule);
                     setPaymentPlan(nextPlan);
-                    console.log('✅ [MODAL] Payment schedule loaded');
+
                 }
             } catch (error) {
-                console.log('❌ [MODAL] Failed to fetch payment schedule:', error);
+
                 Alert.alert('Error', 'Failed to load payment schedule');
             } finally {
                 setLoadingSchedule(false);
@@ -367,7 +366,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
         }
         setSheetView("schedule");
     };
-    
+
     const goToProperty = () => setSheetView("property");
     const paymentSummaryState = derivePaymentSummary(paymentPlan, variant);
 
@@ -434,7 +433,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
             Alert.alert("Error", "No milestone selected. Please try again.");
             return;
         }
-        
+
         if (!Number.isFinite(amount) || amount <= 0) {
             setCollectError("Enter a valid amount");
             return;
@@ -449,7 +448,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
 
         try {
             setSavingCollection(true);
-            console.log(`📤 [MODAL] Collecting payment for milestone: ${selectedMilestone.id}`);
+
 
             if (!selectedMilestone.id) {
                 setCollectError("Milestone ID missing. Please go back and reopen the payment schedule.");
@@ -493,12 +492,12 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                         footerStatus: summary.allPaid ? "Paid" : "Upcoming",
                     });
                 }
-                
+
                 setSuccessMessage("Payment recorded successfully");
                 closeCollectForm();
             }
         } catch (err) {
-            console.log("❌ [MODAL] Payment collection network request failed:", err);
+
             setCollectError(err.message || "Failed to record payment transaction entry.");
         } finally {
             setSavingCollection(false);
@@ -508,12 +507,12 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
     const dealData = getDealPayload(variant);
 
     const title = firstPresent(variant.property_title, variant.unit_title, variant.property?.title, variant.unit?.title, variant.type, variant.propertyType, variant.title, "Property");
-    
+
     const rawTotalAmount = parseAmount(firstPresent(dealData.total_value, dealData.total_amount, dealData.deal_value, dealData.dealValue, variant.total_value, variant.deal_value, variant.dealValue));
-    const priceLabel = rawTotalAmount > 0 
+    const priceLabel = rawTotalAmount > 0
         ? formatAmount(rawTotalAmount)
         : variant.price || variant.priceRange || variant.footerTotal || project.avg_price_per_sqft || project.avgPrice || "Contact for price";
-        
+
     const possession = (() => {
         const raw = firstPresent(variant.possession, project.possession);
         if (!raw) return 'Already Possessed';
@@ -523,16 +522,16 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
         return raw;
     })();
     const area = firstPresent(variant.area, variant.area_sqft, variant.property?.area, project.total_area, project.area, EMPTY_LABEL);
-    
+
     const bookedBy = firstPresent(dealData?.booked_by_name, dealData?.bookedBy, dealData?.customer_name, dealData?.customer?.name, dealData?.booked_by?.name, variant.contactName, EMPTY_LABEL);
     const mobile = firstPresent(dealData?.booked_by_mobile, dealData?.mobile, dealData?.customer_phone, dealData?.customer?.phone, dealData?.booked_by?.mobile, EMPTY_LABEL);
     const bookingDate = firstPresent(dealData?.booking_date, dealData?.bookingDate, formatDateDetail(dealData?.created_at), EMPTY_LABEL);
-    
+
     const tokenAmount = formatAmount(parseAmount(firstPresent(dealData?.token_amount, dealData?.tokenAmount, paymentPlan[0]?.totalAmount, 0)));
     const dealValue = formatAmount(paymentSummaryState.totalAmount);
     const received = formatAmount(paymentSummaryState.collectedAmount);
     const pending = formatAmount(paymentSummaryState.pendingAmount);
-    
+
     // ✅ FIXED: Safely maps avgPrice using available project fields to clear out the ReferenceError crash
     const avgPrice = (() => {
         const raw = firstPresent(variant.avgPricePerSqft, project.avg_price_per_sqft, project.avgPrice);
@@ -544,7 +543,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
         if (!Number.isFinite(num) || num <= 0) return EMPTY_LABEL;
         return `₹${Math.round(num).toLocaleString('en-IN')}/sqft`;
     })();
-    
+
     const nextDue = firstPresent(dealData?.next_due_label, dealData?.nextDue, dealData?.next_due_date, paymentSummaryState.nextDueLabel);
     // "STATUS" means two different things depending on whether this unit has
     // an actual deal: payment status ("Paid"/"Upcoming") when it does, but
@@ -554,19 +553,19 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
     const dealStatus = variant.showDealSummary
         ? (paymentSummaryState.allPaid ? "Paid" : "Upcoming")
         : firstPresent(variant.footerStatus, variant.topStatus, EMPTY_LABEL);
-    
+
     const normalizeImage = (image) => {
         if (!image) return null;
         if (typeof image === "string") return { uri: image };
         return image.uri ? { uri: image.uri } : null;
     };
-    
+
     const propertyImages = (variant.images?.length ? variant.images : project.projectImages || [])
         .map(normalizeImage)
         .filter(Boolean);
     const totalImages = propertyImages.length;
     const heroImage = propertyImages[0] || null;
-    
+
     const amenitiesList = variant.amenities?.length
         ? variant.amenities
         : project.amenities?.length
@@ -671,7 +670,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                 ) : (
                                     <View style={{ width: "100%", height: "100%", backgroundColor: "#F4F7FF", alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}>
                                         <Ionicons name="image-outline" size={28} color="#9CA3AF" />
-                                        <Text className="mt-2 text-[11px] font-lato-bold text-gray-400 text-center">No images available</Text>
+                                        <Text className="mt-2 text-fine font-lato-bold text-gray-400 text-center">No images available</Text>
                                     </View>
                                 )}
                                 {totalImages > 1 && (
@@ -689,7 +688,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                         }}
                                     >
                                         <Ionicons name="images-outline" size={12} color="white" />
-                                        <Text style={{ color: "#fff", fontSize: 10, fontWeight: "700", marginLeft: 4 }}>View {totalImages} Photos</Text>
+                                        <Text style={{ flexShrink: 1, color: "#fff", fontSize: 10, fontWeight: "700", marginLeft: 4 }}>View {totalImages} Photos</Text>
                                     </View>
                                 )}
                             </TouchableOpacity>
@@ -702,8 +701,8 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
 
                             <View className="px-5 pt-4 pb-3">
                                 <View className="flex-row items-center gap-5 mb-3">
-                                    <Text className="text-[12px] font-lato text-gray-500">Possession: {possession}</Text>
-                                    <Text className="text-[12px] font-lato text-gray-500">• Avg Price per sq ft: {avgPrice}</Text>
+                                    <Text className="shrink text-caption font-lato text-gray-500">Possession: {possession}</Text>
+                                    <Text className="shrink text-caption font-lato text-gray-500">• Avg Price per sq ft: {avgPrice}</Text>
                                 </View>
 
                                 <View style={{ borderBottomWidth: 1, borderBottomColor: "#D1D5DB", borderStyle: "dashed" }} />
@@ -711,23 +710,23 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                 <View className="mt-3">
                                     <View className="flex-row items-center justify-between mb-2">
                                         <View>
-                                            <Text className="text-[12px] font-lato-bold text-gray-500">{title}</Text>
-                                            <Text className="text-[16px] font-lato-bold text-[#0F172A]">{priceLabel}</Text>
+                                            <Text className="text-caption font-lato-bold text-gray-500">{title}</Text>
+                                            <Text className="text-body-lg font-lato-bold text-[#0F172A]">{priceLabel}</Text>
                                         </View>
                                     </View>
                                 </View>
 
                                 <View className="flex-row flex-wrap justify-between mt-4">
                                     {stats.map((item) => (
-                                        <View key={item.label} className="bg-[#F1F3FF] border border-[#E0E8FF] rounded-2xl p-4 py-4 mb-4" style={{ width: (width - 68) / 2 - 6 }}>
-                                            <Text className="text-[10px] font-lato-bold text-gray-400 tracking-widest">{item.label}</Text>
-                                            <Text className="text-[16px] font-lato-bold text-[#041B3C]">{item.value}</Text>
+                                        <View key={item.label} className="bg-[#F1F3FF] border border-[#E0E8FF] rounded-2xl p-4 py-4 mb-4" style={{ width: "48%" }}>
+                                            <Text className="text-micro font-lato-bold text-gray-400 tracking-widest">{item.label}</Text>
+                                            <Text className="text-body-lg font-lato-bold text-[#041B3C]">{item.value}</Text>
                                         </View>
                                     ))}
                                 </View>
 
                                 <View className="bg-white border border-gray-100 rounded-2xl p-4 px-5 mb-2">
-                                    <Text className="text-[15px] font-lato text-[#1A1A1A] mb-4">World-Class Amenities</Text>
+                                    <Text className="text-body-md font-lato text-[#1A1A1A] mb-4">World-Class Amenities</Text>
                                     {amenitiesList.length > 0 ? (
                                         <View className="flex-row flex-wrap">
                                             {amenitiesList.map((item, index) => (
@@ -736,7 +735,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                         </View>
                                     ) : (
                                         <View className="bg-[#F8FAFC] rounded-2xl border border-gray-100 py-5 px-4">
-                                            <Text className="text-[12px] font-lato text-gray-400 text-center">No amenities available for this property yet.</Text>
+                                            <Text className="text-caption font-lato text-gray-400 text-center">No amenities available for this property yet.</Text>
                                         </View>
                                     )}
                                 </View>
@@ -744,15 +743,15 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                 {showDealSummary ? (
                                     <View className="border border-[#CFC5FF] rounded-[16px] bg-[#F8F6FF] p-3 mt-2">
                                         <View className="flex-row items-start justify-between mb-2.5">
-                                            <Text className="text-[16px] font-lato-bold text-[#4C3FE0]">Deal Summary</Text>
-                                            <Text className="text-[11px] font-lato text-[#6C63F0]">{dealStatus}</Text>
+                                            <Text className="shrink text-body-lg font-lato-bold text-[#4C3FE0]">Deal Summary</Text>
+                                            <Text className="shrink text-fine font-lato text-[#6C63F0]">{dealStatus}</Text>
                                         </View>
 
                                         <View className="border-t border-[#D8D2F7]">
                                             {dealSummaryRows.map((row) => (
                                                 <View key={row.label} className="flex-row items-start justify-between py-2 border-b border-[#D8D2F7] gap-3">
-                                                    <Text className="text-[12px] font-lato text-[#4B5563] flex-1">{row.label}</Text>
-                                                    <Text className="text-[12px] font-lato-bold flex-1 text-right" style={{ color: row.valueColor }}>
+                                                    <Text className="text-caption font-lato text-[#4B5563] flex-1">{row.label}</Text>
+                                                    <Text className="text-caption font-lato-bold flex-1 text-right" style={{ color: row.valueColor }}>
                                                         {row.value}
                                                     </Text>
                                                 </View>
@@ -768,7 +767,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                             {loadingSchedule ? (
                                                 <ActivityIndicator color="white" size="small" />
                                             ) : (
-                                                <Text className="text-white text-[13px] font-lato-bold">View Payment Schedule</Text>
+                                                <Text className="text-white text-secondary font-lato-bold">View Payment Schedule</Text>
                                             )}
                                         </TouchableOpacity>
                                     </View>
@@ -777,8 +776,8 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                 {showFollowUps ? (
                                     <View className="border border-[#CFC5FF] rounded-[16px] bg-[#F8F6FF] p-3 mt-2">
                                         <View className="flex-row items-start justify-between mb-2.5">
-                                            <Text className="text-[16px] font-lato-bold text-[#4C3FE0]">Upcoming Follow-ups</Text>
-                                            <Text className="text-[11px] font-lato text-[#6C63F0]">Visits</Text>
+                                            <Text className="shrink text-body-lg font-lato-bold text-[#4C3FE0]">Upcoming Follow-ups</Text>
+                                            <Text className="shrink text-fine font-lato text-[#6C63F0]">Visits</Text>
                                         </View>
 
                                         {followUps.length > 0 ? (
@@ -787,14 +786,14 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                                 <View key={`${item.name}-${item.time}`} className="bg-white rounded-[14px] border border-[#E6E0FF] px-3 py-2.5 mb-2">
                                                     <View className="flex-row items-start">
                                                         <View className="w-8 h-8 rounded-full bg-[#E8ECFF] items-center justify-center mr-3 mt-0.5">
-                                                            <Text className="text-[10px] font-lato-bold text-[#4A43EC]">{item.initials}</Text>
+                                                            <Text className="text-micro font-lato-bold text-[#4A43EC]">{item.initials}</Text>
                                                         </View>
 
                                                         <View className="flex-1 pr-2">
                                                             <View className="flex-row items-start justify-between gap-2">
                                                                 <View className="flex-1 pr-1">
                                                                     <Text className="text-[12px] font-lato-bold text-[#1F2937] leading-4">{item.name}</Text>
-                                                                    <Text className="mt-0.5 text-[10px] font-lato text-[#8E9AAF]" numberOfLines={1}>
+                                                                    <Text className="mt-0.5 text-micro font-lato text-[#8E9AAF]" numberOfLines={1}>
                                                                         {item.project}
                                                                     </Text>
                                                                 </View>
@@ -805,10 +804,10 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                                                 </View>
                                                             </View>
 
-                                                            <Text className="mt-1 text-[10px] font-lato-bold text-[#6B7280]" numberOfLines={1}>
+                                                            <Text className="mt-1 text-micro font-lato-bold text-[#6B7280]" numberOfLines={1}>
                                                                 {item.type} • {item.time}
                                                             </Text>
-                                                            <Text className="mt-0.5 text-[10px] font-lato text-[#8E9AAF]" numberOfLines={1}>
+                                                            <Text className="mt-0.5 text-micro font-lato text-[#8E9AAF]" numberOfLines={1}>
                                                                 {item.salesperson}
                                                             </Text>
                                                         </View>
@@ -818,7 +817,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                             </View>
                                         ) : (
                                             <View className="bg-white rounded-[14px] border border-[#E6E0FF] px-3 py-5">
-                                                <Text className="text-[12px] font-lato text-gray-400 text-center">No follow-ups available for this property yet.</Text>
+                                                <Text className="text-caption font-lato text-gray-400 text-center">No follow-ups available for this property yet.</Text>
                                             </View>
                                         )}
                                     </View>
@@ -838,7 +837,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                     <Ionicons name="arrow-back" size={12} color="#1F2937" />
                                 </TouchableOpacity>
                                 <View className="flex-1 ml-2">
-                                    <Text className="text-[14px] font-lato-bold text-[#1F2937]">Payment Schedule</Text>
+                                    <Text className="text-body font-lato-bold text-[#1F2937]">Payment Schedule</Text>
                                     <Text className="mt-0.5 text-[9px] font-lato text-[#8E98AA]" numberOfLines={1}>
                                         {title} · {bookedBy}
                                     </Text>
@@ -847,16 +846,16 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
 
                             <View className="flex-row flex-wrap justify-between">
                                 {paymentSummary.map((item) => (
-                                    <View key={item.label} className="rounded-[10px] px-2 py-2 mb-2" style={{ width: (width - 62) / 2, backgroundColor: item.bg }}>
+                                    <View key={item.label} className="rounded-[10px] px-2 py-2 mb-2" style={{ width: "48%", backgroundColor: item.bg }}>
                                         <Text className="text-[8px] font-lato text-[#6B7280]">{item.label}</Text>
-                                        <Text className="mt-0.5 text-[11px] font-lato-bold" style={{ color: item.tone }} numberOfLines={1}>
+                                        <Text className="mt-0.5 text-fine font-lato-bold" style={{ color: item.tone }} numberOfLines={1}>
                                             {item.value}
                                         </Text>
                                     </View>
                                 ))}
                             </View>
 
-                            <Text className="mt-2 mb-1 text-[10px] font-lato-bold tracking-[1px] text-[#53637D]">MILESTONE SCHEDULE</Text>
+                            <Text className="mt-2 mb-1 text-micro font-lato-bold tracking-[1px] text-[#53637D]">MILESTONE SCHEDULE</Text>
 
                             <View>
                                 {paymentMilestones.map((milestone, index) => {
@@ -866,14 +865,14 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                     return (
                                         <View key={`${milestone.title}-${index}`} className={`rounded-[12px] border px-3 py-2 mb-2 ${tone.container}`}>
                                             <View className="flex-row items-center justify-between mb-1">
-                                                <Text className="text-[11px] font-lato-bold text-[#1F2937]">{milestone.title}</Text>
+                                                <Text className="shrink text-fine font-lato-bold text-[#1F2937]">{milestone.title}</Text>
                                                 <Text className={`text-[9px] font-lato-bold ${tone.status}`}>{milestone.status}</Text>
                                             </View>
 
-                                            <Text className={`text-[13px] font-lato-bold ${tone.amount}`}>{milestone.amount}</Text>
+                                            <Text className={`text-secondary font-lato-bold ${tone.amount}`}>{milestone.amount}</Text>
                                             <Text className="mt-0.5 text-[9px] font-lato text-[#52607A]">{milestone.detail}</Text>
 
-                                            <Text className="mt-2 text-[11px] text-[#64748B]">{milestone.remainingAmount > 0 ? 'Awaiting payment confirmation by admin' : 'Paid'}</Text>
+                                            <Text className="mt-2 text-fine text-[#64748B]">{milestone.remainingAmount > 0 ? 'Awaiting payment confirmation by admin' : 'Paid'}</Text>
                                         </View>
                                     );
                                 })}
@@ -891,28 +890,29 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                 <Ionicons name="arrow-back" size={14} color="#1F2937" />
                             </TouchableOpacity>
                             <View className="flex-1 ml-3">
-                                <Text className="text-[16px] font-lato-bold text-[#1F2937]">Collect Payment</Text>
-                                <Text className="mt-0.5 text-[10px] font-lato text-[#8E98AA]" numberOfLines={1}>
+                                <Text className="text-body-lg font-lato-bold text-[#1F2937]">Collect Payment</Text>
+                                <Text className="mt-0.5 text-micro font-lato text-[#8E98AA]" numberOfLines={1}>
                                     {paymentMilestones[activeMilestoneIndex]?.title || "Milestone"} · {title}
                                 </Text>
                             </View>
                         </View>
 
                         <View className="rounded-[18px] border border-[#E6E0FF] bg-[#F8F6FF] p-4">
-                            <Text className="text-[12px] font-lato text-[#6B7280]">
+                            <Text className="text-caption font-lato text-[#6B7280]">
                                 Enter the amount to collect for {paymentMilestones[activeMilestoneIndex]?.title || "this milestone"}.
                             </Text>
 
                             <View className="mt-4 rounded-[14px] bg-white border border-[#ECE8FF] p-3">
-                                <Text className="text-[10px] font-lato-bold text-[#6B7280] uppercase mb-1">Pending Amount</Text>
-                                <Text className="text-[18px] font-lato-bold text-[#4A43EC]">
+                                <Text className="text-micro font-lato-bold text-[#6B7280] uppercase mb-1">Pending Amount</Text>
+                                <Text className="text-section font-lato-bold text-[#4A43EC]">
                                     {formatAmount(paymentMilestones[activeMilestoneIndex]?.remainingAmount || 0)}
                                 </Text>
                             </View>
 
                             <View className="mt-4">
-                                <Text className="text-[10px] font-lato-bold text-[#6B7280] uppercase mb-1.5">Amount</Text>
+                                <Text className="text-micro font-lato-bold text-[#6B7280] uppercase mb-1.5">Amount</Text>
                                 <BottomSheetTextInput
+                                    maxFontSizeMultiplier={1.5}
                                     value={collectAmount}
                                     onChangeText={(value) => {
                                         setCollectAmount(value);
@@ -922,7 +922,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                     placeholder="Enter amount"
                                     placeholderTextColor="#94A3B8"
                                     style={{
-                                        height: 48,
+                                        minHeight: 48,
                                         borderRadius: 16,
                                         borderWidth: 1,
                                         borderColor: "#E5E7EB",
@@ -934,11 +934,11 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                     }}
                                     returnKeyType="done"
                                 />
-                                {collectError ? <Text className="mt-1 text-[11px] text-red-500">{collectError}</Text> : null}
+                                {collectError ? <Text className="mt-1 text-fine text-red-500">{collectError}</Text> : null}
                             </View>
 
                             <View className="mt-4">
-                                <Text className="text-[10px] font-lato-bold text-[#6B7280] uppercase mb-1.5">Payment Mode</Text>
+                                <Text className="text-micro font-lato-bold text-[#6B7280] uppercase mb-1.5">Payment Mode</Text>
                                 <View className="flex-row flex-wrap gap-2">
                                     {["cash", "upi", "bank_transfer", "cheque", "card", "other"].map((mode) => (
                                         <TouchableOpacity
@@ -946,7 +946,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                             onPress={() => setCollectPaymentMode(mode)}
                                             className={`px-3 py-2 rounded-full border ${collectPaymentMode === mode ? "bg-[#4A43EC] border-[#4A43EC]" : "bg-white border-[#E5E7EB]"}`}
                                         >
-                                            <Text className={`text-[11px] font-lato-bold capitalize ${collectPaymentMode === mode ? "text-white" : "text-[#374151]"}`}>
+                                            <Text className={`text-fine font-lato-bold capitalize ${collectPaymentMode === mode ? "text-white" : "text-[#374151]"}`}>
                                                 {mode.replace("_", " ")}
                                             </Text>
                                         </TouchableOpacity>
@@ -965,7 +965,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                             style={{ backgroundColor: "#4A43EC" }}
                         >
                             <MaterialCommunityIcons name="check-circle-outline" size={18} color="#fff" />
-                            <Text className="text-white text-[15px] font-lato-bold">Close</Text>
+                            <Text className="shrink text-white text-button font-lato-bold">Close</Text>
                         </TouchableOpacity>
                     ) : sheetView === "schedule" ? (
                         <TouchableOpacity
@@ -974,7 +974,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                             style={{ backgroundColor: "#4A43EC" }}
                         >
                             <Ionicons name="arrow-back" size={14} color="#fff" />
-                            <Text className="text-white text-[12px] font-lato-bold">Back to Property Details</Text>
+                            <Text className="shrink text-white text-nav font-lato-bold">Back to Property Details</Text>
                         </TouchableOpacity>
                     ) : (
                         <View className="flex-row gap-3">
@@ -983,7 +983,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                 onPress={closeCollectForm}
                                 className="flex-1 rounded-2xl py-3 items-center justify-center border border-gray-200 bg-white"
                             >
-                                <Text className="text-[12px] font-lato-bold text-[#374151]">Cancel</Text>
+                                <Text className="text-nav font-lato-bold text-[#374151]">Cancel</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 disabled={savingCollection}
@@ -993,7 +993,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                                 {savingCollection ? (
                                     <ActivityIndicator color="white" size="small" />
                                 ) : (
-                                    <Text className="text-[12px] font-lato-bold text-white">Save</Text>
+                                    <Text className="text-nav font-lato-bold text-white">Save</Text>
                                 )}
                             </TouchableOpacity>
                         </View>

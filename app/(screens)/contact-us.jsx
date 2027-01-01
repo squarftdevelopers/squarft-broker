@@ -1,5 +1,7 @@
+import FormViewport from "../../components/FormViewport";
+import FormInput from "../../components/FormInput";
 import React, { useState, useCallback } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, Linking, Alert, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, ScrollView, Linking, Alert, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -85,10 +87,10 @@ export default function BrokerContactUsScreen() {
   }, [selectedCategory, subject, referenceId, message]);
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-white">
+    <FormViewport><SafeAreaView edges={["top"]} className="flex-1 bg-white">
       <StatusBar style="dark" backgroundColor="#FFFFFF" />
       <SuccessNotice message={successMessage} onHide={() => setSuccessMessage("")} />
-      <View className="h-14 flex-row items-center px-4 bg-white border-b border-gray-200">
+      <View className="min-h-14 flex-row items-center px-4 bg-white border-b border-gray-200">
         <Pressable
           onPress={handleBack}
           hitSlop={BACK_HIT_SLOP}
@@ -96,45 +98,45 @@ export default function BrokerContactUsScreen() {
         >
           <Ionicons name="arrow-back" size={20} color="#111827" />
         </Pressable>
-        <Text className="ml-1 text-[16px] font-manrope-semibold text-gray-900">
+        <Text className="shrink ml-1 text-body-lg font-manrope-semibold text-gray-900">
           Partner Desk
         </Text>
       </View>
 
-      <ScrollView
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={SCROLL_CONTENT_STYLE}
         className="px-5"
       >
         <View className="pt-6 pb-5">
-          <Text className="text-[24px] font-manrope-bold text-gray-900">How can we help?</Text>
+          <Text className="text-title font-manrope-bold text-gray-900">How can we help?</Text>
           <Text className="mt-2 text-[13px] font-manrope leading-5 text-gray-500">
             Contact the partner desk or submit an issue for review.
           </Text>
         </View>
 
-        <Text className="mb-2 text-[12px] font-manrope-semibold text-gray-500">Direct support</Text>
+        <Text className="mb-2 text-caption font-manrope-semibold text-gray-500">Direct support</Text>
         <Pressable onPress={handleOpenEmail} className="py-3.5 border-t border-gray-200 flex-row items-center">
           <Ionicons name="mail-outline" size={20} color="#4A43EC" />
           <View className="ml-3 flex-1">
-            <Text className="text-[14px] font-manrope-semibold text-gray-900">Email</Text>
-            <Text className="mt-0.5 text-[12px] font-manrope text-gray-500">support@squarft.com</Text>
+            <Text className="text-body font-manrope-semibold text-gray-900">Email</Text>
+            <Text className="mt-0.5 text-caption font-manrope text-gray-500">support@squarft.com</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
         </Pressable>
         <Pressable onPress={handleCall} className="py-3.5 border-t border-gray-200 flex-row items-center">
           <Ionicons name="call-outline" size={20} color="#4A43EC" />
           <View className="ml-3 flex-1">
-            <Text className="text-[14px] font-manrope-semibold text-gray-900">Phone</Text>
-            <Text className="mt-0.5 text-[12px] font-manrope text-gray-500">+91 8225000092</Text>
+            <Text className="text-body font-manrope-semibold text-gray-900">Phone</Text>
+            <Text className="mt-0.5 text-caption font-manrope text-gray-500">+91 8225000092</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
         </Pressable>
         <Pressable onPress={handleWhatsApp} className="py-3.5 border-t border-b border-gray-200 flex-row items-center">
           <Ionicons name="logo-whatsapp" size={20} color="#16A34A" />
           <View className="ml-3 flex-1">
-            <Text className="text-[14px] font-manrope-semibold text-gray-900">WhatsApp</Text>
-            <Text className="mt-0.5 text-[12px] font-manrope text-gray-500">Partner support</Text>
+            <Text className="text-body font-manrope-semibold text-gray-900">WhatsApp</Text>
+            <Text className="mt-0.5 text-caption font-manrope text-gray-500">Partner support</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
         </Pressable>
@@ -147,10 +149,10 @@ export default function BrokerContactUsScreen() {
         <View className="bg-white rounded-2xl p-4 border border-gray-200 mb-6 shadow-xs">
           <View className="flex-row items-center mb-2">
             <Ionicons name="time-outline" size={16} color="#4B5563" />
-            <Text className="text-xs font-manrope-bold text-gray-800 ml-2">
+            <Text className="shrink text-xs font-manrope-bold text-gray-800 ml-2">
               Desk Hours:
             </Text>
-            <Text className="text-xs font-manrope text-gray-600 ml-1">
+            <Text className="shrink text-xs font-manrope text-gray-600 ml-1">
               Monday – Saturday, 10:00 AM – 8:00 PM IST
             </Text>
           </View>
@@ -210,7 +212,7 @@ export default function BrokerContactUsScreen() {
           <Text className="text-xs font-manrope-bold text-gray-800 mb-1.5">
             Subject *
           </Text>
-          <TextInput
+          <FormInput
             value={subject}
             onChangeText={setSubject}
             placeholder="e.g. Commission credit missing for Deal #1234"
@@ -222,7 +224,7 @@ export default function BrokerContactUsScreen() {
           <Text className="text-xs font-manrope-bold text-gray-800 mb-1.5">
             Reference ID (Optional)
           </Text>
-          <TextInput
+          <FormInput
             value={referenceId}
             onChangeText={setReferenceId}
             placeholder="Deal ID, Withdrawal ID, or Client Phone"
@@ -234,7 +236,7 @@ export default function BrokerContactUsScreen() {
           <Text className="text-xs font-manrope-bold text-gray-800 mb-1.5">
             Description *
           </Text>
-          <TextInput
+          <FormInput
             value={message}
             onChangeText={setMessage}
             placeholder="Provide context, dates, and details. Never include confidential PINs or full account passwords."
@@ -242,7 +244,7 @@ export default function BrokerContactUsScreen() {
             multiline
             numberOfLines={4}
             textAlignVertical="top"
-            className="bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-manrope text-gray-900 mb-4 h-24"
+            className="bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-manrope text-gray-900 mb-4 min-h-24"
           />
 
           {/* Submit Button */}
@@ -256,12 +258,12 @@ export default function BrokerContactUsScreen() {
             {submitting && (
               <ActivityIndicator size="small" color="#FFFFFF" className="mr-2" />
             )}
-            <Text className="text-sm font-manrope-bold text-white">
+            <Text className="shrink text-sm font-manrope-bold text-white">
               {submitting ? "Submitting..." : "Submit Partner Ticket"}
             </Text>
           </Pressable>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeAreaView></FormViewport>
   );
 }

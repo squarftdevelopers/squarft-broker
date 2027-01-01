@@ -1,5 +1,6 @@
+import FormInput from "../../components/FormInput";
 import React, { useState, useMemo, useCallback } from "react";
-import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
+import { View, Text, Pressable, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -143,7 +144,7 @@ export default function BrokerFAQsScreen() {
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white">
       <StatusBar style="dark" backgroundColor="#FFFFFF" />
-      <View className="h-14 flex-row items-center px-4 bg-white border-b border-gray-200">
+      <View className="min-h-14 flex-row items-center px-4 bg-white border-b border-gray-200">
         <Pressable
           onPress={handleBack}
           hitSlop={BACK_HIT_SLOP}
@@ -151,7 +152,7 @@ export default function BrokerFAQsScreen() {
         >
           <Ionicons name="arrow-back" size={20} color="#111827" />
         </Pressable>
-        <Text className="ml-1 text-[16px] font-manrope-semibold text-gray-900">
+        <Text className="shrink ml-1 text-body-lg font-manrope-semibold text-gray-900">
           FAQs
         </Text>
       </View>
@@ -161,7 +162,7 @@ export default function BrokerFAQsScreen() {
         contentContainerStyle={SCROLL_CONTENT_STYLE}
       >
         <View className="px-5 pt-6 pb-4">
-          <Text className="text-[24px] font-manrope-bold text-gray-900">
+          <Text className="text-title font-manrope-bold text-gray-900">
             Channel partner help
           </Text>
           <Text className="mt-2 text-[13px] font-manrope leading-5 text-gray-500">
@@ -172,7 +173,7 @@ export default function BrokerFAQsScreen() {
         <View className="px-5 pt-5 pb-2">
           <View className="flex-row items-center bg-[#F7F7F8] rounded-xl px-3.5 py-3">
             <Ionicons name="search-outline" size={19} color="#6B7280" />
-            <TextInput
+            <FormInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder="Search questions"
@@ -189,7 +190,7 @@ export default function BrokerFAQsScreen() {
         </View>
 
         <View className="px-5 pt-3 pb-4">
-          <Text className="text-[12px] font-manrope-medium text-gray-500">
+          <Text className="text-caption font-manrope-medium text-gray-500">
             {filteredFaqs.length} {filteredFaqs.length === 1 ? "answer" : "answers"}
           </Text>
         </View>
@@ -230,8 +231,8 @@ export default function BrokerFAQsScreen() {
           className="mx-5 mt-7 py-4 border-t border-b border-gray-200 flex-row items-center"
         >
           <View className="flex-1">
-            <Text className="text-[14px] font-manrope-semibold text-gray-900">Still need help?</Text>
-            <Text className="mt-1 text-[12px] font-manrope text-gray-500">Contact the partner desk</Text>
+            <Text className="text-body font-manrope-semibold text-gray-900">Still need help?</Text>
+            <Text className="mt-1 text-caption font-manrope text-gray-500">Contact the partner desk</Text>
           </View>
           <Ionicons name="arrow-forward" size={18} color="#4A43EC" />
         </Pressable>

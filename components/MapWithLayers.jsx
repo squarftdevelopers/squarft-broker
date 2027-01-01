@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   menu: { marginTop: 6, width: 148, padding: 4, borderRadius: 13, backgroundColor: '#fff', elevation: 5, shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
   option: { minHeight: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 9 },
   selected: { backgroundColor: '#F0EEFF' },
-  label: { fontSize: 13, color: '#334155' },
+  label: { flexShrink: 1, fontSize: 13, lineHeight: 18, color: '#334155' },
   selectedLabel: { color: '#4A43EC', fontWeight: '600' },
 });
 export default MapWithLayers;

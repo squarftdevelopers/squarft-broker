@@ -1,3 +1,4 @@
+import FormInput from "../../components/FormInput";
 import { pickUpload } from "../../utils/pickUpload";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl,
@@ -12,7 +13,6 @@ import { RefreshControl,
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -478,7 +478,7 @@ export default function KycScreen() {
     <SafeAreaView onLayout={markKycRouteReady} style={styles.screen} edges={['top']}>
       <StatusBar barStyle="light-content" />
       <View style={styles.sheet}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
+        <KeyboardAvoidingView behavior="padding" style={styles.flex}>
           <ScrollView
             ref={formScroll}
             style={styles.flex}
@@ -544,14 +544,14 @@ export default function KycScreen() {
             </View>
             <View style={styles.inputGroup} onLayout={event => { fieldOffsets.current.aadhar = event.nativeEvent.layout.y; }}>
               <Text style={styles.label}>Aadhaar Number</Text>
-              <TextInput onFocus={() => focusField('aadhar')} onBlur={() => blurField('aadhar')} value={aadharNumber} editable={!submitting}
+              <FormInput onFocus={() => focusField('aadhar')} onBlur={() => blurField('aadhar')} value={aadharNumber} editable={!submitting}
                 onChangeText={(value) => setAadharNumber(value.replace(/\D/g, '').slice(0, 12))}
                 keyboardType="number-pad" maxLength={12} underlineColorAndroid="transparent"
                 placeholder="Enter 12-digit Aadhaar number" placeholderTextColor="#9CA3AF" style={styles.input} />
             </View>
             <View style={styles.inputGroup} onLayout={event => { fieldOffsets.current.pan = event.nativeEvent.layout.y; }}>
               <Text style={styles.label}>PAN Number</Text>
-              <TextInput onFocus={() => focusField('pan')} onBlur={() => blurField('pan')} value={panNumber} editable={!submitting}
+              <FormInput onFocus={() => focusField('pan')} onBlur={() => blurField('pan')} value={panNumber} editable={!submitting}
                 onChangeText={(value) => setPanNumber(value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
                 autoCapitalize="characters" maxLength={10} underlineColorAndroid="transparent"
                 placeholder="ABCDE1234F" placeholderTextColor="#9CA3AF" style={styles.input} />

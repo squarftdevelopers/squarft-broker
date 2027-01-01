@@ -105,14 +105,14 @@ const ProjectCard = React.memo(({ item, onSelect }) => {
                 <View className="flex-row flex-wrap gap-2 mt-2">
                     {projectType && (
                         <View className="px-2 py-1 rounded-full bg-[#F0EFFD]">
-                            <Text className="text-[10px] font-lato-bold text-[#4A43EC] capitalize">
+                            <Text className="text-micro font-lato-bold text-[#4A43EC] capitalize">
                                 {projectType}
                             </Text>
                         </View>
                     )}
                     {distance && (
                         <View className="px-2 py-1 rounded-full bg-gray-100">
-                            <Text className="text-[10px] font-lato-medium text-gray-600">
+                            <Text className="text-micro font-lato-medium text-gray-600">
                                 {distance}
                             </Text>
                         </View>
@@ -207,7 +207,7 @@ export default function NearbyProjects() {
                 <Pressable onPress={handleBack} className="p-1">
                     <Ionicons name="arrow-back" size={21} color="#111" />
                 </Pressable>
-                <Text className="text-base font-lato-bold text-black">Nearby Projects</Text>
+                <Text className="shrink text-base font-lato-bold text-black">Nearby Projects</Text>
                 <View style={{ width: 24 }} />
             </View>
 

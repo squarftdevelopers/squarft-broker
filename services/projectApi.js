@@ -6,7 +6,7 @@ import { logout } from '../store/slices/authSlice';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 
-console.log('🔧 [API CONFIG] Base URL:', API_BASE_URL);
+
 
 // Create axios instance
 const api = axios.create({
@@ -20,14 +20,14 @@ const api = axios.create({
 // Request interceptor to add token
 api.interceptors.request.use(
   async (config) => {
-    console.log('📤 [API REQUEST]', config.method?.toUpperCase(), config.url);
-    console.log('📤 [API REQUEST] Data:', config.data);
-    
+
+
+
     try {
       const token = await AsyncStorage.getItem('auth_token');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
-        console.log('📤 [API REQUEST] Token added');
+
       }
     } catch (error) {
       console.warn('⚠️ [API REQUEST] Could not access AsyncStorage:', error.message);
@@ -36,7 +36,7 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.log(' [API REQUEST ERROR]', error);
+
     return Promise.reject(error);
   }
 );
@@ -44,8 +44,8 @@ api.interceptors.request.use(
 // Response interceptor for error handling
 api.interceptors.response.use(
   (response) => {
-    console.log('📥 [API RESPONSE]', response.status, response.config.url);
-    console.log('📥 [API RESPONSE] Data:', response.data);
+
+
     return response;
   },
   async (error) => {
@@ -57,9 +57,9 @@ api.interceptors.response.use(
       message: error.message,
       code: error.code,
     };
-    
-    console.log('❌ [API RESPONSE ERROR]', errorDetails);
-    
+
+
+
     // Handle different error types
     if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
       console.error('⏱️ [API] Request timeout - backend may be down');
@@ -73,7 +73,7 @@ api.interceptors.response.use(
         await AsyncStorage.removeItem('auth_token');
         await AsyncStorage.removeItem('auth_user');
         await AsyncStorage.removeItem('userData');
-        console.log('🔐 [API] Token cleared due to 401 - Dispatching logout');
+
         store.dispatch(logout());
         try {
           router.replace('/(auth)/login');
@@ -85,7 +85,7 @@ api.interceptors.response.use(
     } else if (error.response?.status === 500) {
       error.userMessage = 'Server error. Please try again later.';
     }
-    
+
     return Promise.reject(error);
   }
 );

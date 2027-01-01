@@ -30,6 +30,7 @@ const POPULAR_RANGES = [
 ];
 
 const SCALE_LABEL_INDICES = [0, 2, 4, 6, 8, 10, 12];
+const COMPACT_LABEL_INDICES = [0, 4, 8, 12];
 const THUMB_SIZE = 30;
 const THUMB_TOUCH_SIZE = 44;
 const TRACK_INSET = THUMB_TOUCH_SIZE / 2;
@@ -92,6 +93,7 @@ export default function BudgetRangePicker({ values, onChange, onDragStart, onDra
     const minIndex = indices[0];
     const maxIndex = indices[1];
     const stepWidth = Math.max(1, (trackAreaWidth - THUMB_TOUCH_SIZE) / (BUDGET_VALUES.length - 1));
+    const labels = stepWidth * 2 >= SCALE_LABEL_WIDTH ? SCALE_LABEL_INDICES : COMPACT_LABEL_INDICES;
     const minPosition = TRACK_INSET + minIndex * stepWidth;
     const maxPosition = TRACK_INSET + maxIndex * stepWidth;
 
@@ -175,13 +177,14 @@ export default function BudgetRangePicker({ values, onChange, onDragStart, onDra
                     ))}
                 </View>
                 <View style={styles.scaleLabels}>
-                    {SCALE_LABEL_INDICES.map((index) => {
+                    {labels.map((index) => {
                         const center = TRACK_INSET + index * stepWidth;
                         const left = Math.max(0, Math.min(trackAreaWidth - SCALE_LABEL_WIDTH, center - SCALE_LABEL_WIDTH / 2));
                         const isSelected = index >= minIndex && index <= maxIndex;
                         return (
                             <Text
                                 key={index}
+                                maxFontSizeMultiplier={1.3}
                                 style={[styles.scaleLabel, { left }, isSelected && styles.selectedScaleLabel]}
                                 numberOfLines={1}
                             >
@@ -324,7 +327,7 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     preset: {
-        minHeight: 36,
+        minHeight: 44,
         alignItems: "center",
         justifyContent: "center",
         paddingHorizontal: 10,

@@ -65,11 +65,11 @@ export default memo(function DealCard({ deal, animKey, onPress }) {
         >
             <View className="flex-row items-center mb-2.5">
                 <View className="flex-1">
-                    <Text className="text-[14px] font-manrope-bold text-[#111827] mb-0.5">{maskProjectName(deal.property_title)}</Text>
-                    <Text className="text-[11px] font-manrope-medium text-[#6B7280]">{deal.city}{deal.area ? `, ${deal.area}` : ''}</Text>
+                    <Text className="text-body font-manrope-bold text-[#111827] mb-0.5">{maskProjectName(deal.property_title)}</Text>
+                    <Text className="text-fine font-manrope-medium text-[#6B7280]">{deal.city}{deal.area ? `, ${deal.area}` : ''}</Text>
                 </View>
                 <View className={`px-2 py-[2px] rounded-full ${isActive ? 'bg-[#EAF8EE]' : 'bg-[#FFF8E6]'}`}>
-                    <Text className={`text-[10px] font-manrope-bold ${isActive ? 'text-[#22A559]' : 'text-[#F59E0B]'}`}>
+                    <Text className={`text-micro font-manrope-bold ${isActive ? 'text-[#22A559]' : 'text-[#F59E0B]'}`}>
                         {statusLabel}
                     </Text>
                 </View>
@@ -77,22 +77,22 @@ export default memo(function DealCard({ deal, animKey, onPress }) {
             <View className="h-[1px] bg-[#F3F4F6] mb-2.5" />
             <View className="flex-row justify-between mb-3">
                 <View className="flex-1">
-                    <Text className="text-[10px] font-manrope-medium text-[#9CA3AF] mb-0.5">Total Value</Text>
-                    <Text className="text-[13px] font-manrope-bold text-[#111827]">{formatValue(deal.total_value)}</Text>
+                    <Text className="text-micro font-manrope-medium text-[#9CA3AF] mb-0.5">Total Value</Text>
+                    <Text className="text-secondary font-manrope-bold text-[#111827]">{formatValue(deal.total_value)}</Text>
                 </View>
                 <View className="flex-1">
-                    <Text className="text-[10px] font-manrope-medium text-[#9CA3AF] mb-0.5">Paid So Far</Text>
-                    <Text className="text-[13px] font-manrope-bold text-[#111827]">{formatValue(deal.paid_so_far)}</Text>
+                    <Text className="text-micro font-manrope-medium text-[#9CA3AF] mb-0.5">Paid So Far</Text>
+                    <Text className="text-secondary font-manrope-bold text-[#111827]">{formatValue(deal.paid_so_far)}</Text>
                 </View>
                 <View className="flex-1">
-                    <Text className="text-[10px] font-manrope-medium text-[#9CA3AF] mb-0.5">Stage</Text>
-                    <Text className="text-[13px] font-manrope-bold text-[#4F48ED]">{currentStage}/{totalStages}</Text>
+                    <Text className="text-micro font-manrope-medium text-[#9CA3AF] mb-0.5">Stage</Text>
+                    <Text className="text-secondary font-manrope-bold text-[#4F48ED]">{currentStage}/{totalStages}</Text>
                 </View>
             </View>
             <ProgressBar percentage={paidPct} animKey={animKey} />
             <View className="flex-row justify-between items-center">
-                <Text className="text-[11px] font-manrope-medium text-[#9CA3AF]">{paidPct}% paid</Text>
-                <Text className="text-[12px] font-manrope-bold text-[#4F48ED]">View Details →</Text>
+                <Text className="shrink text-fine font-manrope-medium text-[#9CA3AF]">{paidPct}% paid</Text>
+                <Text className="shrink text-caption font-manrope-bold text-[#4F48ED]">View Details →</Text>
             </View>
         </Pressable>
     );

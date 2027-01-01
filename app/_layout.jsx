@@ -14,6 +14,7 @@ import { getJwtExpiryMs, isJwtExpired } from '../utils/tokenExpiry';
 import {
     useFonts,
     Lato_400Regular,
+    Lato_400Regular_Italic,
     Lato_700Bold,
     Lato_300Light,
     Lato_900Black,
@@ -191,6 +192,7 @@ export default function AuthLayout() {
     const [fontLoadTimedOut, setFontLoadTimedOut] = useState(false);
     const [fontsLoaded, fontError] = useFonts({
         'Lato-Regular': Lato_400Regular,
+        'Lato-Italic': Lato_400Regular_Italic,
         'Lato-Bold': Lato_700Bold,
         'Lato-Light': Lato_300Light,
         'Lato-Black': Lato_900Black,

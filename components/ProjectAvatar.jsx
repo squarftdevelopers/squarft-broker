@@ -28,7 +28,7 @@ export default function Avatar({ uri, name, className, textClassName }) {
 
     return (
         <View className={`items-center justify-center ${className || ""}`}>
-            <Text className={textClassName}>{initial}</Text>
+            <Text maxFontSizeMultiplier={1.3} className={textClassName}>{initial}</Text>
         </View>
     );
 }

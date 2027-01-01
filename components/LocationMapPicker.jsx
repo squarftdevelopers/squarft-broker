@@ -1,6 +1,7 @@
+import FormInput from "./FormInput";
 import MapWithLayers from "./MapWithLayers";
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, Text, TextInput, TouchableOpacity, Platform, Modal, ActivityIndicator, Alert, Keyboard, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, Platform, Modal, ActivityIndicator, Alert, Keyboard, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
@@ -88,7 +89,7 @@ const fetchPlacePredictions = async (query, sessionToken) => {
     );
     const data = await res.json();
     if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
-        console.log('[MAP PICKER] Place search failed:', data.status);
+
     }
     return data.predictions || [];
 };
@@ -118,7 +119,7 @@ const fetchAddressFromCoordinates = async (latitude, longitude) => {
         const googleAddress = await fetchAddressFromGoogle(latitude, longitude);
         if (googleAddress?.location && !isPlusCode(googleAddress.location)) return googleAddress;
     } catch (error) {
-        console.log("Google reverse geocode failed:", error);
+
     }
 
     try {
@@ -128,7 +129,7 @@ const fetchAddressFromCoordinates = async (latitude, longitude) => {
             if ((parsed.location || parsed.city) && !isPlusCode(parsed.location)) return parsed;
         }
     } catch (error) {
-        console.log("Native reverse geocode failed:", error);
+
     }
     return null;
 };
@@ -205,7 +206,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
             const result = await lookupPin(nextRegion.latitude, nextRegion.longitude);
             if (mountedRef.current && requestId === geocodeRequestRef.current) setAddress(result);
         } catch (error) {
-            console.log('[MAP PICKER] Reverse geocoding failed:', error);
+
             if (mountedRef.current && requestId === geocodeRequestRef.current) setAddress(null);
         } finally {
             if (mountedRef.current && requestId === geocodeRequestRef.current) setLoading(false);
@@ -222,7 +223,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
             const current = await getDeviceCoordinates();
             return { ...DEFAULT_MAP_REGION, latitude: current.coords.latitude, longitude: current.coords.longitude };
         } catch (error) {
-            console.log('[MAP PICKER] Current location unavailable:', error);
+
             return null;
         }
     }, []);
@@ -318,7 +319,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                 const predictions = await fetchPlacePredictions(text, searchSessionTokenRef.current);
                 if (mountedRef.current && requestId === searchRequestRef.current) setSearchResults(predictions);
             } catch (error) {
-                console.log('[MAP PICKER] Place search failed:', error);
+
                 if (mountedRef.current && requestId === searchRequestRef.current) setSearchResults([]);
             } finally {
                 if (mountedRef.current && requestId === searchRequestRef.current) setSearching(false);
@@ -363,7 +364,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
             mapRef.current?.animateToRegion(nextRegion, 350);
             setAddress(details);
         } catch (error) {
-            console.log('[MAP PICKER] Place details failed:', error);
+
         } finally {
             if (mountedRef.current && detailsRequest === detailsRequestRef.current) setLoading(false);
         }
@@ -415,21 +416,21 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                             ) : (
                                 <Ionicons name="locate" size={18} color="#4A43EC" />
                             )}
-                            <Text className="ml-2 text-[13px] font-lato-bold text-[#4A43EC]">Use current location</Text>
+                            <Text maxFontSizeMultiplier={1.3} className="shrink ml-2 text-secondary font-lato-bold text-[#4A43EC]">Use current location</Text>
                         </TouchableOpacity>
                     </View>
 
                     {mode === "custom" && (
                         <View className="px-4 mt-3">
-                            <View className="flex-row items-center bg-white rounded-2xl px-4 h-12 shadow-lg">
+                            <View className="flex-row items-center bg-white rounded-2xl px-4 min-h-12 shadow-lg">
                                 <Ionicons name="search" size={18} color="#9CA3AF" />
-                                <TextInput
+                                <FormInput
                                     value={searchQuery}
                                     onChangeText={handleSearchChange}
                                     onFocus={() => setShowResults(true)}
                                     placeholder="Search for area, street, landmark..."
                                     placeholderTextColor="#9CA3AF"
-                                    className="flex-1 ml-2 text-[14px] text-black font-lato"
+                                    className="flex-1 ml-2 text-body text-black font-lato"
                                 />
                                 {searching ? (
                                     <ActivityIndicator size="small" color="#4A43EC" />
@@ -453,11 +454,11 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                                                     >
                                                         <Ionicons name="location-outline" size={18} color="#9CA3AF" style={{ marginTop: 2 }} />
                                                         <View className="flex-1 ml-3">
-                                                            <Text className="text-[14px] text-gray-900 font-lato-bold" numberOfLines={1}>
+                                                            <Text className="text-body text-gray-900 font-lato-bold" numberOfLines={1}>
                                                                 {item.structured_formatting?.main_text || item.description}
                                                             </Text>
                                                             {item.structured_formatting?.secondary_text ? (
-                                                                <Text className="text-[12px] text-gray-500 font-lato" numberOfLines={1}>
+                                                                <Text className="text-caption text-gray-500 font-lato" numberOfLines={1}>
                                                                     {item.structured_formatting.secondary_text}
                                                                 </Text>
                                                             ) : null}
@@ -466,11 +467,11 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                                                 ))}
                                             </ScrollView>
                                             <View className="px-4 py-2 items-end bg-gray-50">
-                                                <Text className="text-[10px] text-gray-400 font-lato">Powered by Google</Text>
+                                                <Text className="text-micro text-gray-400 font-lato">Powered by Google</Text>
                                             </View>
                                         </>
                                     ) : !searching ? (
-                                        <Text className="px-4 py-3 text-[13px] text-gray-400 font-lato">No matching places found</Text>
+                                        <Text className="px-4 py-3 text-secondary text-gray-400 font-lato">No matching places found</Text>
                                     ) : null}
                                 </View>
                             )}
@@ -494,11 +495,11 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                         onPress={confirmSelection}
                         className={`mt-3 rounded-2xl py-4 items-center ${confirmDisabled ? 'bg-indigo-300' : 'bg-[#4A43EC]'}`}
                     >
-                        <Text className="text-white text-[15px] font-lato-bold">{confirmLabel}</Text>
+                        <Text className="text-white text-button font-lato-bold">{confirmLabel}</Text>
                     </TouchableOpacity>
 
                     {mode === "custom" ? (
-                        <Text className="mt-2.5 text-center text-[11px] text-gray-400 font-lato">
+                        <Text className="mt-2.5 text-center text-fine text-gray-400 font-lato">
                             Drag the map to move the pin to your exact location
                         </Text>
                     ) : (
@@ -506,7 +507,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                             onPress={() => setMode("custom")}
                             className="mt-2.5 rounded-2xl py-3 items-center border border-gray-200"
                         >
-                            <Text className="text-[#4A43EC] text-[14px] font-lato-bold">Select custom location</Text>
+                            <Text className="text-[#4A43EC] text-body font-lato-bold">Select custom location</Text>
                         </TouchableOpacity>
                     )}
                 </SafeAreaView>

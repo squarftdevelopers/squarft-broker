@@ -1,5 +1,6 @@
+import { useLayout } from "../utils/useLayout";
 import React, { useEffect, useState } from "react";
-import { Alert, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { ScrollView, Alert, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 let alertHandler = null;
 let originalAlert = null;
@@ -23,6 +24,7 @@ export const setAppAlertHandler = (handler) => {
 };
 
 export function AppModalProvider({ children }) {
+    const { dialogHeight } = useLayout();
     const [alertConfig, setAlertConfig] = useState(null);
 
     useEffect(() => {
@@ -55,71 +57,73 @@ export function AppModalProvider({ children }) {
                 statusBarTranslucent
             >
                 <Pressable style={styles.backdrop} onPress={dismiss}>
-                    <Pressable style={styles.card} onPress={(event) => event.stopPropagation()}>
-                        {alertConfig?.title ? <Text style={styles.title}>{alertConfig.title}</Text> : null}
-                        {alertConfig?.message ? <Text style={styles.message}>{alertConfig.message}</Text> : null}
+                    <Pressable style={[styles.card, { maxHeight: dialogHeight }]} onPress={(event) => event.stopPropagation()}>
+                        <ScrollView style={{ flexGrow: 0 }}>
+                            {alertConfig?.title ? <Text style={styles.title}>{alertConfig.title}</Text> : null}
+                            {alertConfig?.message ? <Text style={styles.message}>{alertConfig.message}</Text> : null}
 
-                        {hasOptions ? (
-                            <View style={styles.optionList}>
-                                {buttons.map((button, index) => {
-                                    const cancel = button.style === "cancel";
-                                    const destructive = button.style === "destructive";
-                                    return (
-                                        <Pressable
-                                            key={`${button.text || "option"}-${index}`}
-                                            onPress={() => pressButton(button)}
-                                            style={({ pressed }) => [
-                                                styles.optionButton,
-                                                cancel && styles.optionCancel,
-                                                destructive && styles.optionDestructive,
-                                                pressed && styles.pressed,
-                                            ]}
-                                        >
-                                            <Text
-                                                style={[
-                                                    styles.optionText,
-                                                    (cancel || destructive) && styles.optionSpecialText,
+                            {hasOptions ? (
+                                <View style={styles.optionList}>
+                                    {buttons.map((button, index) => {
+                                        const cancel = button.style === "cancel";
+                                        const destructive = button.style === "destructive";
+                                        return (
+                                            <Pressable
+                                                key={`${button.text || "option"}-${index}`}
+                                                onPress={() => pressButton(button)}
+                                                style={({ pressed }) => [
+                                                    styles.optionButton,
+                                                    cancel && styles.optionCancel,
+                                                    destructive && styles.optionDestructive,
+                                                    pressed && styles.pressed,
                                                 ]}
                                             >
-                                                {button.text || "OK"}
-                                            </Text>
-                                        </Pressable>
-                                    );
-                                })}
-                            </View>
-                        ) : (
-                            <View style={[styles.actions, buttons.length === 1 && styles.singleAction]}>
-                                {buttons.map((button, index) => {
-                                    const cancel = button.style === "cancel";
-                                    const destructive = button.style === "destructive";
-                                    return (
-                                        <Pressable
-                                            key={`${button.text || "button"}-${index}`}
-                                            onPress={() => pressButton(button)}
-                                            style={({ pressed }) => [
-                                                styles.button,
-                                                cancel && styles.cancelButton,
-                                                destructive && styles.destructiveButton,
-                                                buttons.length > 1 && styles.multiButton,
-                                                buttons.length === 1 && styles.singleButton,
-                                                pressed && styles.pressed,
-                                            ]}
-                                        >
-                                            <Text
-                                                style={[
-                                                    styles.buttonText,
-                                                    cancel && styles.cancelText,
-                                                    destructive && styles.destructiveText,
-                                                    buttons.length === 1 && !cancel && !destructive && styles.singleButtonText,
+                                                <Text
+                                                    style={[
+                                                        styles.optionText,
+                                                        (cancel || destructive) && styles.optionSpecialText,
+                                                    ]}
+                                                >
+                                                    {button.text || "OK"}
+                                                </Text>
+                                            </Pressable>
+                                        );
+                                    })}
+                                </View>
+                            ) : (
+                                <View style={[styles.actions, buttons.length === 1 && styles.singleAction]}>
+                                    {buttons.map((button, index) => {
+                                        const cancel = button.style === "cancel";
+                                        const destructive = button.style === "destructive";
+                                        return (
+                                            <Pressable
+                                                key={`${button.text || "button"}-${index}`}
+                                                onPress={() => pressButton(button)}
+                                                style={({ pressed }) => [
+                                                    styles.button,
+                                                    cancel && styles.cancelButton,
+                                                    destructive && styles.destructiveButton,
+                                                    buttons.length > 1 && styles.multiButton,
+                                                    buttons.length === 1 && styles.singleButton,
+                                                    pressed && styles.pressed,
                                                 ]}
                                             >
-                                                {button.text || "OK"}
-                                            </Text>
-                                        </Pressable>
-                                    );
-                                })}
-                            </View>
-                        )}
+                                                <Text
+                                                    style={[
+                                                        styles.buttonText,
+                                                        cancel && styles.cancelText,
+                                                        destructive && styles.destructiveText,
+                                                        buttons.length === 1 && !cancel && !destructive && styles.singleButtonText,
+                                                    ]}
+                                                >
+                                                    {button.text || "OK"}
+                                                </Text>
+                                            </Pressable>
+                                        );
+                                    })}
+                                </View>
+                            )}
+                        </ScrollView>
                     </Pressable>
                 </Pressable>
             </Modal>

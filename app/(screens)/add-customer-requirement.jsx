@@ -1,16 +1,14 @@
+import FormViewport from "../../components/FormViewport";
+import FormInput from "../../components/FormInput";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   View,
   Text,
   ScrollView,
-  TextInput,
   Pressable,
   StatusBar,
   Modal,
   FlatList,
-  Dimensions,
-  Platform,
-  Keyboard,
   Image,
   ActivityIndicator,
   Alert,
@@ -19,9 +17,9 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
-import { 
-  createRequirement, 
-  updateRequirementApi, 
+import {
+  createRequirement,
+  updateRequirementApi,
   setContactVerified,
   clearCustomerOtpState
 } from "../../store/slices/requirementsSlice";
@@ -35,7 +33,6 @@ import BudgetRangePicker, {
 } from "../../components/BudgetRangePicker";
 import { notifyClientSubmitted } from "../../utils/notificationHelpers";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 
 const mainTypes = [
@@ -97,7 +94,7 @@ export default function AddCustomerRequirement() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [budgetDragging, setBudgetDragging] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
-  
+
   const requirementsList = useSelector((state) => state.requirements.list);
   const existingReq = useMemo(
     () => (isEdit && Array.isArray(requirementsList) ? requirementsList.find(r => r.id.toString() === id.toString()) : null),
@@ -125,7 +122,6 @@ export default function AddCustomerRequirement() {
 
   const [showUnitPicker, setShowUnitPicker] = useState(false);
   const [showSubTypeDropdown, setShowSubTypeDropdown] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [fieldOffsets, setFieldOffsets] = useState({});
 
   useEffect(() => {
@@ -166,24 +162,6 @@ export default function AddCustomerRequirement() {
       dispatch(clearCustomerOtpState());
     }
   }, [id, existingReq, dispatch, isEdit]);
-
-  useEffect(() => {
-    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-
-    const showSub = Keyboard.addListener(showEvent, (event) => {
-      setKeyboardHeight(event.endCoordinates?.height || 0);
-    });
-
-    const hideSub = Keyboard.addListener(hideEvent, () => {
-      setKeyboardHeight(0);
-    });
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
 
   const handleFocus = (fieldKey) => {
     const y = fieldOffsets[fieldKey] ?? 0;
@@ -294,7 +272,7 @@ export default function AddCustomerRequirement() {
       } else {
         const result = await dispatch(createRequirement(payload)).unwrap();
         setSuccessMessage("Customer requirement submitted successfully");
-        
+
         // Trigger notification after client submission
         await notifyClientSubmitted({
           clientId: result.id,
@@ -311,7 +289,7 @@ export default function AddCustomerRequirement() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <FormViewport><View className="flex-1 bg-white">
       <SuccessNotice message={successMessage} onHide={() => setSuccessMessage("")} />
       <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false, gestureEnabled: !budgetDragging }} />
@@ -329,11 +307,12 @@ export default function AddCustomerRequirement() {
         </Text>
       </View>
 
-      <ScrollView 
+      <ScrollView
         ref={scrollRef}
-        className="flex-1" 
+        className="flex-1"
         scrollEnabled={!budgetDragging}
-        contentContainerStyle={{ paddingBottom: keyboardHeight > 0 ? keyboardHeight + 20 : 40 }} 
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -348,11 +327,11 @@ export default function AddCustomerRequirement() {
                   setPropertyCategory(type.id);
                   setForm({ ...form, category: subTypesData[type.id][0].id });
                 }}
-                style={{ width: (SCREEN_WIDTH - 50) / 2 }}
+                style={{ width: "48%" }}
                 className={`bg-white rounded-xl h-28 border ${propertyCategory === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
                   } shadow-sm relative overflow-hidden`}
               >
-                <Text className="text-xs font-lato-bold text-black absolute top-2.5 left-2.5 z-10">{type.label}</Text>
+                <Text maxFontSizeMultiplier={1.3} className="text-xs font-lato-bold text-black absolute top-2.5 left-2.5 z-10">{type.label}</Text>
 
                 <View className="flex-1 justify-end items-end">
                   {type.cloudImage && (
@@ -392,7 +371,7 @@ export default function AddCustomerRequirement() {
                 className={`bg-white rounded-lg h-20 border ${form.category === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
                   } shadow-sm items-center overflow-hidden`}
               >
-                <Text className={`text-[9px] font-lato-bold mt-1.5 mb-0.5 ${form.category === type.id ? 'text-[#4A43EC]' : 'text-black'}`} numberOfLines={1}>{type.label}</Text>
+                <Text maxFontSizeMultiplier={1.3} className={`text-[9px] font-lato-bold mt-1.5 mb-0.5 ${form.category === type.id ? 'text-[#4A43EC]' : 'text-black'}`} numberOfLines={1}>{type.label}</Text>
                 <View className="flex-1 w-full justify-end">
                   <Image
                     source={type.image}
@@ -413,7 +392,7 @@ export default function AddCustomerRequirement() {
                 onPress={() => setShowSubTypeDropdown(!showSubTypeDropdown)}
                 className="flex-row items-center border border-gray-300 rounded-xl px-4 h-12 bg-white"
               >
-                <Text className={`flex-1 text-sm font-lato-regular ${form.rooms !== "N/A" ? "text-black" : "text-gray-400"}`}>
+                <Text maxFontSizeMultiplier={1.3} className={`flex-1 text-sm font-lato-regular ${form.rooms !== "N/A" ? "text-black" : "text-gray-400"}`}>
                   {form.rooms !== "N/A" ? form.rooms : "Select option"}
                 </Text>
                 <Ionicons name="chevron-down" size={20} color="#6B7280" />
@@ -426,9 +405,9 @@ export default function AddCustomerRequirement() {
                   {subTypeOptions[form.category].map((option, i) => (
                     <Pressable
                       key={option}
-                      onPress={() => { 
-                        setForm({ ...form, rooms: option }); 
-                        setShowSubTypeDropdown(false); 
+                      onPress={() => {
+                        setForm({ ...form, rooms: option });
+                        setShowSubTypeDropdown(false);
                       }}
                       className={`px-4 py-3 ${i < subTypeOptions[form.category].length - 1 ? "border-b border-gray-100" : ""}`}
                     >
@@ -443,25 +422,25 @@ export default function AddCustomerRequirement() {
 
           {/* Area Requirement */}
           <Text className="text-sm font-lato-bold mb-3">Area Requirement</Text>
-          <View 
+          <View
             className="flex-row gap-3 mb-6"
             onLayout={(e) => handleFieldLayout("area", e)}
           >
             <View className="flex-1">
-              <Text className="text-[11px] text-gray-500 mb-2">Min Area (Optional)</Text>
-              <TextInput
+              <Text className="text-fine text-gray-500 mb-2">Min Area (Optional)</Text>
+              <FormInput
                 placeholder="null"
-                className="bg-white border border-gray-300 rounded-lg px-3 h-12 text-sm font-lato-regular"
+                className="bg-white border border-gray-300 rounded-lg px-3 min-h-12 text-sm font-lato-regular"
                 value={form.minArea}
                 onChangeText={(text) => setForm({ ...form, minArea: text })}
                 onFocus={() => handleFocus("area")}
               />
             </View>
             <View className="flex-1">
-              <Text className="text-[11px] text-gray-500 mb-2">Max Area (Optional)</Text>
-              <TextInput
+              <Text className="text-fine text-gray-500 mb-2">Max Area (Optional)</Text>
+              <FormInput
                 placeholder="2000"
-                className="bg-white border border-gray-300 rounded-lg px-3 h-12 text-sm font-lato-regular"
+                className="bg-white border border-gray-300 rounded-lg px-3 min-h-12 text-sm font-lato-regular"
                 value={form.maxArea}
                 onChangeText={(text) => setForm({ ...form, maxArea: text })}
                 onFocus={() => handleFocus("area")}
@@ -472,10 +451,10 @@ export default function AddCustomerRequirement() {
           {/* Unit Dropdown */}
           <Pressable onPress={() => setShowUnitPicker(true)} className="mb-6">
              <View className="absolute -top-2 left-3 bg-white px-1 z-10">
-                <Text className="text-[10px] text-gray-500">Unit (Optional)</Text>
+                <Text className="text-micro text-gray-500">Unit (Optional)</Text>
              </View>
-             <View className="flex-row items-center justify-between border border-gray-300 rounded-lg px-3 h-12">
-               <Text className="text-sm font-lato-regular">{form.unit}</Text>
+             <View className="flex-row items-center justify-between border border-gray-300 rounded-lg px-3 min-h-12">
+               <Text className="shrink text-sm font-lato-regular">{form.unit}</Text>
                <Ionicons name="chevron-down" size={18} color="gray" />
              </View>
           </Pressable>
@@ -483,9 +462,9 @@ export default function AddCustomerRequirement() {
           {/* Customer Name */}
           <View className="mb-5" onLayout={(e) => handleFieldLayout("name", e)}>
             <Text className="text-sm font-lato-bold mb-2">Customer Name</Text>
-            <TextInput
+            <FormInput
               placeholder="Enter customer name"
-              className="bg-white border border-gray-300 rounded-lg px-3 h-12 text-sm font-lato-regular"
+              className="bg-white border border-gray-300 rounded-lg px-3 min-h-12 text-sm font-lato-regular"
               value={form.name}
               onChangeText={(text) => setForm({ ...form, name: text })}
               onFocus={() => handleFocus("name")}
@@ -496,8 +475,8 @@ export default function AddCustomerRequirement() {
           <View className="mb-5" onLayout={(e) => handleFieldLayout("contact", e)}>
             <Text className="text-sm font-lato-bold mb-2">Customer Contact No.</Text>
             <View className="min-h-[48px] border border-gray-300 rounded-lg flex-row items-center px-3 bg-white">
-              <Text style={{ color: "#17171B", fontSize: 13, marginRight: 7, fontFamily: "Lato-Regular" }}>+91</Text>
-              <TextInput
+              <Text style={{ flexShrink: 1, color: "#17171B", fontSize: 13, marginRight: 7, fontFamily: "Lato-Regular" }}>+91</Text>
+              <FormInput
                 placeholder="eg. 7867986757"
                 placeholderTextColor="#8E8E96"
                 keyboardType="phone-pad"
@@ -519,7 +498,7 @@ export default function AddCustomerRequirement() {
           <View className="mb-5" onLayout={(e) => handleFieldLayout("otp", e)}>
             <Text className="text-sm font-lato-bold mb-2">Enter OTP</Text>
             <View className="min-h-[48px] border border-gray-300 rounded-lg flex-row items-center px-3 bg-white">
-              <TextInput
+              <FormInput
                 placeholder="Enter 6-digit OTP"
                 placeholderTextColor="#8E8E96"
                 keyboardType="number-pad"
@@ -532,7 +511,7 @@ export default function AddCustomerRequirement() {
               {customerOtp.verifiedToken ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                   <Ionicons name="checkmark-circle" size={19} color="#16A34A" />
-                  <Text style={{ color: "#16A34A", fontSize: 12, fontFamily: "Lato-Bold" }}>Verified</Text>
+                  <Text style={{ flexShrink: 1, color: "#16A34A", fontSize: 12, fontFamily: "Lato-Bold" }}>Verified</Text>
                 </View>
               ) : (
                 <Pressable disabled={customerOtp.verifying} onPress={verifyCustomerOtp}>
@@ -546,7 +525,7 @@ export default function AddCustomerRequirement() {
 
           <View className="mb-5">
             <Text className="text-sm font-lato-bold mb-2">Customer Address</Text>
-            <TextInput value={form.customerAddress} onChangeText={customerAddress => setForm(prev => ({ ...prev, customerAddress }))} placeholder="Enter customer address" multiline maxLength={2000} className="min-h-[80px] border border-gray-300 rounded-lg px-3 py-3 mb-5 text-sm" textAlignVertical="top" />
+            <FormInput value={form.customerAddress} onChangeText={customerAddress => setForm(prev => ({ ...prev, customerAddress }))} placeholder="Enter customer address" multiline maxLength={2000} className="min-h-[80px] border border-gray-300 rounded-lg px-3 py-3 mb-5 text-sm" textAlignVertical="top" />
             <Text className="text-sm font-lato-bold mb-2">Preferred Locations</Text>
             <PreferredLocationsPicker value={form.locations} onChange={locations => setForm(prev => ({ ...prev, locations }))} />
           </View>
@@ -563,7 +542,7 @@ export default function AddCustomerRequirement() {
           {/* Details */}
           <View className="mb-8" onLayout={(e) => handleFieldLayout("details", e)}>
             <Text className="text-sm font-lato-bold mb-2">Details</Text>
-            <TextInput
+            <FormInput
               placeholder="Add property detail here..."
               multiline
               numberOfLines={4}
@@ -581,7 +560,7 @@ export default function AddCustomerRequirement() {
             disabled={!form.name || !form.contact || isSubmitting}
             className={`py-3.5 rounded-full items-center justify-center shadow-lg ${
               !form.name || !form.contact || isSubmitting
-                ? "bg-gray-300 shadow-gray-300/30" 
+                ? "bg-gray-300 shadow-gray-300/30"
                 : "bg-[#4A43EC] shadow-blue-500/30"
             }`}
           >
@@ -598,8 +577,8 @@ export default function AddCustomerRequirement() {
 
       {/* Unit Picker Modal */}
       <Modal visible={showUnitPicker} transparent animationType="fade">
-        <Pressable 
-          className="flex-1 bg-black/50 justify-center items-center" 
+        <Pressable
+          className="flex-1 bg-black/50 justify-center items-center"
           onPress={() => setShowUnitPicker(false)}
         >
           <View className="bg-white w-[85%] max-h-[60%] rounded-2xl overflow-hidden">
@@ -610,7 +589,7 @@ export default function AddCustomerRequirement() {
               data={Units}
               keyExtractor={(item) => item}
               renderItem={({ item }) => (
-                <Pressable 
+                <Pressable
                   className="p-4 border-b border-gray-50"
                   onPress={() => {
                     setForm({ ...form, unit: item });
@@ -628,6 +607,6 @@ export default function AddCustomerRequirement() {
       </Modal>
 
 
-    </View>
+    </View></FormViewport>
   );
 }

@@ -150,25 +150,25 @@ function SiteVisitCard({ visit }) {
       {!!dateAndTime && (
         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 12 }}>
           <Ionicons name="calendar-outline" size={15} color="#697386" />
-          <Text style={{ color: "#4B5563", fontSize: 12, marginLeft: 7 }}>{dateAndTime}</Text>
+          <Text style={{ flexShrink: 1, color: "#4B5563", fontSize: 12, marginLeft: 7 }}>{dateAndTime}</Text>
         </View>
       )}
       {!!cleanValue(visit.sales_officer) && (
         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
           <Ionicons name="person-outline" size={15} color="#697386" />
-          <Text style={{ color: "#4B5563", fontSize: 12, marginLeft: 7 }}>Officer: {visit.sales_officer}</Text>
+          <Text style={{ flexShrink: 1, color: "#4B5563", fontSize: 12, marginLeft: 7 }}>Officer: {visit.sales_officer}</Text>
         </View>
       )}
       {!!visit.visitors_count && (
         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
           <Ionicons name="people-outline" size={15} color="#697386" />
-          <Text style={{ color: "#4B5563", fontSize: 12, marginLeft: 7 }}>{visit.visitors_count} visitor{Number(visit.visitors_count) === 1 ? "" : "s"}</Text>
+          <Text style={{ flexShrink: 1, color: "#4B5563", fontSize: 12, marginLeft: 7 }}>{visit.visitors_count} visitor{Number(visit.visitors_count) === 1 ? "" : "s"}</Text>
         </View>
       )}
       {!!cleanValue(visit.lead_temperature) && (
         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
           <MaterialCommunityIcons name="thermometer" size={15} color="#697386" />
-          <Text style={{ color: "#4B5563", fontSize: 12, marginLeft: 7 }}>Lead: {formatTextValue(visit.lead_temperature)}</Text>
+          <Text style={{ flexShrink: 1, color: "#4B5563", fontSize: 12, marginLeft: 7 }}>Lead: {formatTextValue(visit.lead_temperature)}</Text>
         </View>
       )}
       {!!cleanValue(visit.user_note) && <Text style={{ color: "#697386", fontSize: 12, lineHeight: 18, marginTop: 9 }}>Customer note: {visit.user_note}</Text>}
@@ -429,7 +429,7 @@ export default function MyAddedPropertyDetails() {
                 onPress={() => setActiveTab(tab.id)}
                 style={{ flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 12, paddingHorizontal: 4, paddingVertical: 8, backgroundColor: selected ? "#4A43EC" : "#F3F4F8" }}
               >
-                <Text numberOfLines={1} style={{ color: selected ? "#FFFFFF" : "#5D6472", fontSize: 10, fontWeight: "700", textAlign: "center" }}>{tab.label}</Text>
+                <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ color: selected ? "#FFFFFF" : "#5D6472", fontSize: 10, fontWeight: "700", textAlign: "center" }}>{tab.label}</Text>
               </Pressable>
             );
           })}
@@ -439,7 +439,7 @@ export default function MyAddedPropertyDetails() {
       <ScrollView
         key={activeTab}
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 15, paddingTop: 14, paddingBottom: 28 }}
+        contentContainerStyle={{ paddingHorizontal: 15, paddingTop: 14, paddingBottom: 28 + insets.bottom }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadProperty(true)} colors={["#4A43EC"]} tintColor="#4A43EC" />}
       >
@@ -475,7 +475,7 @@ export default function MyAddedPropertyDetails() {
 
             <View style={{ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECEEF4", borderRadius: 18, padding: 16, marginBottom: 13 }}>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <Text style={{ color: "#4A43EC", fontSize: 11, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase" }}>
+                <Text style={{ flexShrink: 1, color: "#4A43EC", fontSize: 11, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase" }}>
                   {categoryLabel}
                 </Text>
                 <View style={{ backgroundColor: getStatusStyle(property.status || property.approval_status).backgroundColor, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 }}>

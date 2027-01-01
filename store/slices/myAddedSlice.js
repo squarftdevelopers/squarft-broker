@@ -118,7 +118,7 @@ export const fetchMyAddedProperties = createAsyncThunk(
                 if (value !== undefined && value !== null && String(value).trim() !== '') query.set(key, String(value));
             });
             const url = `${API_BASE_URL}/api/v1/broker/properties${query.toString() ? `?${query.toString()}` : ''}`;
-            
+
             // Single endpoint returns both properties (created via new form) and projects
             // Properties: filtered by created_by = brokerId
             // Projects: filtered by broker_id = brokerId
@@ -126,9 +126,9 @@ export const fetchMyAddedProperties = createAsyncThunk(
                 headers: { Authorization: `Bearer ${token}` },
             });
             const data = await response.json();
-            
+
             if (!response.ok) return rejectWithValue(data.message || 'Failed to fetch properties');
-            
+
             // Backend returns { data: [...items with item_type field...] }
             const items = data.data || [];
             return hasFilters ? applyMyAddedFilters(items, filters) : items;
@@ -229,15 +229,15 @@ export const fetchPropertyDetails = createAsyncThunk(
     async (propertyId, { getState, rejectWithValue, signal }) => {
         try {
             const token = getState().auth.token;
-            console.log('🔍 [fetchPropertyDetails] Fetching property ID:', propertyId);
+
             const response = await fetch(`${API_BASE_URL}/api/v1/broker/properties/${propertyId}`, {
                 headers: { Authorization: `Bearer ${token}` },
                 signal,
             });
             const data = await response.json();
-            console.log('🔍 [fetchPropertyDetails] Response:', JSON.stringify(data, null, 2));
+
             if (!response.ok) return rejectWithValue(data.message || 'Failed to fetch property details');
-            
+
             // Backend returns { success: true, data: {...} }
             return data.data;
         } catch (err) {
@@ -253,12 +253,12 @@ export const fetchProjectDetails = createAsyncThunk(
     async (projectId, { getState, rejectWithValue }) => {
         try {
             const token = getState().auth.token;
-            console.log('🔍 [fetchProjectDetails] Fetching project ID:', projectId);
+
             const response = await fetch(`${API_BASE_URL}/api/v1/projects/${projectId}`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             const data = await response.json();
-            console.log('🔍 [fetchProjectDetails] Response:', JSON.stringify(data, null, 2));
+
             if (!response.ok) return rejectWithValue(data.message);
             return data.data;
         } catch (err) {
@@ -317,7 +317,7 @@ const myAddedSlice = createSlice({
             .addCase(fetchPropertyDetails.fulfilled, (state, action) => {
                 state.currentItemLoading = false;
                 state.currentItem = action.payload;
-                console.log('✅ [myAddedSlice] Property details loaded into currentItem:', JSON.stringify(action.payload, null, 2));
+
             })
             .addCase(fetchPropertyDetails.rejected, (state, action) => {
                 state.currentItemLoading = false;
@@ -331,7 +331,7 @@ const myAddedSlice = createSlice({
             .addCase(fetchProjectDetails.fulfilled, (state, action) => {
                 state.currentItemLoading = false;
                 state.currentItem = action.payload;
-                console.log('✅ [myAddedSlice] Project details loaded into currentItem:', JSON.stringify(action.payload, null, 2));
+
             })
             .addCase(fetchProjectDetails.rejected, (state, action) => {
                 state.currentItemLoading = false;

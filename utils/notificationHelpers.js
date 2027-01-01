@@ -1,6 +1,6 @@
 /**
  * Notification Helper Utilities
- * 
+ *
  * Provides reusable functions for triggering local notifications
  * in the broker app for various events.
  */
@@ -16,32 +16,32 @@ import { BROKER_ANDROID_CHANNEL_ID } from './pushNotifications';
 export const NOTIFICATION_EVENTS = {
     // Auth & Registration (1)
     BROKER_REGISTRATION_OTP: 'BROKER_REGISTRATION_OTP',
-    
+
     // KYC Events (2-6)
     BROKER_KYC_DOCUMENT_UPLOADED: 'BROKER_KYC_DOCUMENT_UPLOADED',
     BROKER_KYC_SUBMITTED: 'BROKER_KYC_SUBMITTED',
     BROKER_KYC_UNDER_REVIEW: 'BROKER_KYC_UNDER_REVIEW',
     BROKER_KYC_APPROVED: 'BROKER_KYC_APPROVED',
     BROKER_KYC_REJECTED: 'BROKER_KYC_REJECTED',
-    
+
     // Property Events (7-11)
     BROKER_PROPERTY_UPLOADED: 'BROKER_PROPERTY_UPLOADED',
     BROKER_PROPERTY_PENDING_REVIEW: 'BROKER_PROPERTY_PENDING_REVIEW',
     BROKER_PROPERTY_APPROVED: 'BROKER_PROPERTY_APPROVED',
     BROKER_PROPERTY_REJECTED: 'BROKER_PROPERTY_REJECTED',
     BROKER_PROPERTY_CORRECTION_REQUIRED: 'BROKER_PROPERTY_CORRECTION_REQUIRED',
-    
+
     // Client Events (12-16)
     BROKER_CLIENT_SUBMITTED: 'BROKER_CLIENT_SUBMITTED',
     BROKER_CLIENT_UNDER_REVIEW: 'BROKER_CLIENT_UNDER_REVIEW',
     BROKER_CLIENT_ACCEPTED: 'BROKER_CLIENT_ACCEPTED',
     BROKER_CLIENT_DUPLICATE_DETECTED: 'BROKER_CLIENT_DUPLICATE_DETECTED',
     BROKER_CLIENT_REJECTED: 'BROKER_CLIENT_REJECTED',
-    
+
     // Property Activity Events (17-18)
     BROKER_PROPERTY_SHARED_WITH_END_USER: 'BROKER_PROPERTY_SHARED_WITH_END_USER',
     BROKER_PROPERTY_VIEWED_BY_END_USER: 'BROKER_PROPERTY_VIEWED_BY_END_USER',
-    
+
     // Site Visit Events (19-26)
     BROKER_PROPERTY_SITE_VISIT_SCHEDULED: 'BROKER_PROPERTY_SITE_VISIT_SCHEDULED',
     BROKER_CLIENT_SITE_VISIT_SCHEDULED: 'BROKER_CLIENT_SITE_VISIT_SCHEDULED',
@@ -51,14 +51,14 @@ export const NOTIFICATION_EVENTS = {
     BROKER_COMBINED_SITE_VISIT_COMPLETED: 'BROKER_COMBINED_SITE_VISIT_COMPLETED',
     BROKER_SITE_VISIT_RESCHEDULED: 'BROKER_SITE_VISIT_RESCHEDULED',
     BROKER_SITE_VISIT_CANCELLED: 'BROKER_SITE_VISIT_CANCELLED',
-    
+
     // Deal Events (27-31)
     BROKER_CLIENT_DEAL_STARTED: 'BROKER_CLIENT_DEAL_STARTED',
     BROKER_PROPERTY_DEAL_STARTED: 'BROKER_PROPERTY_DEAL_STARTED',
     BROKER_COMBINED_DEAL_STARTED: 'BROKER_COMBINED_DEAL_STARTED',
     BROKER_DEAL_MILESTONE_UPDATED: 'BROKER_DEAL_MILESTONE_UPDATED',
     BROKER_DEAL_DROPPED: 'BROKER_DEAL_DROPPED',
-    
+
     // Commission & Wallet Events (32-38)
     BROKER_COMMISSION_CREDITED_TO_WALLET: 'BROKER_COMMISSION_CREDITED_TO_WALLET',
     BROKER_COMMISSION_ON_HOLD: 'BROKER_COMMISSION_ON_HOLD',
@@ -67,7 +67,7 @@ export const NOTIFICATION_EVENTS = {
     BROKER_WITHDRAWAL_PROCESSING: 'BROKER_WITHDRAWAL_PROCESSING',
     BROKER_WITHDRAWAL_COMPLETED: 'BROKER_WITHDRAWAL_COMPLETED',
     BROKER_WITHDRAWAL_REJECTED: 'BROKER_WITHDRAWAL_REJECTED',
-    
+
     // Property Status Event (39)
     BROKER_PROPERTY_AVAILABILITY_CHANGED: 'BROKER_PROPERTY_AVAILABILITY_CHANGED',
 };
@@ -75,7 +75,7 @@ export const NOTIFICATION_EVENTS = {
 /**
  * Trigger a local notification
  * Used for immediate frontend feedback
- * 
+ *
  * @param {Object} params
  * @param {string} params.title - Notification title
  * @param {string} params.body - Notification body/message
@@ -89,11 +89,7 @@ export const triggerLocalNotification = async ({
     eventType,
 }) => {
     try {
-        console.log('[NotificationHelper] Triggering local notification', {
-            eventType,
-            title,
-            platform: Platform.OS,
-        });
+
 
         await Notifications.scheduleNotificationAsync({
             content: {
@@ -114,7 +110,7 @@ export const triggerLocalNotification = async ({
             trigger: null, // Show immediately
         });
 
-        console.log('[NotificationHelper] Local notification triggered successfully');
+
     } catch (error) {
         console.error('[NotificationHelper] Failed to trigger local notification', {
             error: error.message,
@@ -288,11 +284,11 @@ export const notifyPropertyRejected = async ({ propertyId, propertyName, reason 
  * Event 11: Property Correction Required (Backend Trigger)
  * Reviewer requests a correction without fully rejecting the property
  */
-export const notifyPropertyCorrectionRequired = async ({ 
-    propertyId, 
-    propertyName, 
+export const notifyPropertyCorrectionRequired = async ({
+    propertyId,
+    propertyName,
     correctionReason,
-    affectedSection 
+    affectedSection
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_PROPERTY_CORRECTION_REQUIRED,
@@ -432,12 +428,12 @@ export const notifyPropertyViewedByEndUser = async ({ propertyId, propertyName }
  * Event 19: Property Site Visit Scheduled (Backend Trigger)
  * A site visit is scheduled for a broker-uploaded property
  */
-export const notifyPropertySiteVisitScheduled = async ({ 
-    propertyId, 
-    propertyName, 
+export const notifyPropertySiteVisitScheduled = async ({
+    propertyId,
+    propertyName,
     visitId,
     visitDate,
-    visitTime 
+    visitTime
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_PROPERTY_SITE_VISIT_SCHEDULED,
@@ -458,12 +454,12 @@ export const notifyPropertySiteVisitScheduled = async ({
  * Event 20: Client Site Visit Scheduled (Backend Trigger)
  * A site visit is scheduled for a broker-submitted client
  */
-export const notifyClientSiteVisitScheduled = async ({ 
-    clientId, 
-    clientReference, 
+export const notifyClientSiteVisitScheduled = async ({
+    clientId,
+    clientReference,
     visitId,
     visitDate,
-    visitTime 
+    visitTime
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_CLIENT_SITE_VISIT_SCHEDULED,
@@ -488,12 +484,12 @@ export const notifyClientSiteVisitScheduled = async ({
  * Event 21: Combined Site Visit Scheduled (Backend Trigger)
  * The same visit includes both broker-submitted client and broker-uploaded property
  */
-export const notifyCombinedSiteVisitScheduled = async ({ 
+export const notifyCombinedSiteVisitScheduled = async ({
     clientReference,
     propertyName,
     visitId,
     visitDate,
-    visitTime 
+    visitTime
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_COMBINED_SITE_VISIT_SCHEDULED,
@@ -514,10 +510,10 @@ export const notifyCombinedSiteVisitScheduled = async ({
  * Event 22: Property Site Visit Completed (Backend Trigger)
  * Site visit for broker-uploaded property is completed
  */
-export const notifyPropertySiteVisitCompleted = async ({ 
+export const notifyPropertySiteVisitCompleted = async ({
     propertyId,
     propertyName,
-    visitId 
+    visitId
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_PROPERTY_SITE_VISIT_COMPLETED,
@@ -536,10 +532,10 @@ export const notifyPropertySiteVisitCompleted = async ({
  * Event 23: Client Site Visit Completed (Backend Trigger)
  * Site visit for broker-submitted client is completed
  */
-export const notifyClientSiteVisitCompleted = async ({ 
+export const notifyClientSiteVisitCompleted = async ({
     clientId,
     clientReference,
-    visitId 
+    visitId
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_CLIENT_SITE_VISIT_COMPLETED,
@@ -558,10 +554,10 @@ export const notifyClientSiteVisitCompleted = async ({
  * Event 24: Combined Site Visit Completed (Backend Trigger)
  * The same visit includes both broker-submitted client and broker-uploaded property
  */
-export const notifyCombinedSiteVisitCompleted = async ({ 
+export const notifyCombinedSiteVisitCompleted = async ({
     clientReference,
     propertyName,
-    visitId 
+    visitId
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_COMBINED_SITE_VISIT_COMPLETED,
@@ -580,13 +576,13 @@ export const notifyCombinedSiteVisitCompleted = async ({
  * Event 25: Site Visit Rescheduled (Backend Trigger)
  * Any broker-attributed site visit is rescheduled
  */
-export const notifySiteVisitRescheduled = async ({ 
+export const notifySiteVisitRescheduled = async ({
     visitContext,
     visitId,
     oldVisitDate,
     oldVisitTime,
     newVisitDate,
-    newVisitTime 
+    newVisitTime
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_SITE_VISIT_RESCHEDULED,
@@ -608,10 +604,10 @@ export const notifySiteVisitRescheduled = async ({
  * Event 26: Site Visit Cancelled (Backend Trigger)
  * Any broker-attributed site visit is cancelled
  */
-export const notifySiteVisitCancelled = async ({ 
+export const notifySiteVisitCancelled = async ({
     visitContext,
     visitId,
-    cancellationReason 
+    cancellationReason
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_SITE_VISIT_CANCELLED,
@@ -630,10 +626,10 @@ export const notifySiteVisitCancelled = async ({
  * Event 27: Client Deal Started (Backend Trigger)
  * A deal begins for a broker-submitted client
  */
-export const notifyClientDealStarted = async ({ 
+export const notifyClientDealStarted = async ({
     clientReference,
     dealReference,
-    dealId 
+    dealId
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_CLIENT_DEAL_STARTED,
@@ -652,10 +648,10 @@ export const notifyClientDealStarted = async ({
  * Event 28: Property Deal Started (Backend Trigger)
  * A deal begins for a broker-uploaded property
  */
-export const notifyPropertyDealStarted = async ({ 
+export const notifyPropertyDealStarted = async ({
     propertyName,
     dealReference,
-    dealId 
+    dealId
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_PROPERTY_DEAL_STARTED,
@@ -674,11 +670,11 @@ export const notifyPropertyDealStarted = async ({
  * Event 29: Combined Deal Started (Backend Trigger)
  * A deal begins where both broker-submitted client and broker-uploaded property are involved
  */
-export const notifyCombinedDealStarted = async ({ 
+export const notifyCombinedDealStarted = async ({
     clientReference,
     propertyName,
     dealReference,
-    dealId 
+    dealId
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_COMBINED_DEAL_STARTED,
@@ -698,11 +694,11 @@ export const notifyCombinedDealStarted = async ({
  * Event 30: Deal Milestone Updated (Backend Trigger)
  * A visible deal milestone is completed or moved forward
  */
-export const notifyDealMilestoneUpdated = async ({ 
+export const notifyDealMilestoneUpdated = async ({
     dealReference,
     dealId,
     milestoneName,
-    milestoneStatus 
+    milestoneStatus
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_DEAL_MILESTONE_UPDATED,
@@ -726,10 +722,10 @@ export const notifyDealMilestoneUpdated = async ({
  * Event 31: Deal Dropped/Closed (Backend Trigger)
  * Broker-attributed deal is closed as dropped/cancelled
  */
-export const notifyDealDropped = async ({ 
+export const notifyDealDropped = async ({
     dealReference,
     dealId,
-    closureReason 
+    closureReason
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_DEAL_DROPPED,
@@ -748,11 +744,11 @@ export const notifyDealDropped = async ({
  * Event 32: Commission Credited to Wallet (Backend Trigger)
  * Commission from an eligible broker-attributed deal is credited to wallet
  */
-export const notifyCommissionCredited = async ({ 
+export const notifyCommissionCredited = async ({
     commissionAmount,
     dealReference,
     walletTransactionId,
-    walletBalance 
+    walletBalance
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_COMMISSION_CREDITED_TO_WALLET,
@@ -772,11 +768,11 @@ export const notifyCommissionCredited = async ({
  * Event 33: Commission On Hold (Backend Trigger)
  * Eligible commission is held pending compliance, document, or internal verification
  */
-export const notifyCommissionOnHold = async ({ 
+export const notifyCommissionOnHold = async ({
     dealReference,
     commissionId,
     holdReason,
-    requiredAction 
+    requiredAction
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_COMMISSION_ON_HOLD,
@@ -796,8 +792,8 @@ export const notifyCommissionOnHold = async ({
  * Event 34: Bank Details Required (Backend Trigger)
  * Valid payout bank details are missing or need correction
  */
-export const notifyBankDetailsRequired = async ({ 
-    bankIssueReason 
+export const notifyBankDetailsRequired = async ({
+    bankIssueReason
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_BANK_DETAILS_REQUIRED,
@@ -814,10 +810,10 @@ export const notifyBankDetailsRequired = async ({
  * Event 35: Withdrawal Requested (Frontend Trigger)
  * Broker submits a withdrawal request from wallet
  */
-export const notifyWithdrawalRequested = async ({ 
+export const notifyWithdrawalRequested = async ({
     withdrawalAmount,
     withdrawalId,
-    requestedAt 
+    requestedAt
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_WITHDRAWAL_REQUESTED,
@@ -836,9 +832,9 @@ export const notifyWithdrawalRequested = async ({
  * Event 36: Withdrawal Processing (Backend Trigger)
  * Finance/admin begins processing withdrawal request
  */
-export const notifyWithdrawalProcessing = async ({ 
+export const notifyWithdrawalProcessing = async ({
     withdrawalAmount,
-    withdrawalId 
+    withdrawalId
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_WITHDRAWAL_PROCESSING,
@@ -856,11 +852,11 @@ export const notifyWithdrawalProcessing = async ({
  * Event 37: Withdrawal Completed (Backend Trigger)
  * Withdrawal is successfully transferred to broker bank account
  */
-export const notifyWithdrawalCompleted = async ({ 
+export const notifyWithdrawalCompleted = async ({
     withdrawalAmount,
     withdrawalId,
     transactionReference,
-    processedAt 
+    processedAt
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_WITHDRAWAL_COMPLETED,
@@ -880,11 +876,11 @@ export const notifyWithdrawalCompleted = async ({
  * Event 38: Withdrawal Rejected (Backend Trigger)
  * Withdrawal request is rejected or fails
  */
-export const notifyWithdrawalRejected = async ({ 
+export const notifyWithdrawalRejected = async ({
     withdrawalAmount,
     withdrawalId,
     rejectionReason,
-    requiredAction 
+    requiredAction
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_WITHDRAWAL_REJECTED,
@@ -904,10 +900,10 @@ export const notifyWithdrawalRejected = async ({
  * Event 39: Property Availability Changed (Backend Trigger)
  * Broker-uploaded property becomes reserved, sold, or unavailable
  */
-export const notifyPropertyAvailabilityChanged = async ({ 
+export const notifyPropertyAvailabilityChanged = async ({
     propertyReference,
     propertyId,
-    availabilityStatus 
+    availabilityStatus
 }) => {
     await triggerLocalNotification({
         eventType: NOTIFICATION_EVENTS.BROKER_PROPERTY_AVAILABILITY_CHANGED,

@@ -1,5 +1,7 @@
+import FormInput from "../../components/FormInput";
+import { useLayout } from "../../utils/useLayout";
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { View, Text, Pressable, ScrollView, StatusBar, TextInput, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, Pressable, ScrollView, StatusBar, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSelector, useDispatch } from 'react-redux';
@@ -17,6 +19,7 @@ const formatAmount = (amount) =>
     `\u20B9${Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 
 const CommissionHistoryScreen = () => {
+    const { insets } = useLayout();
     const router = useRouter();
     const dispatch = useDispatch();
     const commissions = useSelector((state) => state.wallet?.commissions);
@@ -38,23 +41,23 @@ const CommissionHistoryScreen = () => {
     }, [dispatch]);
 
     useEffect(() => {
-        console.log('🔍 [commission-history] Fetching commission history...');
+
         dispatch(fetchCommissionHistory({ page: 1, limit: 100 }));
     }, [dispatch]);
 
     // Add debug logging for commission data
     useEffect(() => {
-        console.log('💰 [commission-history] Commissions state:', commissions);
-        console.log('💰 [commission-history] Commissions length:', Array.isArray(commissions) ? commissions.length : 'not an array');
-        console.log('💰 [commission-history] Loading:', loading);
-        console.log('💰 [commission-history] Error:', error);
+
+
+
+
     }, [commissions, loading, error]);
 
     const hasActiveFilters = statusFilter !== 'all' || dateFilter !== 'all';
 
     const filtered = useMemo(() => {
         if (!Array.isArray(commissions)) return [];
-        
+
         let result = [...commissions];
 
         // Search filter
@@ -82,7 +85,7 @@ const CommissionHistoryScreen = () => {
         if (dateFilter !== 'all') {
             const now = new Date();
             const cutoffDate = new Date();
-            
+
             if (dateFilter === 'month') {
                 cutoffDate.setMonth(now.getMonth() - 1);
             } else if (dateFilter === '3months') {
@@ -90,7 +93,7 @@ const CommissionHistoryScreen = () => {
             } else if (dateFilter === '6months') {
                 cutoffDate.setMonth(now.getMonth() - 6);
             }
-            
+
             result = result.filter(item => {
                 if (!item.createdAt) return false;
                 const itemDate = new Date(item.createdAt);
@@ -102,12 +105,12 @@ const CommissionHistoryScreen = () => {
     }, [searchText, commissions, statusFilter, dateFilter]);
 
     const handleOpenFilter = useCallback(() => {
-        console.log(' FILTER BUTTON PRESSED - Opening modal!');
+
         setFilterModalVisible(true);
     }, []);
 
     const handleApplyFilters = useCallback((filters) => {
-        console.log(' [commission-history] Filters applied:', filters);
+
         setStatusFilter(filters.status);
         setDateFilter(filters.dateFilter);
         setFilterModalVisible(false);
@@ -118,30 +121,30 @@ const CommissionHistoryScreen = () => {
             <StatusBar barStyle="dark-content" />
 
             {/* Header */}
-            <View className="pt-[55px] pb-4 px-6 flex-row items-center justify-between border-b border-gray-50">
+            <View style={{ paddingTop: insets.top + 16 }} className="pb-4 px-6 flex-row items-center justify-between border-b border-gray-50">
                 <Pressable onPress={() => router.back()} className="p-1">
                     <Ionicons name="arrow-back" size={22} color="black" />
                 </Pressable>
-                <Text className="text-black text-[18px] font-manrope-bold">Commission History</Text>
+                <Text className="shrink text-black text-section font-manrope-bold">Commission History</Text>
                 <View style={{ width: 28 }} />
             </View>
 
             {/* Search */}
             <View className="flex-row px-6 mt-4 mb-4 gap-2.5">
-                <View className="flex-1 flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 h-[44px]">
+                <View className="flex-1 flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 min-h-[44px]">
                     <Ionicons name="search" size={18} color="#9CA3AF" />
-                    <TextInput
+                    <FormInput
                         placeholder="Search by property or amount"
                         placeholderTextColor="#9CA3AF"
                         value={searchText}
                         onChangeText={setSearchText}
-                        className="flex-1 text-[13px] text-black ml-2 font-lato-regular"
+                        className="flex-1 text-secondary text-black ml-2 font-lato-regular"
                     />
                 </View>
-                <TouchableOpacity 
+                <TouchableOpacity
                     className="w-[44px] h-[44px] bg-[#EBF1FF] rounded-xl items-center justify-center relative"
                     onPress={() => {
-                        console.log('🎯🎯🎯 FILTER BUTTON PRESSED!');
+
                         handleOpenFilter();
                     }}
                     activeOpacity={0.7}
@@ -169,20 +172,20 @@ const CommissionHistoryScreen = () => {
             ) : error ? (
                 <View className="flex-1 items-center justify-center px-10">
                     <MaterialCommunityIcons name="cash-remove" size={56} color="#D1D5DB" />
-                    <Text className="text-gray-400 text-[14px] font-manrope-medium mt-4 text-center">
+                    <Text className="text-gray-400 text-body font-manrope-medium mt-4 text-center">
                         {error}
                     </Text>
                     <Pressable
                         onPress={() => dispatch(fetchCommissionHistory({ page: 1, limit: 100 }))}
                         className="bg-[#4A43EC] px-5 py-3 rounded-xl mt-5"
                     >
-                        <Text className="text-white text-[12px] font-manrope-bold">Retry</Text>
+                        <Text className="text-white text-nav font-manrope-bold">Retry</Text>
                     </Pressable>
                 </View>
             ) : filtered.length === 0 ? (
                 <View className="flex-1 items-center justify-center px-10">
                     <MaterialCommunityIcons name="cash-remove" size={56} color="#D1D5DB" />
-                    <Text className="text-gray-400 text-[14px] font-manrope-medium mt-4 text-center">
+                    <Text className="text-gray-400 text-body font-manrope-medium mt-4 text-center">
                         {searchText ? 'No commissions match your search' : 'No commission history yet'}
                     </Text>
                 </View>
@@ -212,27 +215,27 @@ const CommissionHistoryScreen = () => {
                             >
                                 <View className="flex-row items-center flex-1 mr-3">
                                     <View className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${isPending ? 'bg-red-50' : 'bg-[#E8F9EE]'}`}>
-                                        <MaterialCommunityIcons 
-                                            name={isPending ? "cash-clock" : "cash-plus"} 
-                                            size={20} 
-                                            color={isPending ? "#ef8844ff" : "#22C55E"} 
+                                        <MaterialCommunityIcons
+                                            name={isPending ? "cash-clock" : "cash-plus"}
+                                            size={20}
+                                            color={isPending ? "#ef8844ff" : "#22C55E"}
                                         />
                                     </View>
                                     <View className="flex-1">
-                                        <Text className="text-[13px] font-manrope-bold text-[#272727]" numberOfLines={1}>
+                                        <Text className="text-secondary font-manrope-bold text-[#272727]" numberOfLines={1}>
                                             {item.propertyName || 'Commission Earned'}
                                         </Text>
                                         <View className="flex-row items-center flex-wrap gap-1 mt-0.5">
                                             {item.propertyAddress ? (
-                                                <Text className="text-[10px] text-gray-500 font-manrope-medium" numberOfLines={1}>
+                                                <Text className="shrink text-micro text-gray-500 font-manrope-medium" numberOfLines={1}>
                                                     {item.propertyAddress} •
                                                 </Text>
                                             ) : null}
-                                            <Text className="text-[10px] text-gray-400 font-manrope-medium">
+                                            <Text className="shrink text-micro text-gray-400 font-manrope-medium">
                                                 {formatDate(item.createdAt)}
                                             </Text>
                                             {item.commissionKind ? (
-                                                <Text className="text-[10px] text-[#4A43EC] font-manrope-semibold">
+                                                <Text className="shrink text-micro text-[#4A43EC] font-manrope-semibold">
                                                     • {item.commissionKind === 'client_referral' ? 'Client Referral' : 'Property Deal'}
                                                 </Text>
                                             ) : null}
@@ -240,7 +243,7 @@ const CommissionHistoryScreen = () => {
                                     </View>
                                 </View>
                                 <View className="items-end">
-                                    <Text className={`text-[14px] font-manrope-bold ${isPending ? 'text-[#EF4444]' : 'text-[#22C55E]'}`}>
+                                    <Text className={`text-body font-manrope-bold ${isPending ? 'text-[#EF4444]' : 'text-[#22C55E]'}`}>
                                         {isPending ? '' : '+'}{formatAmount(item.amount)}
                                     </Text>
                                     {/* FIXED: Dynamic color maps 'pending' transactions explicitly to white text on a red container */}

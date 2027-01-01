@@ -1,9 +1,10 @@
+import FormInput from "../../components/FormInput";
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, StatusBar, TextInput, Alert, RefreshControl } from 'react-native';
+import { View, Text, Pressable, ScrollView, StatusBar, Alert, RefreshControl } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetScrollView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchTransactions } from '../../store/slices/walletSlice';
@@ -79,24 +80,24 @@ const TransactionsScreen = () => {
             <StatusBar barStyle="dark-content" />
 
             {/* Header */}
-            <View className="pt-[55px] pb-4 px-6 flex-row items-center justify-between border-b border-gray-50">
+            <View style={{ paddingTop: insets.top + 16 }} className="pb-4 px-6 flex-row items-center justify-between border-b border-gray-50">
                 <Pressable onPress={() => router.back()} className="p-1">
                     <Ionicons name="arrow-back" size={22} color="black" />
                 </Pressable>
-                <Text className="text-black text-[18px] font-manrope-bold">Transactions</Text>
+                <Text className="shrink text-black text-section font-manrope-bold">Transactions</Text>
                 <View style={{ width: 28 }} />
             </View>
 
             {/* Search Bar */}
             <View className="px-6 mt-4">
-                <View className="flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 h-[44px]">
+                <View className="flex-row items-center bg-[#EBF1FF] rounded-xl px-3.5 min-h-[44px]">
                     <Ionicons name="search" size={18} color="#9CA3AF" />
-                    <TextInput
+                    <FormInput
                         placeholder="Search"
                         placeholderTextColor="#9CA3AF"
                         value={searchText}
                         onChangeText={setSearchText}
-                        className="flex-1 text-[13px] text-black ml-2 font-lato-regular"
+                        className="flex-1 text-secondary text-black ml-2 font-lato-regular"
                     />
                 </View>
             </View>
@@ -124,13 +125,13 @@ const TransactionsScreen = () => {
                             className="flex-row items-center justify-between py-3.5 border-b border-gray-50"
                         >
                             <View>
-                                <Text className="text-[12px] font-manrope-bold text-[#272727]">
+                                <Text className="text-caption font-manrope-bold text-[#272727]">
                                     {item.property_name || (item.type === 'debit' ? 'Bank Withdrawal' : 'Commission Earned')}
                                 </Text>
                                 <Text className="text-[9px] text-gray-400 font-manrope-medium mt-1">{formatDate(item.created_at)}</Text>
                             </View>
                             <View className="flex-row items-center">
-                                <Text className={`${item.type === 'credit' ? 'text-[#22C55E]' : 'text-[#EF4444]'} text-[12px] font-manrope-bold mr-2`}>
+                                <Text className={`${item.type === 'credit' ? 'text-[#22C55E]' : 'text-[#EF4444]'} text-caption font-manrope-bold mr-2`}>
                                     {item.type === 'credit' ? '+' : '-'}₹{Number(item.amount).toLocaleString('en-IN')}
                                 </Text>
                                 <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
@@ -156,13 +157,13 @@ const TransactionsScreen = () => {
                     elevation: 20,
                 }}
             >
-                <BottomSheetView className="flex-1 px-6 pt-5">
+                <BottomSheetScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 20 }}>
                     <View className="mb-1">
-                        <Text className="text-[15px] font-manrope-extrabold text-[#272727]">
+                        <Text className="text-body-md font-manrope-extrabold text-[#272727]">
                             {selectedTransaction?.title || (selectedTransaction?.type === 'debit' ? 'Bank Withdrawal' : 'Commission Earned')}
                         </Text>
                     </View>
-                    <Text className="text-gray-400 font-manrope-medium mb-5 text-[11px]">
+                    <Text className="text-gray-400 font-manrope-medium mb-5 text-fine">
                         {selectedTransaction?.location || (selectedTransaction?.type === 'credit' ? 'Earned from property deal' : 'Withdrawal to bank')}
                     </Text>
 
@@ -176,7 +177,7 @@ const TransactionsScreen = () => {
                         <Text className="text-gray-400 text-[9px] font-manrope-medium mb-1 uppercase tracking-wider">
                             {selectedTransaction?.type === 'debit' ? 'Transferred to' : 'Details'}
                         </Text>
-                        <Text className="text-[#272727] text-[13px] font-manrope-bold">
+                        <Text className="text-[#272727] text-secondary font-manrope-bold">
                             {selectedTransaction?.bank || selectedTransaction?.transfer_to_details || selectedTransaction?.property_address || (selectedTransaction?.type === 'debit' ? 'Bank Account' : 'Wallet Main Balance')}
                         </Text>
                     </View>
@@ -186,7 +187,7 @@ const TransactionsScreen = () => {
                             <Text className="text-gray-400 text-[9px] font-manrope-medium mb-1 uppercase tracking-wider">
                                 {selectedTransaction?.utr ? 'UTR / Ref No.' : 'Transaction no.'}
                             </Text>
-                            <Text className="text-[#272727] text-[13px] font-manrope-bold">
+                            <Text className="text-[#272727] text-secondary font-manrope-bold">
                                 {selectedTransaction?.utr || selectedTransaction?.transactionNo || (selectedTransaction?.id ? selectedTransaction.id.toString().slice(0, 8) + '...' : 'N/A')}
                             </Text>
                         </View>
@@ -199,7 +200,7 @@ const TransactionsScreen = () => {
                             <Ionicons name="copy-outline" size={18} color="#4D45ED" />
                         </Pressable>
                     </View>
-                </BottomSheetView>
+                </BottomSheetScrollView>
             </BottomSheetModal>
         </View>
     );
