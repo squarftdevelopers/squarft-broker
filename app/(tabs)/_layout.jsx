@@ -1,3 +1,4 @@
+import { TAB_CONTENT_HEIGHT, TAB_CORNER_RADIUS } from "../../utils/tabBarLayout";
 import { Redirect, Tabs, useRouter } from "expo-router";
 import { Platform, Pressable, View } from "react-native";
 import House from "lucide-react-native/icons/house";
@@ -87,14 +88,14 @@ export default function TabsLayout() {
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        borderTopRightRadius: 38,
-                        borderTopLeftRadius: 38,
+                        borderTopRightRadius: TAB_CORNER_RADIUS,
+                        borderTopLeftRadius: TAB_CORNER_RADIUS,
                         borderTopColor: "transparent",
                         backgroundColor: "#fff",
                         paddingTop: 4,
                         paddingHorizontal: 8,
                         paddingBottom: Platform.OS === "ios" ? iosBottomPadding : Math.max(androidBottomInset, 0),
-                        height: Platform.OS === "ios" ? 76 : 66 + androidBottomInset,
+                        height: Platform.OS === "ios" ? 76 : TAB_CONTENT_HEIGHT + androidBottomInset,
                         ...Platform.select({
                             ios: {
                                 shadowColor: "#000",

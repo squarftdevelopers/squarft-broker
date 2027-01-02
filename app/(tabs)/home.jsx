@@ -1,3 +1,4 @@
+import { TAB_CONTENT_HEIGHT, TAB_CORNER_RADIUS } from "../../utils/tabBarLayout";
 import PropertyTypeGrid from "../../components/property/PropertyTypeGrid";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -101,7 +102,8 @@ export default function Home() {
 
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
-  const footerBottomMargin = Platform.OS === "ios" ? 56 : 66 + insets.bottom;
+  const footerOverlap = Platform.OS === "android" ? TAB_CORNER_RADIUS : 0;
+  const footerBottomMargin = Platform.OS === "ios" ? 56 : TAB_CONTENT_HEIGHT + insets.bottom - footerOverlap;
   const unwatchedCount = useSelector(state => state.notifications?.list?.filter(n => !n.watched && !n.is_read).length || 0);
   const brokerStats = useSelector(state => state.broker?.stats);
   const brokerLoading = useSelector(state => state.broker?.loading);
@@ -624,7 +626,7 @@ export default function Home() {
         <View
           style={{
             width,
-            height: Math.round(width * 0.86),
+            height: Math.round(width * 0.86) + footerOverlap,
             marginTop: 110,
             marginBottom: footerBottomMargin,
             overflow: "hidden",
