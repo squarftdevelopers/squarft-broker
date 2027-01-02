@@ -1,4 +1,4 @@
-import PropertyTypeGrid from "../../components/property/PropertyTypeGrid";
+import PropertyTypeGrid, { compactLabel } from "../../components/property/PropertyTypeGrid";
 import FormViewport from "../../components/FormViewport";
 import FormInput from "../../components/FormInput";
 import React, { useState, useRef, useEffect, useMemo } from "react";
@@ -332,7 +332,7 @@ export default function AddCustomerRequirement() {
                 className={`bg-white rounded-xl min-h-28 border ${propertyCategory === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
                   } shadow-sm relative overflow-hidden`}
               >
-                <Text maxFontSizeMultiplier={1.3} className="text-xs font-lato-bold text-black mx-2.5 mt-2.5">{type.label}</Text>
+                <Text {...compactLabel} className="text-xs font-lato-bold text-black mx-2.5 mt-2.5">{type.label}</Text>
 
                 <View className="h-20 justify-end items-end">
                   {type.cloudImage && (
@@ -366,7 +366,7 @@ export default function AddCustomerRequirement() {
                 className={`bg-white rounded-lg min-h-20 border ${form.category === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
                   } shadow-sm items-center overflow-hidden`}
               >
-                <Text maxFontSizeMultiplier={1.3} className={`text-fine font-lato-bold mt-1.5 mb-0.5 ${form.category === type.id ? 'text-[#4A43EC]' : 'text-black'}`}>{type.label}</Text>
+                <Text {...compactLabel} className={`text-center w-full text-[9px] font-lato-bold mt-1.5 mb-0.5 ${form.category === type.id ? 'text-[#4A43EC]' : 'text-black'}`}>{type.label}</Text>
                 <View className="h-16 w-full justify-end">
                   <Image
                     source={type.image}

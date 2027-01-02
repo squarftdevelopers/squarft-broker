@@ -1,35 +1,26 @@
-import { useState } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 
-const GAP = 8;
+// Preserve the original rows even before the first layout pass.
+const widths = { category: "48.5%", subtype: "23.5%", configuration: "30%", listing: "48.5%" };
 
-// Each layout reserves space for the longest label plus borders and padding.
-const layouts = {
-  subtype: { columns: 4, label: 66, padding: 18 },
-  category: { columns: 2, label: 94, padding: 26 },
-  configuration: { columns: 3, label: 58, padding: 16 },
-  listing: { columns: 2, label: 106, padding: 38 },
+export const compactLabel = {
+  numberOfLines: 1,
+  adjustsFontSizeToFit: true,
+  minimumFontScale: 0.8,
+  maxFontSizeMultiplier: 1.2,
 };
 
 export default function PropertyTypeGrid({ items, children, style, variant = "subtype" }) {
-  const { fontScale } = useWindowDimensions();
-  const [width, setWidth] = useState(0);
-  const layout = layouts[variant];
-  const minimum = layout.label * Math.max(1, fontScale) + layout.padding;
-  const capacity = Math.floor((width + GAP) / (minimum + GAP));
-  // Keep the four residential choices balanced when they need two rows.
-  const limit = variant === "subtype" ? Math.min(items.length, layout.columns) : layout.columns;
-  const columns = Math.max(1, Math.min(limit, capacity === 3 && limit === 4 ? 2 : capacity));
-  const tileWidth = width
-    ? Math.floor((width - GAP * (columns - 1)) / columns)
-    : "100%";
-
+  const subtype = variant === "subtype";
   return (
-    <View
-      style={[{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: GAP }, style]}
-      onLayout={event => setWidth(event.nativeEvent.layout.width)}
-    >
-      {items.map(item => children(item, tileWidth))}
+    <View style={[{
+      flexDirection: "row",
+      flexWrap: subtype ? "nowrap" : "wrap",
+      justifyContent: subtype ? "flex-start" : "space-between",
+      columnGap: subtype ? "2%" : 0,
+      rowGap: 8,
+    }, style]}>
+      {items.map(item => children(item, widths[variant]))}
     </View>
   );
 }

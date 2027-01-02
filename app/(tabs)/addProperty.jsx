@@ -1,4 +1,4 @@
-import PropertyTypeGrid from "../../components/property/PropertyTypeGrid";
+import PropertyTypeGrid, { compactLabel } from "../../components/property/PropertyTypeGrid";
 import FormViewport from "../../components/FormViewport";
 import FormInput from "../../components/FormInput";
 import { pickUpload } from "../../utils/pickUpload";
@@ -242,7 +242,7 @@ export default function AddProperty() {
       {(x, tileWidth) => (
         <Choice key={x.id} selected={category === x.id} onPress={() => setCategory(x.id)}
           style={{ width: tileWidth, minHeight: 95, paddingTop: 10, alignItems: "stretch" }}>
-          <Text style={{ fontSize: 12, lineHeight: 17 }}>{x.label}</Text>
+          <Text {...compactLabel} style={{ fontSize: 12, lineHeight: 17 }}>{x.label}</Text>
           <Image source={x.image} resizeMode="contain" style={{ width: "72%", height: 68, alignSelf: "flex-end" }} />
         </Choice>
       )}
@@ -251,9 +251,9 @@ export default function AddProperty() {
     <PropertyTypeGrid items={subTypes[category]} style={{ marginBottom: 36 }}>
       {(x, tileWidth) => (
         <Choice key={x.id} selected={subType === x.id} onPress={() => setSubType(x.id)}
-          style={{ width: tileWidth, minHeight: 85, paddingHorizontal: 6, paddingTop: 8 }}>
-          <Text style={{ fontSize: 11, lineHeight: 16, textAlign: "center" }}>{x.label}</Text>
-          <Image source={x.image} resizeMode="contain" style={{ width: 64, height: 59, marginTop: 3 }} />
+          style={{ width: tileWidth, minHeight: 85, paddingHorizontal: 3, paddingTop: 8 }}>
+          <Text {...compactLabel} style={{ width: "100%", fontSize: 11, lineHeight: 16, textAlign: "center" }}>{x.label}</Text>
+          <Image source={x.image} resizeMode="contain" style={{ width: "100%", maxWidth: 64, height: 56, marginTop: 3 }} />
         </Choice>
       )}
     </PropertyTypeGrid>

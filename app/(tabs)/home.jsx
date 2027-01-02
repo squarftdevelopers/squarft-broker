@@ -1,5 +1,5 @@
 import { TAB_CONTENT_HEIGHT, TAB_CORNER_RADIUS } from "../../utils/tabBarLayout";
-import PropertyTypeGrid from "../../components/property/PropertyTypeGrid";
+import PropertyTypeGrid, { compactLabel } from "../../components/property/PropertyTypeGrid";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image as ExpoImage } from "expo-image";
@@ -529,16 +529,16 @@ export default function Home() {
                   <Pressable
                     key={category.id}
                     onPress={() => handleCategoryPress(category.id)}
-                    style={{ width: tileWidth, minHeight: 105, paddingBottom: 72, overflow: 'hidden' }}
+                    style={{ width: tileWidth, minHeight: 105, paddingBottom: 68, overflow: 'hidden' }}
                     className={`border-2 rounded-2xl px-3 pt-3 relative shadow-xs ${
                       isSelected
                         ? 'bg-[#F5F3FF] border-[#7C3AED]'
                         : 'bg-white border-[#E5E7EB]'
                     }`}
                   >
-                    <Text maxFontSizeMultiplier={1.3}
+                    <Text {...compactLabel}
                       className={`text-button font-lato-bold ${isSelected ? 'text-[#7C3AED]' : 'text-[#1F2937]'}`}
-                      style={{ alignSelf: 'flex-start' }}
+                      style={{ marginRight: category.cloudImage ? 30 : 0 }}
                     >
                       {category.label}
                     </Text>
@@ -546,7 +546,7 @@ export default function Home() {
                     {category.cloudImage && (
                       <Image
                         source={category.cloudImage}
-                        style={{ position: 'absolute', bottom: 48, left: 6, width: 36, height: 18 }}
+                        style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 18 }}
                         resizeMode="contain"
                       />
                     )}
@@ -583,13 +583,13 @@ export default function Home() {
                         overflow: 'hidden',
                         position: 'relative'
                       }}
-                      className={`border-2 rounded-2xl px-2 pt-2 shadow-xs ${
+                      className={`border-2 rounded-2xl px-1 pt-2 shadow-xs ${
                         isSelected ? 'bg-[#F5F3FF] border-[#7C3AED]' : 'bg-white border-[#E5E7EB]'
                       }`}
                     >
-                      <Text
+                      <Text {...compactLabel}
                         className={`text-fine font-lato-bold ${isSelected ? 'text-[#7C3AED]' : 'text-[#1F2937]'}`}
-                        style={{ alignSelf: 'flex-start' }}
+                        style={{ width: "100%" }}
                       >
                         {subType.label}
                       </Text>
@@ -600,7 +600,7 @@ export default function Home() {
                           position: 'absolute',
                           bottom: -6,
                           right: -2,
-                          width: 50,
+                          width: "75%", maxWidth: 50,
                           height: 50,
                         }}
                         resizeMode="contain"
