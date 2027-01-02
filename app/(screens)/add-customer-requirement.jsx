@@ -1,3 +1,4 @@
+import PropertyTypeGrid from "../../components/property/PropertyTypeGrid";
 import FormViewport from "../../components/FormViewport";
 import FormInput from "../../components/FormInput";
 import React, { useState, useRef, useEffect, useMemo } from "react";
@@ -319,21 +320,21 @@ export default function AddCustomerRequirement() {
         <View className="p-5">
           {/* Property Category */}
           <Text className="text-sm font-lato-bold mb-3">Property Category</Text>
-          <View className="flex-row justify-between mb-8">
-            {mainTypes.map((type) => (
+          <PropertyTypeGrid variant="category" items={mainTypes} style={{ marginBottom: 32 }}>
+            {(type, tileWidth) => (
               <Pressable
                 key={type.id}
                 onPress={() => {
                   setPropertyCategory(type.id);
                   setForm({ ...form, category: subTypesData[type.id][0].id });
                 }}
-                style={{ width: "48%" }}
-                className={`bg-white rounded-xl h-28 border ${propertyCategory === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
+                style={{ width: tileWidth }}
+                className={`bg-white rounded-xl min-h-28 border ${propertyCategory === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
                   } shadow-sm relative overflow-hidden`}
               >
-                <Text maxFontSizeMultiplier={1.3} className="text-xs font-lato-bold text-black absolute top-2.5 left-2.5 z-10">{type.label}</Text>
+                <Text maxFontSizeMultiplier={1.3} className="text-xs font-lato-bold text-black mx-2.5 mt-2.5">{type.label}</Text>
 
-                <View className="flex-1 justify-end items-end">
+                <View className="h-20 justify-end items-end">
                   {type.cloudImage && (
                     <Image
                       source={type.cloudImage}
@@ -349,30 +350,24 @@ export default function AddCustomerRequirement() {
                   />
                 </View>
               </Pressable>
-            ))}
-          </View>
+            )}
+          </PropertyTypeGrid>
 
-          {/* Property Type */}
           <Text className="text-sm font-lato-bold mb-3">Property Type</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 10, paddingRight: 4 }}
-            className="mb-6"
-          >
-            {(subTypesData[propertyCategory] || []).map((type) => (
+          <PropertyTypeGrid items={subTypesData[propertyCategory] || []} style={{ marginBottom: 24 }}>
+            {(type, tileWidth) => (
               <Pressable
                 key={type.id}
                 onPress={() => {
                   setForm({ ...form, category: type.id, rooms: "N/A" });
                   setShowSubTypeDropdown(false);
                 }}
-                style={{ width: 78 }}
-                className={`bg-white rounded-lg h-20 border ${form.category === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
+                style={{ width: tileWidth }}
+                className={`bg-white rounded-lg min-h-20 border ${form.category === type.id ? 'border-[#4A43EC] bg-[#EEEDFD]' : 'border-gray-100'
                   } shadow-sm items-center overflow-hidden`}
               >
-                <Text maxFontSizeMultiplier={1.3} className={`text-[9px] font-lato-bold mt-1.5 mb-0.5 ${form.category === type.id ? 'text-[#4A43EC]' : 'text-black'}`} numberOfLines={1}>{type.label}</Text>
-                <View className="flex-1 w-full justify-end">
+                <Text maxFontSizeMultiplier={1.3} className={`text-fine font-lato-bold mt-1.5 mb-0.5 ${form.category === type.id ? 'text-[#4A43EC]' : 'text-black'}`}>{type.label}</Text>
+                <View className="h-16 w-full justify-end">
                   <Image
                     source={type.image}
                     className="w-full h-[80%]"
@@ -381,8 +376,8 @@ export default function AddCustomerRequirement() {
                   />
                 </View>
               </Pressable>
-            ))}
-          </ScrollView>
+            )}
+          </PropertyTypeGrid>
 
           {/* Sub Type Dropdown (Configuration / Status) */}
           {form.category && subTypeOptions[form.category] && (
@@ -390,7 +385,7 @@ export default function AddCustomerRequirement() {
               <Text className="text-sm font-lato-bold mb-3">Configuration / Status</Text>
               <Pressable
                 onPress={() => setShowSubTypeDropdown(!showSubTypeDropdown)}
-                className="flex-row items-center border border-gray-300 rounded-xl px-4 h-12 bg-white"
+                className="flex-row items-center border border-gray-300 rounded-xl px-4 min-h-12 bg-white"
               >
                 <Text maxFontSizeMultiplier={1.3} className={`flex-1 text-sm font-lato-regular ${form.rooms !== "N/A" ? "text-black" : "text-gray-400"}`}>
                   {form.rooms !== "N/A" ? form.rooms : "Select option"}

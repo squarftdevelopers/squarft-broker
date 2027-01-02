@@ -2,11 +2,11 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SvgXml } from "react-native-svg";
 
-const CategoryTile = ({ item, onPress }) => {
+const CategoryTile = ({ item, onPress, width }) => {
     return (
         <Pressable
             onPress={() => onPress(item.id)}
-            style={{ width: "30%", minHeight: 96, paddingVertical: 12, marginBottom: 15 }}
+            style={{ width, minHeight: 96, paddingVertical: 12, paddingHorizontal: 6 }}
             className="bg-[#F4F7FF] rounded-[18px] items-center justify-center active:bg-[#4A43EC]"
         >
             {({ pressed }) => (

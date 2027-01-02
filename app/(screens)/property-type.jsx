@@ -1,3 +1,4 @@
+import PropertyTypeGrid from "../../components/property/PropertyTypeGrid";
 import FormInput from "../../components/FormInput";
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import {
@@ -31,7 +32,7 @@ export default function PropertyType() {
     const { typeId, category } = useLocalSearchParams();
     const dispatch = useDispatch();
     const insets = useSafeAreaInsets();
-    const { height: windowHeight } = useWindowDimensions();
+    const { width: windowWidth, height: windowHeight } = useWindowDimensions();
     const [view, setView] = useState(typeId ? "list" : "types");
     const [selectedTypeId, setSelectedTypeId] = useState(typeId || null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -235,10 +236,12 @@ export default function PropertyType() {
                             <Text className="text-gray-500 mt-4 font-lato-regular">Loading properties...</Text>
                         </View>
                     ) : (
-                        <View className="flex-row flex-wrap px-2.5 justify-between">
-                            {filteredProperties.map((item) => (
-                                <PropertyCard key={item.id} item={item} propertyTypeLabel={currentTypeLabel} onPress={handlePropertyPress} />
-                            ))}
+                        <View className="px-2.5">
+                          <PropertyTypeGrid items={filteredProperties} variant="listing">
+                            {(item, tileWidth) => (
+                                <PropertyCard width={tileWidth} key={item.id} item={item} propertyTypeLabel={currentTypeLabel} onPress={handlePropertyPress} />
+                            )}
+                          </PropertyTypeGrid>
                             {filteredProperties.length === 0 && (
                                 <View className="w-full items-center mt-20 px-8">
                                     <Text className="text-gray-400 font-lato-medium text-center text-xs">
@@ -373,11 +376,11 @@ export default function PropertyType() {
                     <Text className="text-body-md text-black font-lato-bold tracking-wider">PROPERTY TYPES</Text>
                 </View>
 
-                <View className="flex-row flex-wrap justify-between mb-[30px] px-5">
-                    {propertyTypes.map((item) => (
-                        <CategoryTile key={item.id} item={item} onPress={handleTypePress} />
-                    ))}
-                </View>
+                <PropertyTypeGrid items={propertyTypes} variant="configuration" style={{ marginHorizontal: 20, marginBottom: 30 }}>
+                    {(item, tileWidth) => (
+                        <CategoryTile width={tileWidth} key={item.id} item={item} onPress={handleTypePress} />
+                    )}
+                </PropertyTypeGrid>
 
                 <View className="px-5 mb-4">
                     <Text className="text-body-md text-black font-lato-bold tracking-wider">UPCOMING PROJECTS</Text>
@@ -385,8 +388,10 @@ export default function PropertyType() {
 
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: 20, paddingRight: 10 }}>
                     {upcomingProjectsData.map((project) => (
-                        <View key={project.id} className="w-[290px] flex-row bg-[#F4F7FF] rounded-lg overflow-hidden mr-[15px] h-[130px]">
-                            <Image source={project.image} className="w-[35%] h-full" resizeMode="cover" />
+                        <View key={project.id} style={{ width: Math.min(290, windowWidth - 40), minHeight: 130 }} className="flex-row bg-[#F4F7FF] rounded-lg overflow-hidden mr-[15px]">
+                            <View style={{ width: "35%" }}>
+                                <Image source={project.image} style={{ width: "100%", height: "100%", position: "absolute" }} resizeMode="cover" />
+                            </View>
                             <View className="flex-1 p-2.5 justify-center border-2 border-[#4A43EC] border-l-0 rounded-r-lg">
                                 <Text className="text-body-md text-black font-lato-bold mb-0.5" numberOfLines={1}>
                                     {project.title}

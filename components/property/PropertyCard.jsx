@@ -2,7 +2,7 @@ import { View, Text, Pressable } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 import DynamicPropertyImage from './DynamicPropertyImage';
 
-const PropertyCard = ({ item, propertyTypeLabel, onPress }) => {
+const PropertyCard = ({ item, propertyTypeLabel, onPress, width }) => {
     // Handle different image formats
     const imageUri = item.cover_image || item.cover_image_url || item.media?.find(m => m.is_cover)?.url || item.media?.find(m => m.url)?.url || null;
 
@@ -35,7 +35,7 @@ const PropertyCard = ({ item, propertyTypeLabel, onPress }) => {
 
     return (
         <Pressable
-            className="w-[48.5%] mb-6"
+            style={{ width }} className="mb-4"
             onPress={() => onPress?.(item)}
         >
             <View

@@ -1,3 +1,4 @@
+import PropertyTypeGrid from "../../components/property/PropertyTypeGrid";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image as ExpoImage } from "expo-image";
@@ -519,15 +520,15 @@ export default function Home() {
               <Text className="text-body text-gray-800 font-lato-bold tracking-wider uppercase">Property Type</Text>
             </View>
 
-            <View className="flex-row gap-3 mb-4">
-              {propertyCategories.map((category) => {
+            <PropertyTypeGrid items={propertyCategories} variant="category" style={{ marginBottom: 16 }}>
+              {(category, tileWidth) => {
                 const isSelected = selectedCategory === category.id;
                 return (
                   <Pressable
                     key={category.id}
                     onPress={() => handleCategoryPress(category.id)}
-                    style={{ flex: 1, minHeight: 105, paddingBottom: 68, overflow: 'hidden' }}
-                    className={`border-2 rounded-2xl p-3 relative shadow-xs ${
+                    style={{ width: tileWidth, minHeight: 105, paddingBottom: 72, overflow: 'hidden' }}
+                    className={`border-2 rounded-2xl px-3 pt-3 relative shadow-xs ${
                       isSelected
                         ? 'bg-[#F5F3FF] border-[#7C3AED]'
                         : 'bg-white border-[#E5E7EB]'
@@ -535,7 +536,7 @@ export default function Home() {
                   >
                     <Text maxFontSizeMultiplier={1.3}
                       className={`text-button font-lato-bold ${isSelected ? 'text-[#7C3AED]' : 'text-[#1F2937]'}`}
-                      style={{ alignSelf: 'flex-start', marginRight: category.cloudImage ? 36 : 0 }}
+                      style={{ alignSelf: 'flex-start' }}
                     >
                       {category.label}
                     </Text>
@@ -543,7 +544,7 @@ export default function Home() {
                     {category.cloudImage && (
                       <Image
                         source={category.cloudImage}
-                        style={{ position: 'absolute', top: 8, right: 12, width: 36, height: 18 }}
+                        style={{ position: 'absolute', bottom: 48, left: 6, width: 36, height: 18 }}
                         resizeMode="contain"
                       />
                     )}
@@ -561,30 +562,26 @@ export default function Home() {
                     />
                   </Pressable>
                 );
-              })}
-            </View>
+              }}
+            </PropertyTypeGrid>
 
             {/* Nested Sub-categories grid rendering */}
             {selectedCategory && currentSubTypes.length > 0 && (
-              <View
-                className="flex-row flex-wrap mt-2"
-                style={{ justifyContent: 'flex-start', columnGap: 16 / 3 }}
-              >
-                {currentSubTypes.map((subType) => {
+              <PropertyTypeGrid items={currentSubTypes} style={{ marginTop: 8, marginBottom: 12 }}>
+                {(subType, tileWidth) => {
                   const isSelected = selectedPropertyType === subType.id;
                   return (
                     <Pressable
                       key={subType.id}
                       onPress={() => handlePropertyTypePress(subType.id)}
                       style={{
-                        width: "23%",
+                        width: tileWidth,
                         minHeight: 85,
                         paddingBottom: 46,
-                        marginBottom: 12,
                         overflow: 'hidden',
                         position: 'relative'
                       }}
-                      className={`border-2 rounded-2xl p-2 shadow-xs ${
+                      className={`border-2 rounded-2xl px-2 pt-2 shadow-xs ${
                         isSelected ? 'bg-[#F5F3FF] border-[#7C3AED]' : 'bg-white border-[#E5E7EB]'
                       }`}
                     >
@@ -608,18 +605,18 @@ export default function Home() {
                       />
 
                       {isSelected && shortlistedCount > 0 && (
-                        <View style={{ position: 'absolute', top: 4, right: 4 }} className="bg-[#7C3AED] px-1.5 py-0.5 rounded-full">
+                        <View style={{ position: 'absolute', bottom: 4, left: 4 }} className="bg-[#7C3AED] px-1.5 py-0.5 rounded-full">
                           <Text className="text-white text-[8px] font-lato-bold">{shortlistedCount}</Text>
                         </View>
                       )}
 
                       {isSelected && shortlistedLoading && (
-                        <View style={{ position: 'absolute', top: 4, right: 4 }}><Text className="text-[#7C3AED] text-[8px] font-lato-regular">...</Text></View>
+                        <View style={{ position: 'absolute', bottom: 4, left: 4 }}><Text className="text-[#7C3AED] text-[8px] font-lato-regular">...</Text></View>
                       )}
                     </Pressable>
                   );
-                })}
-              </View>
+                }}
+              </PropertyTypeGrid>
             )}
           </View>
         </View>

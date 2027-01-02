@@ -157,10 +157,10 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
             onPress={() => !menuOpen && onPress?.(item)}
             className="flex-row bg-white border border-[#E5E7EB] rounded-[20px] mb-4 p-3 items-start"
         >
-            <DynamicPropertyImage uri={coverImage} style={{ width: 108, height: 105, borderRadius: 16 }} label="No property image" />
+            <DynamicPropertyImage uri={coverImage} style={{ width: "30%", maxWidth: 108, height: 105, borderRadius: 16 }} label="No property image" />
             <View className="flex-1 ml-2.5">
-                <View className="flex-row items-center justify-between mb-1 pr-1">
-                    <View className="flex-row items-center flex-1 mr-1">
+                <View className="flex-row flex-wrap items-center justify-between gap-y-1 mb-1 pr-1">
+                    <View className="flex-row items-center mr-1">
                         <View className="w-[6px] h-[6px] rounded-full bg-[#4A43EC] mr-1" />
                         <Text className="shrink text-micro text-[#4A43EC] italic capitalize" numberOfLines={1}>{category}</Text>
                     </View>
@@ -172,7 +172,7 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
                         <Text style={{ color: statusBadge.text }} className="shrink text-[9px] font-roboto-medium">{statusBadge.label}</Text>
                     </View>
                 </View>
-                <Text className="text-body font-roboto-medium text-[#1a1a1a] mb-0.5" numberOfLines={1}>
+                <Text className="text-body font-roboto-medium text-[#1a1a1a] mb-0.5" numberOfLines={2}>
                     {propertyName}
                 </Text>
                 {String(item.status || '').toLowerCase() === 'rejected' && Boolean(item.rejection_reason) && (
@@ -184,7 +184,7 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
                     <Ionicons name="location" size={13} color="#FE8A71" />
                     <Text className="shrink text-micro tracking-wide font-roboto text-gray-500 ml-1" numberOfLines={1}>{location}</Text>
                 </View>
-                <View className="flex-row gap-2.5 mb-1">
+                <View className="flex-row flex-wrap gap-2.5 mb-1">
                     {totalArea && (
                         <View className="flex-row items-center gap-1.5">
                             <MaterialCommunityIcons name="floor-plan" size={13} color="#FE8A71" />
@@ -207,6 +207,7 @@ const PropertyCard = memo(function PropertyCard({ item, onDeletePress, onEditPre
             <View className="items-end">
                 <TouchableOpacity
                     className="p-2.5"
+                    accessibilityLabel="Property actions"
                     onPress={toggleMenu}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     activeOpacity={0.6}

@@ -1,3 +1,4 @@
+import PropertyTypeGrid from "./property/PropertyTypeGrid";
 import { useLayout } from "../utils/useLayout";
 import { useEffect, useState } from 'react';
 import { ScrollView, Image, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
@@ -56,14 +57,14 @@ export default function FilterModal({ visible, onClose, onApplyFilters, initialF
 
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16, paddingHorizontal: 16, paddingTop: 10 }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: '#1F2937', marginBottom: 8 }}>Category</Text>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              {mainTypes.map((item) => (
-                <TouchableOpacity key={item.id} onPress={() => setCategory(category === item.id ? null : item.id)} style={{ flex: 1, minHeight: 82, borderRadius: 12, borderWidth: 1.5, borderColor: category === item.id ? '#4A43EC' : '#E5E7EB', backgroundColor: category === item.id ? '#F4F3FF' : '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+            <PropertyTypeGrid items={mainTypes} variant="category">
+              {(item, tileWidth) => (
+                <TouchableOpacity key={item.id} onPress={() => setCategory(category === item.id ? null : item.id)} style={{ width: tileWidth, minHeight: 82, borderRadius: 12, borderWidth: 1.5, borderColor: category === item.id ? '#4A43EC' : '#E5E7EB', backgroundColor: category === item.id ? '#F4F3FF' : '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
                   <Image source={item.image} style={{ width: 46, height: 38 }} resizeMode="contain" />
                   <Text style={{ marginTop: 3, fontSize: 12, fontWeight: '600', color: category === item.id ? '#4A43EC' : '#374151' }}>{item.label}</Text>
                 </TouchableOpacity>
-              ))}
-            </View>
+              )}
+            </PropertyTypeGrid>
 
             <Text style={{ fontSize: 14, fontWeight: '700', color: '#1F2937', marginTop: 14, marginBottom: 8 }}>Property Status</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

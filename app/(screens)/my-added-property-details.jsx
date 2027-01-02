@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLayout } from "../../utils/useLayout";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchPropertyDetails } from "../../store/slices/myAddedSlice";
 import DynamicPropertyImage from "../../components/property/DynamicPropertyImage";
@@ -223,7 +223,8 @@ function DealCard({ deal }) {
 }
 
 export default function MyAddedPropertyDetails() {
-  const insets = useSafeAreaInsets();
+  const { width, insets } = useLayout();
+  const photoWidth = Math.min(294, width - 40);
   const dispatch = useDispatch();
   const params = useLocalSearchParams();
   const propertyId = Array.isArray(params.id) ? params.id[0] : params.id;
@@ -463,13 +464,13 @@ export default function MyAddedPropertyDetails() {
                   onPress={() => { setGalleryStartIndex(index); setGalleryVisible(true); }}
                   style={{ marginRight: 9 }}
                 >
-                  <DynamicPropertyImage uri={uri} style={{ width: 294, height: 218, borderRadius: 16 }} label="Property image unavailable" />
+                  <DynamicPropertyImage uri={uri} style={{ width: photoWidth, aspectRatio: 294 / 218, borderRadius: 16 }} label="Property image unavailable" />
                   <View style={{ position: "absolute", right: 9, bottom: 9, backgroundColor: "rgba(15,23,42,0.72)", borderRadius: 12, paddingHorizontal: 9, paddingVertical: 5 }}>
                     <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "700" }}>{index + 1} / {propertyImages.length}</Text>
                   </View>
                 </Pressable>
               )) : (
-                <DynamicPropertyImage uri={null} style={{ width: 294, height: 218, borderRadius: 16, marginRight: 9 }} label="No property photos uploaded" />
+                <DynamicPropertyImage uri={null} style={{ width: photoWidth, aspectRatio: 294 / 218, borderRadius: 16, marginRight: 9 }} label="No property photos uploaded" />
               )}
             </ScrollView>
 
